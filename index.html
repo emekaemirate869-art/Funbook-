@@ -3,17 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Funbook 2026</title>
+<title>Funbook 2026 🎄</title>
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+<div class="snow">❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️</div>
 <header class="topbar">
-  <div class="funbook-logo" onclick="showTab('feed')">funbook <span class="verified-badge">✓</span></div>
+  <div class="funbook-logo christmas-logo" onclick="showTab('feed')">
+    <span class="santa-hat">🎅</span> funbook <span class="verified-badge">✓</span> <span class="tree">🎄</span>
+    <div class="merry">Merry Christmas 2026 ❄️</div>
+  </div>
   <div class="search"><input id="searchInput" placeholder="Search Funbook" oninput="searchUsers()"><div id="searchResult"></div></div>
   <nav class="top-center">
     <button onclick="showTab('feed')">Home</button>
@@ -33,7 +36,7 @@
 </header>
 
 <div id="authCard">
-  <div class="auth-left"><h1>funbook</h1><p>Connect with friends and the world around you on Funbook 2026.</p></div>
+  <div class="auth-left"><h1 class="christmas-logo"><span class="santa-hat">🎅</span> funbook <span class="tree">🎄</span></h1><p>🎄 Merry Christmas! Connect with friends and the world around you on Funbook 2026.</p></div>
   <div class="auth-box">
     <input id="signName" placeholder="Full name">
     <input id="signUsername" placeholder="Username">
@@ -49,22 +52,23 @@
 <div class="layout">
 <aside class="leftmenu">
   <div class="profile-mini"><div class="avatar" id="leftAvatar">F</div><div><b id="leftName">My Profile</b><br><span id="leftUser">@username</span></div></div>
-  <button onclick="showTab('feed')">Home</button>
-  <button onclick="showTab('reels')">Reels</button>
+  <button onclick="showTab('feed')">🏠 Home</button>
+  <button onclick="showTab('reels')">🎬 Reels</button>
   <button onclick="showTab('live')">🔴 Live</button>
-  <button onclick="showTab('friends')">Friends</button>
-  <button onclick="showTab('groups')">Groups</button>
-  <button onclick="showTab('market')">Marketplace</button>
-  <button onclick="showTab('chat')">Messages</button>
-  <button onclick="showTab('profile')">Profile</button>
-  <button onclick="showTab('notifications')">Notifications</button>
-  <button onclick="showTab('saved')">Saved</button>
-  <button onclick="showTab('settings')">Settings</button>
+  <button onclick="showTab('friends')">👥 Friends</button>
+  <button onclick="showTab('groups')">👨‍👩‍👧 Groups</button>
+  <button onclick="showTab('market')">🛍️ Marketplace</button>
+  <button onclick="showTab('chat')">💬 Messages</button>
+  <button onclick="showTab('profile')">👤 Profile</button>
+  <button onclick="showTab('notifications')">🔔 Notifications</button>
+  <button onclick="showTab('saved')">🔖 Saved</button>
+  <button onclick="showTab('settings')">⚙️ Settings</button>
   <button onclick="logout()">Log Out</button>
 </aside>
 
 <main class="main">
 <div id="tab-feed">
+  <div class="christmas-banner">🎄 Merry Christmas from Funbook! 🎅 Share love, share joy ❄️</div>
   <div class="stories">
     <div class="story create">
       <div class="story-img">+</div>
@@ -77,7 +81,7 @@
   </div>
 
   <div class="card composer">
-    <div class="composer-top"><div class="avatar" id="composerAvatar">F</div><textarea id="postText" placeholder="What's on your mind?"></textarea></div>
+    <div class="composer-top"><div class="avatar" id="composerAvatar">F</div><textarea id="postText" placeholder="What's on your mind? 🎄"></textarea></div>
     <div class="ai-box"><b>✨ AI 2026:</b> <button onclick="aiCaption()">Generate AI Caption</button> <button onclick="addReelMusic()">🎵 Add Music</button></div>
     <div id="postPreview"></div>
     <div class="composer-actions">
@@ -85,7 +89,7 @@
       <label class="upload-label">Video - BIG VIDEO OK<input type="file" id="postVideo" accept="video/*" hidden onchange="previewFile('postVideo','postPreview')"></label>
     </div>
     <button class="btn-primary" onclick="addPost()">Post</button>
-    <p style="font-size:13px;color:#888;margin-top:6px">Big video up to 50MB go post now via Supabase.</p>
+    <p style="font-size:13px;color:#888;margin-top:6px">Big video up to 50MB go post now via Supabase Direct.</p>
   </div>
 
   <div class="card"><h3>Reels</h3>
@@ -117,7 +121,7 @@
 </div>
 
 <div id="tab-market" class="hidden">
-  <div class="card"><h3>Marketplace 2026</h3><input id="itemName" placeholder="Item name"><input id="itemPrice" placeholder="Price"><input id="itemPhoto" type="file" accept="image/*" onchange="previewItemPhoto()"><div id="itemPhotoPreview"></div><input id="itemWhatsApp" placeholder="Your WhatsApp number e.g. 234..."><button class="btn-primary" onclick="addItem()">List Item</button></div>
+  <div class="card"><h3>Marketplace 2026 🎄 Christmas Sales!</h3><input id="itemName" placeholder="Item name"><input id="itemPrice" placeholder="Price"><input id="itemPhoto" type="file" accept="image/*" onchange="previewItemPhoto()"><div id="itemPhotoPreview"></div><input id="itemWhatsApp" placeholder="Your WhatsApp number e.g. 234..."><button class="btn-primary" onclick="addItem()">List Item</button></div>
   <div id="marketList"></div>
 </div>
 
@@ -131,8 +135,8 @@
 
 <div id="tab-profile" class="hidden">
   <div class="card" style="text-align:center">
-    <div id="coverArea" style="height:140px;background:linear-gradient(90deg,#1C1C1C,#B9975B);border-radius:12px;position:relative;overflow:hidden"><img id="coverImg" style="width:100%;height:100%;object-fit:cover;display:none"><label style="position:absolute;bottom:8px;right:8px;background:#fff;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:800;cursor:pointer">Change Cover<input type="file" id="coverFile" accept="image/*" hidden onchange="uploadCover()"></label></div>
-    <img id="myProfilePic" style="width:130px;height:130px;border-radius:50%;border:4px solid #B9975B;object-fit:cover;display:none;margin:10px auto">
+    <div id="coverArea" style="height:140px;background:linear-gradient(90deg,#0B3D2E,#C1272D);border-radius:12px;position:relative;overflow:hidden"><img id="coverImg" style="width:100%;height:100%;object-fit:cover;display:none"><label style="position:absolute;bottom:8px;right:8px;background:#fff;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:800;cursor:pointer">Change Cover<input type="file" id="coverFile" accept="image/*" hidden onchange="uploadCover()"></label></div>
+    <img id="myProfilePic" style="width:130px;height:130px;border-radius:50%;border:4px solid #C1272D;object-fit:cover;display:none;margin:10px auto">
     <div class="avatar" id="myProfileAvatar" style="width:130px;height:130px;font-size:42px;margin:10px auto">F</div>
     <h2 id="profileName">Profile</h2><p id="profileInfo"></p>
     <div style="display:flex;gap:20px;justify-content:center;font-weight:800"><span id="myFollowersCount">0 Followers</span><span id="myFollowingCount">0 Following</span></div>
@@ -144,7 +148,7 @@
 </div>
 
 <div id="tab-friendProfile" class="hidden">
-  <div class="card" style="text-align:center"><img id="friendProfilePic" style="width:100px;height:100px;border-radius:50%;border:4px solid #B9975B;object-fit:cover;display:none;margin:0 auto"><div class="avatar" id="friendAvatar" style="width:100px;height:100px;font-size:36px;margin:0 auto">F</div><h2 id="friendProfileName">Friend Name</h2><p id="friendProfileUser">@username</p><p id="friendProfileEmail"></p><div style="display:flex;gap:20px;justify-content:center;font-weight:800"><span id="friendFollowersCount">0 Followers</span><span id="friendFollowingCount">0 Following</span></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn-primary" id="friendFollowBtn" onclick="toggleFollowFriend()">Follow</button><button class="btn-secondary" onclick="messageFriend()">Message</button></div><button class="btn-secondary" onclick="showTab('feed')">Back to Feed</button></div>
+  <div class="card" style="text-align:center"><img id="friendProfilePic" style="width:100px;height:100px;border-radius:50%;border:4px solid #C1272D;object-fit:cover;display:none;margin:0 auto"><div class="avatar" id="friendAvatar" style="width:100px;height:100px;font-size:36px;margin:0 auto">F</div><h2 id="friendProfileName">Friend Name</h2><p id="friendProfileUser">@username</p><p id="friendProfileEmail"></p><div style="display:flex;gap:20px;justify-content:center;font-weight:800"><span id="friendFollowersCount">0 Followers</span><span id="friendFollowingCount">0 Following</span></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn-primary" id="friendFollowBtn" onclick="toggleFollowFriend()">Follow</button><button class="btn-secondary" onclick="messageFriend()">Message</button></div><button class="btn-secondary" onclick="showTab('feed')">Back to Feed</button></div>
   <div class="card"><h3>Posts by this friend</h3><div id="friendPosts">No posts yet</div></div>
   <div class="card"><h3>Photos</h3><div id="friendPhotos">No photos yet</div></div>
   <div class="card"><h3>Reels</h3><div id="friendReels">No reels yet</div></div>
@@ -161,7 +165,7 @@
 </div>
 </main>
 
-<aside class="rightbar"><p class="right-title">Contacts</p><div id="rightFriends">No friends yet</div><hr><p class="right-title">Suggested People</p><div id="suggestedPeople2">Loading...</div><hr><p class="right-title">Sponsored</p><div class="sponsored"><b>Funbook Market</b><p>Sell anything, reach everyone.</p></div></aside>
+<aside class="rightbar"><p class="right-title">Contacts</p><div id="rightFriends">No friends yet</div><hr><p class="right-title">Suggested People</p><div id="suggestedPeople2">Loading...</div><hr><p class="right-title">Sponsored 🎄</p><div class="sponsored"><b>Funbook Christmas Market</b><p>Sell anything, reach everyone. Merry Christmas!</p></div></aside>
 </div>
 </div>
 
