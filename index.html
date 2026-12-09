@@ -2,175 +2,168 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Funbook</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Funbook 2026</title>
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1877F2">
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
 </head>
 <body>
-<div id="authSection">
-  <div class="topbar"><b>funbook<span>.</span></b><span style="font-size:14px">Connect with friends</span></div>
-  <div class="auth-wrap"><div class="auth-card">
-    <h1>fun<span>book</span></h1>
-    <p>Connect with friends and the world around you on Funbook.</p>
-    <input id="signName" placeholder="Full Name">
-    <input id="signUsername" placeholder="Username - e.g emeka">
-    <input id="signEmail" type="email" placeholder="Email">
-    <input id="signPass" type="password" placeholder="Password (6+ chars)">
-    <p id="signMsg" style="color:red;font-size:14px;min-height:20px"></p>
+<header class="topbar">
+  <div class="funbook-logo" onclick="showTab('feed')">funbook <span class="verified-badge">✓</span></div>
+  <div class="search"><input id="searchInput" placeholder="Search Funbook" oninput="searchUsers()"><div id="searchResult"></div></div>
+  <nav class="top-center">
+    <button onclick="showTab('feed')">Home</button>
+    <button onclick="showTab('reels')">Reels</button>
+    <button onclick="showTab('friends')">Friends</button>
+    <button onclick="showTab('market')">Market</button>
+    <button onclick="showTab('groups')">Groups</button>
+  </nav>
+  <div class="top-right">
+    <button class="icon-btn" onclick="showTab('notifications')">🔔 <span id="notifCount">0</span></button>
+    <button class="icon-btn" onclick="showTab('live')">🔴 Live</button>
+    <button class="icon-btn" onclick="showTab('saved')">Saved</button>
+    <button class="icon-btn" onclick="showTab('chat')">Messages</button>
+    <button class="icon-btn" onclick="showTab('settings')">Menu</button>
+    <div class="avatar" id="topAvatar">F</div>
+  </div>
+</header>
+
+<div id="authCard">
+  <div class="auth-left"><h1>funbook</h1><p>Connect with friends and the world around you on Funbook 2026.</p></div>
+  <div class="auth-box">
+    <input id="signName" placeholder="Full name">
+    <input id="signUsername" placeholder="Username">
+    <input id="signEmail" placeholder="Email address">
+    <input id="signPass" type="password" placeholder="Password">
     <button class="btn-primary" onclick="login()">Log in</button>
-    <button class="btn-secondary" onclick="signup()">Create new account</button>
-    <p style="margin-top:10px"><a href="javascript:void(0)" onclick="forgotPass()">Forgot Password?</a></p>
-  </div></div>
-</div>
-<div id="appSection" class="hidden">
-  <div class="topbar">
-    <b onclick="showTab('feed',this)" style="cursor:pointer">funbook<span>.</span></b>
-    <div style="display:flex;gap:8px;align-items:center">
-      <input id="searchInput" placeholder="Search @username" oninput="searchUsers()">
-      <div class="avatar small" id="topAvatar" onclick="showTab('profile',this)" style="cursor:pointer">F</div>
-      <button class="btn-gold" onclick="logout()">Log Out</button>
-    </div>
-  </div>
-  <div id="searchResult" style="max-width:1250px;margin:0 auto;padding:72px 16px 0"></div>
-  <div class="layout">
-    <div class="leftmenu">
-      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;padding:6px"><div class="avatar" id="leftAvatar">F</div><div><b id="welcomeName">User</b><br><small id="myUsernameDisplay">@user</small></div></div>
-      <button class="active" onclick="showTab('feed',this)">🏠 Home</button>
-      <button onclick="showTab('reels',this)">🎬 Reels</button>
-      <button onclick="showTab('friends',this)">👥 Friends</button>
-      <button onclick="showTab('market',this)">🛒 Market</button>
-      <button onclick="showTab('groups',this)">👨‍👩‍👧 Groups</button>
-      <button onclick="showTab('chat',this)">💬 Chat</button>
-      <button onclick="showTab('profile',this)">👤 My Profile</button>
-      <button onclick="showTab('settings',this)">⚙️ Settings</button>
-    </div>
-    <div class="main">
-      <div id="tab-feed">
-        <div class="card"><h3>Stories</h3><div id="storiesBar" class="stories"></div><input id="storyText" placeholder="Write a story..."><input type="file" accept="image/*,video/*" onchange="previewFile('storyFile','storyPreview')" id="storyFile"><div id="storyPreview"></div><button class="btn-primary" onclick="addStory()">Post Story</button></div>
-        <div class="card composer"><div style="display:flex;gap:10px"><div class="avatar" id="composerAvatar">F</div><textarea id="postText" placeholder="What's on your mind?"></textarea></div><input type="file" id="postFile" accept="image/*,video/*" onchange="previewFile('postFile','postPreview')"><div id="postPreview"></div><p id="postStatus" style="font-size:13px;color:#1877F2"></p><button class="btn-primary" id="postBtn" onclick="addPost()">Post</button></div>
-        <div class="card"><h3>Create Reel</h3><input id="reelTextFeed" placeholder="Reel caption..."><input type="file" id="reelFile" accept="image/*,video/*" onchange="previewReelFile()"><div id="reelPreviewFeed"></div><button class="btn-secondary" onclick="addReelFromFeed()">Post Reel</button></div>
-        <div id="postsFeed"></div>
-      </div>
-      <div id="tab-reels" class="hidden" style="display:none"><div class="card"><h3>Reels</h3><input id="reelText" placeholder="Reel caption..."><input type="file" id="reelFile2" accept="image/*,video/*" onchange="previewReelFile2()"><div id="reelPreview2"></div><button class="btn-primary" onclick="addReel()">Post Reel</button></div><div id="reelsFeed"></div></div>
-      <div id="tab-friends" class="hidden" style="display:none"><div class="card"><h3>Add Friend by @username</h3><input id="friendEmail" placeholder="username without @"><button class="btn-primary" onclick="addFriend()">Add Friend</button><p id="friendMsg"></p></div><div class="card"><h3>My Friends</h3><div id="friendsList"></div></div></div>
-      <div id="tab-market" class="hidden" style="display:none"><div class="card"><h3>Sell Something</h3><input id="marketTitle" placeholder="Item title"><input id="marketPrice" placeholder="Price e.g ₦5000"><input id="marketDesc" placeholder="Description"><button class="btn-primary" onclick="addMarketItem()">Post Item</button></div><div class="card"><h3>Market</h3><div id="marketList"></div></div></div>
-      <div id="tab-groups" class="hidden" style="display:none"><div class="card"><h3>Create Group</h3><input id="groupName" placeholder="Group name"><input id="groupDesc" placeholder="Group description"><button class="btn-primary" onclick="createGroup()">Create Group</button></div><div class="card"><h3>Groups</h3><div id="groupsList"></div></div></div>
-      <div id="tab-chat" class="hidden" style="display:none"><div class="card"><h3 id="chatWith">Chat</h3><p style="font-size:14px;color:#888">Select a friend to start chat</p><div id="chatBox" style="min-height:200px;max-height:400px;overflow-y:auto"></div><div class="comment-input-row"><input id="chatInput" placeholder="Type message..."><button onclick="sendChat()">Send</button></div></div></div>
-
-      <!-- ===== MY PROFILE - FACEBOOK STYLE ===== -->
-      <div id="tab-profile" class="hidden" style="display:none">
-        <div class="card" style="padding:0;overflow:hidden">
-          <div style="position:relative;width:100%;height:200px;background:#1877F2;overflow:hidden">
-            <img id="myCoverPic" style="display:none;width:100%;height:100%;object-fit:cover">
-            <video id="myCoverVideo" style="display:none;width:100%;height:100%;object-fit:cover" controls muted loop></video>
-            <div id="myCoverPlaceholder" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:20px">Add Cover Photo / Video</div>
-            <label style="position:absolute;right:10px;bottom:10px;background:#fff;padding:8px 14px;border-radius:20px;font-weight:700;cursor:pointer;font-size:13px">📷 Change Cover<input type="file" id="coverPicFile" accept="image/*,video/*" onchange="uploadCoverPic()" style="display:none"></label>
-          </div>
-          <div style="padding:16px">
-            <div style="display:flex;gap:14px;align-items:center;margin-top:-50px"><div style="position:relative"><img id="myProfilePic" style="display:none;width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #fff"><div class="avatar large" id="myProfileAvatar" style="border:4px solid #fff">F</div><label style="position:absolute;bottom:0;right:0;background:#1877F2;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px">📷<input type="file" id="profilePicFile" accept="image/*,video/*" onchange="uploadProfilePic()" style="display:none"></label></div><div style="margin-top:40px"><h2 id="profileName">User</h2><p id="profileUser">@user</p><p><span id="myFollowersCount">0 Followers</span> • <span id="myFollowingCount">0 Following</span></p></div></div>
-            <textarea id="profileBio" placeholder="Your bio..."></textarea>
-            <input id="profileLocation" placeholder="Location">
-            <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
-            <div style="margin-top:14px"><h4>Interests</h4><span class="tag" onclick="toggleInterest(this)">Football</span><span class="tag" onclick="toggleInterest(this)">Music</span><span class="tag" onclick="toggleInterest(this)">Movies</span><span class="tag" onclick="toggleInterest(this)">Gaming</span><span class="tag" onclick="toggleInterest(this)">Fashion</span><span class="tag" onclick="toggleInterest(this)">Food</span><span class="tag" onclick="toggleInterest(this)">Tech</span><span class="tag" onclick="toggleInterest(this)">Business</span></div>
-
-            <!-- TOP TABS: Posts | About | Reels | More -->
-            <div style="display:flex;gap:8px;margin-top:16px;border-top:1px solid #eee;border-bottom:1px solid #eee;padding:10px 0;overflow-x:auto">
-              <button class="like-btn" id="myTabBtn-posts" onclick="showMyTab('posts')" style="background:#1877F2;color:#fff;font-weight:700">Posts</button>
-              <button class="like-btn" id="myTabBtn-about" onclick="showMyTab('about')" style="font-weight:700">About</button>
-              <button class="like-btn" id="myTabBtn-reels" onclick="showMyTab('reels')" style="font-weight:700">Reels</button>
-              <button class="like-btn" id="myTabBtn-more" onclick="showMyTab('more')" style="font-weight:700">More ▾</button>
-            </div>
-            <div id="myMoreMenu" class="hidden" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-              <button class="like-btn" onclick="showMyTab('photos')">📷 Photos</button>
-              <button class="like-btn" onclick="showMyTab('events')">📅 Events</button>
-              <button class="like-btn" onclick="showMyTab('friends')">👥 Friends</button>
-              <button class="like-btn" onclick="showMyTab('saved')">🔖 Saved</button>
-              <button class="like-btn" onclick="showMyTab('highlights')">⭐ Highlights</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" id="myHighlightsCard">
-          <h4>Highlights</h4>
-          <div style="display:flex;gap:14px;overflow-x:auto;padding:6px 0">
-            <div style="text-align:center;cursor:pointer" onclick="addHighlight()"><div style="width:70px;height:70px;border-radius:50%;border:2px dashed #1877F2;display:flex;align-items:center;justify-content:center;font-size:28px;color:#1877F2">+</div><div style="font-size:13px;margin-top:4px">New</div></div>
-            <div id="myHighlightsList" style="display:flex;gap:14px"></div>
-          </div>
-          <div style="display:flex;gap:6px;margin-top:8px"><input id="highlightTitle" placeholder="Highlight title e.g Collect..." style="flex:1"><button class="btn-secondary" onclick="addHighlight()">Add Highlight</button></div>
-        </div>
-
-        <div class="card">
-          <div id="mytab-posts">
-            <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid #eee">
-              <img id="myProfileComposerPic" style="display:none;width:40px;height:40px;border-radius:50%;object-fit:cover"><div class="avatar small" id="myProfileComposerAvatar">F</div>
-              <input id="profilePostText" placeholder="What's on your mind?" onclick="focusProfileComposer()" style="flex:1;padding:12px;border-radius:25px;border:1px solid #ddd;background:#F0F2F5">
-              <label style="font-size:24px;cursor:pointer">🖼️<input type="file" id="profilePostFile" accept="image/*,video/*" onchange="previewProfilePostFile()" style="display:none"></label>
-            </div>
-            <div id="profilePostPreview" style="margin-top:8px"></div>
-            <div style="display:flex;gap:8px;margin-top:10px">
-              <button class="like-btn" onclick="postProfileReel()" style="flex:1">🎬 Reel</button>
-              <button class="like-btn" onclick="goLive()" style="flex:1">📹 Live</button>
-              <button class="like-btn" onclick="postProfilePost()" style="flex:1;background:#1877F2;color:#fff">Post</button>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
-              <h4 style="margin:0">Posts</h4>
-              <div style="display:flex;gap:6px"><button class="like-btn" onclick="togglePostFilter()">Filters ▾</button><button class="like-btn" onclick="toggleManagePosts()">🗂️ Manage posts</button></div>
-            </div>
-            <div id="postFilterMenu" class="hidden" style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-              <button class="like-btn" onclick="setPostFilter('all')">All</button>
-              <button class="like-btn" onclick="setPostFilter('photos')">Photos only</button>
-              <button class="like-btn" onclick="setPostFilter('videos')">Videos only</button>
-              <button class="like-btn" onclick="setPostFilter('pinned')">Pinned only</button>
-            </div>
-            <div id="managePostsBar" class="hidden" style="background:#FFF3B0;padding:10px;border-radius:10px;margin-top:8px;font-size:14px">Manage mode ON — you fit Delete / Pin any post below. Tap Manage again to turn off.</div>
-            <div id="myPinnedPost" style="margin-top:12px"></div>
-            <div id="myPosts" style="margin-top:10px"></div>
-          </div>
-          <div id="mytab-about" class="hidden"><h4>About Me</h4><p><b>Bio:</b> <span id="myAboutBio"></span></p><p><b>Location:</b> <span id="myAboutLocation"></span></p><p><b>Interests:</b> <span id="myAboutInterests"></span></p><p><b>Username:</b> <span id="myAboutUsername"></span></p><div style="margin-top:10px"><input id="aboutBioEdit" placeholder="Edit bio..."><input id="aboutLocationEdit" placeholder="Edit location..."><button class="btn-primary" onclick="saveAbout()">Save About</button></div></div>
-          <div id="mytab-reels" class="hidden"><h4>My Reels</h4><div id="myReels"></div></div>
-          <div id="mytab-more" class="hidden"><h4>More</h4><p>Choose from above: Photos, Events, Friends, Saved, Highlights</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="like-btn" onclick="showMyTab('photos')">📷 Photos</button><button class="like-btn" onclick="showMyTab('events')">📅 Events</button><button class="like-btn" onclick="showMyTab('friends')">👥 Friends</button><button class="like-btn" onclick="showMyTab('saved')">🔖 Saved</button><button class="like-btn" onclick="showMyTab('highlights')">⭐ Highlights</button></div></div>
-          <div id="mytab-photos" class="hidden"><h4>My Photos & Videos</h4><div id="myPhotos" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"></div></div>
-          <div id="mytab-events" class="hidden"><h4>My Events</h4><input id="eventTitle" placeholder="Event title"><input id="eventDate" type="date"><input id="eventLocation" placeholder="Location"><button class="btn-primary" onclick="createEvent()">Create Event</button><div id="myEventsList" style="margin-top:10px"></div></div>
-          <div id="mytab-friends" class="hidden"><h4>My Friends</h4><div id="myFriendsTab"></div></div>
-          <div id="mytab-saved" class="hidden"><h4>Saved Posts</h4><div id="mySavedList">Saved posts go show here when you tap Save for any post.</div></div>
-          <div id="mytab-highlights" class="hidden"><h4>My Highlights</h4><div id="myHighlightsFull"></div></div>
-        </div>
-      </div>
-
-      <div id="tab-friendProfile" class="hidden" style="display:none">
-        <div class="card" style="padding:0;overflow:hidden">
-          <div style="position:relative;width:100%;height:180px;background:#ddd;overflow:hidden">
-            <img id="friendCoverPic" style="display:none;width:100%;height:100%;object-fit:cover">
-            <video id="friendCoverVideo" style="display:none;width:100%;height:100%;object-fit:cover" controls muted loop></video>
-            <div id="friendCoverPlaceholder" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#666;font-weight:700">No Cover Yet</div>
-          </div>
-          <div style="padding:16px">
-            <div style="display:flex;gap:14px;align-items:center;margin-top:-40px"><img id="friendProfilePic" style="display:none;width:100px;height:100px;border-radius:50%;object-fit:cover;border:4px solid #fff"><div class="avatar large" id="friendAvatar" style="border:4px solid #fff">F</div><div style="margin-top:30px"><h2 id="friendProfileName">Friend</h2><p id="friendProfileUser">@user</p><p id="friendProfileEmail"></p><p><span id="friendFollowersCount">0 Followers</span> • <span id="friendFollowingCount">0 Following</span></p></div></div>
-            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="follow-btn" id="friendFollowBtn" onclick="toggleFollowFriend()">Follow</button><button class="follow-btn" onclick="messageFriend()">💬 Message</button></div>
-            <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap"><button class="like-btn" onclick="showFriendTab('posts')">Posts</button><button class="like-btn" onclick="showFriendTab('about')">About</button><button class="like-btn" onclick="showFriendTab('reels')">Reels</button><button class="like-btn" onclick="showFriendTab('more')">More ▾</button></div>
-            <div id="friendMoreMenu" class="hidden" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="like-btn" onclick="showFriendTab('photos')">📷 Photos</button><button class="like-btn" onclick="showFriendTab('events')">📅 Events</button></div>
-            <div id="ftab-posts" style="margin-top:12px"><h4>Posts</h4><div id="friendPinnedPost"></div><div id="friendPosts"></div><h4 style="margin-top:14px">Shared Posts</h4><div id="friendSharedPosts"></div></div>
-            <div id="ftab-about" class="hidden"><p id="friendAbout"></p><p><b>Interests:</b> <span id="friendInterests"></span></p><p><b>Bio:</b> <span id="friendBio"></span></p><p><b>Location:</b> <span id="friendLocation"></span></p></div>
-            <div id="ftab-photos" class="hidden"><div id="friendPhotos"></div></div>
-            <div id="ftab-reels" class="hidden"><div id="friendReels"></div></div>
-            <div id="ftab-more" class="hidden"><p>Photos / Events dey for More menu above.</p></div>
-            <div id="ftab-events" class="hidden"><h4>Create Event</h4><input id="eventTitle" placeholder="Event title"><input id="eventDate" type="date"><input id="eventLocation" placeholder="Location"><button class="btn-primary" onclick="createEvent()">Create Event</button><div id="friendEvents" style="margin-top:12px"></div></div>
-          </div>
-        </div>
-      </div>
-      <div id="tab-settings" class="hidden" style="display:none"><div class="card"><h3>Settings</h3><p>Privacy and account settings coming soon.</p><button class="btn-primary" onclick="logout()">Log Out</button></div></div>
-    </div>
-    <div class="rightbar"><h3>Suggested</h3><p style="font-size:14px;color:#666">Search @username at top to follow people.<br><br>Tap a name to view profile.<br>Tap Follow to follow.</p><div style="margin-top:14px;background:#FFF3B0;border-radius:10px;padding:10px"><b>Funbook Market</b><br><small>Buy & sell with friends</small></div></div>
+    <button class="btn-gold" onclick="signup()">Create new account</button>
+    <p id="signMsg"></p>
   </div>
 </div>
-<div id="shareModal" class="modal hidden"><div class="modal-content"><h3>Share Post</h3><p id="sharePreviewText" style="color:#666;font-size:14px;margin:8px 0"></p><button class="btn-primary" onclick="shareToFeed()">Share to Feed</button><select id="shareFriendSelect" style="width:100%;padding:12px;margin:6px 0;border-radius:10px"><option value="">Select Friend...</option></select><button class="btn-secondary" onclick="shareToFriend()">Share to Friend</button><select id="shareGroupSelect" style="width:100%;padding:12px;margin:6px 0;border-radius:10px"><option value="">Select Group...</option></select><button class="btn-secondary" onclick="shareToGroup()">Share to Group</button><button class="btn-secondary" onclick="copyShareLink()">Copy Link</button><button class="btn-primary" onclick="closeShareModal()" style="background:#888">Close</button></div></div>
+
+<div id="appContent" class="hidden">
+<div class="layout">
+<aside class="leftmenu">
+  <div class="profile-mini"><div class="avatar" id="leftAvatar">F</div><div><b id="leftName">My Profile</b><br><span id="leftUser">@username</span></div></div>
+  <button onclick="showTab('feed')">Home</button>
+  <button onclick="showTab('reels')">Reels</button>
+  <button onclick="showTab('live')">🔴 Live</button>
+  <button onclick="showTab('friends')">Friends</button>
+  <button onclick="showTab('groups')">Groups</button>
+  <button onclick="showTab('market')">Marketplace</button>
+  <button onclick="showTab('chat')">Messages</button>
+  <button onclick="showTab('profile')">Profile</button>
+  <button onclick="showTab('notifications')">Notifications</button>
+  <button onclick="showTab('saved')">Saved</button>
+  <button onclick="showTab('settings')">Settings</button>
+  <button onclick="logout()">Log Out</button>
+</aside>
+
+<main class="main">
+<div id="tab-feed">
+  <div class="stories">
+    <div class="story create">
+      <div class="story-img">+</div>
+      <input id="storyText" placeholder="Story text...">
+      <label class="upload-label">Upload Photo / Video<input type="file" id="storyFile" accept="image/*,video/*" hidden onchange="previewFile('storyFile','storyPreview')"></label>
+      <div id="storyPreview"></div>
+      <button class="btn-primary" onclick="addStory()">Create Story (24h)</button>
+    </div>
+    <div id="storiesList" style="display:flex;gap:8px;overflow-x:auto"></div>
+  </div>
+
+  <div class="card composer">
+    <div class="composer-top"><div class="avatar" id="composerAvatar">F</div><textarea id="postText" placeholder="What's on your mind?"></textarea></div>
+    <div class="ai-box"><b>✨ AI 2026:</b> <button onclick="aiCaption()">Generate AI Caption</button> <button onclick="addReelMusic()">🎵 Add Music</button></div>
+    <div id="postPreview"></div>
+    <div class="composer-actions">
+      <label class="upload-label">Photo<input type="file" id="postFile" accept="image/*" hidden onchange="previewFile('postFile','postPreview')"></label>
+      <label class="upload-label">Video<input type="file" id="postVideo" accept="video/*" hidden onchange="previewFile('postVideo','postPreview')"></label>
+    </div>
+    <button class="btn-primary" onclick="addPost()">Post</button>
+  </div>
+
+  <div class="card"><h3>Reels</h3>
+    <input id="reelTextFeed" placeholder="Reel caption...">
+    <label class="upload-label">Upload Reel Video<input type="file" id="reelFile" accept="video/*,image/*" hidden onchange="previewReelFile()"></label>
+    <div id="reelPreviewFeed"></div>
+    <button class="btn-primary" onclick="addReelFromFeed()">Post Reel</button>
+    <div id="reelsFeedList" style="display:flex;gap:10px;overflow-x:auto;margin-top:14px">Loading reels...</div>
+  </div>
+  <div id="postsList"></div>
+</div>
+
+<div id="tab-reels" class="hidden"><div class="card"><h3>Reels</h3><input id="reelText" placeholder="Reel caption..."><label class="upload-label">Upload Reel Video<input type="file" id="reelFile2" accept="video/*,image/*" hidden onchange="previewReelFile2()"></label><div id="reelPreview2"></div><button class="btn-primary" onclick="addReel()">Post Reel</button></div><div id="reelsList"></div></div>
+
+<div id="tab-live" class="hidden">
+  <div class="card"><h3>🔴 Go Live 2026</h3><video id="liveVideo" autoplay muted playsinline style="width:100%;border-radius:12px;background:#000;height:280px"></video><input id="liveTitle" placeholder="Live title..."><button class="btn-primary" onclick="startLive()">Start Live</button><button class="btn-secondary" onclick="stopLive()">Stop Live</button><p id="liveStatus"></p></div>
+  <div class="card"><h3>Live Now</h3><div id="liveList">No one live now</div></div>
+</div>
+
+<div id="tab-notifications" class="hidden"><div class="card"><h3>Notifications</h3><div id="notifList">No notifications yet</div></div></div>
+<div id="tab-saved" class="hidden"><div class="card"><h3>Saved Posts</h3><div id="savedList">No saved posts yet</div></div></div>
+
+<div id="tab-friends" class="hidden">
+  <div class="card"><h3>Find People</h3><input id="friendEmail" placeholder="Username"><button class="btn-primary" onclick="addFriend()">Search User</button><p id="friendMsg"></p></div>
+  <div class="card"><h3>Friend Requests</h3><div id="requestsList">No requests yet</div></div>
+  <div class="card"><h3>My Friends</h3><div id="myFriendsList">No friends yet</div></div>
+  <div class="card"><h3>People You Follow</h3><div id="followingList">Not following anyone yet</div></div>
+  <div class="card"><h3>✨ AI Suggested People</h3><div id="suggestedPeople">Loading...</div></div>
+</div>
+
+<div id="tab-market" class="hidden">
+  <div class="card"><h3>Marketplace 2026</h3><input id="itemName" placeholder="Item name"><input id="itemPrice" placeholder="Price"><input id="itemPhoto" type="file" accept="image/*" onchange="previewItemPhoto()"><div id="itemPhotoPreview"></div><input id="itemWhatsApp" placeholder="Your WhatsApp number e.g. 234..."><button class="btn-primary" onclick="addItem()">List Item</button></div>
+  <div id="marketList"></div>
+</div>
+
+<div id="tab-groups" class="hidden"><div class="card"><h3>Groups</h3><input id="groupName" placeholder="Group name"><button class="btn-primary" onclick="addGroup()">Create Group</button></div><div id="groupsList"></div></div>
+
+<div id="tab-chat" class="hidden">
+  <div class="card"><h3>Messages</h3><div id="chatFriends"></div></div>
+  <div class="card"><div id="chatBox"></div><input id="chatInput" placeholder="Type a message..."><button class="btn-primary" onclick="sendMsg()">Send</button>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn-secondary" onclick="startVoiceNote()">🎤 Voice Note</button><button class="btn-secondary" onclick="startVideoCall()">📹 Video Call</button></div><div id="callBox"></div></div>
+</div>
+
+<div id="tab-profile" class="hidden">
+  <div class="card" style="text-align:center">
+    <div id="coverArea" style="height:140px;background:linear-gradient(90deg,#1C1C1C,#B9975B);border-radius:12px;position:relative;overflow:hidden"><img id="coverImg" style="width:100%;height:100%;object-fit:cover;display:none"><label style="position:absolute;bottom:8px;right:8px;background:#fff;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:800;cursor:pointer">Change Cover<input type="file" id="coverFile" accept="image/*" hidden onchange="uploadCover()"></label></div>
+    <img id="myProfilePic" style="width:130px;height:130px;border-radius:50%;border:4px solid #B9975B;object-fit:cover;display:none;margin:10px auto">
+    <div class="avatar" id="myProfileAvatar" style="width:130px;height:130px;font-size:42px;margin:10px auto">F</div>
+    <h2 id="profileName">Profile</h2><p id="profileInfo"></p>
+    <div style="display:flex;gap:20px;justify-content:center;font-weight:800"><span id="myFollowersCount">0 Followers</span><span id="myFollowingCount">0 Following</span></div>
+    <textarea id="bioInput" placeholder="Your bio..."></textarea><button class="btn-secondary" onclick="saveBio()">Save Bio</button><p id="bioDisplay"></p>
+    <label class="upload-label" style="margin-top:14px">Change Profile Picture<input type="file" id="profilePicFile" accept="image/*" hidden onchange="uploadProfilePic()"></label>
+    <div id="myInterests" style="margin-top:10px"></div><div id="myFollowersList" style="margin-top:10px;text-align:left"></div>
+  </div>
+  <div class="card"><h3>My Posts</h3><div id="myPosts"></div></div>
+</div>
+
+<div id="tab-friendProfile" class="hidden">
+  <div class="card" style="text-align:center"><img id="friendProfilePic" style="width:100px;height:100px;border-radius:50%;border:4px solid #B9975B;object-fit:cover;display:none;margin:0 auto"><div class="avatar" id="friendAvatar" style="width:100px;height:100px;font-size:36px;margin:0 auto">F</div><h2 id="friendProfileName">Friend Name</h2><p id="friendProfileUser">@username</p><p id="friendProfileEmail"></p><div style="display:flex;gap:20px;justify-content:center;font-weight:800"><span id="friendFollowersCount">0 Followers</span><span id="friendFollowingCount">0 Following</span></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn-primary" id="friendFollowBtn" onclick="toggleFollowFriend()">Follow</button><button class="btn-secondary" onclick="messageFriend()">Message</button></div><button class="btn-secondary" onclick="showTab('feed')">Back to Feed</button></div>
+  <div class="card"><h3>Posts by this friend</h3><div id="friendPosts">No posts yet</div></div>
+  <div class="card"><h3>Photos</h3><div id="friendPhotos">No photos yet</div></div>
+  <div class="card"><h3>Reels</h3><div id="friendReels">No reels yet</div></div>
+  <div class="card"><h3>Events</h3><div id="friendEvents">No events yet</div><input id="eventTitle" placeholder="Event title"><input id="eventDate" type="date"><input id="eventLocation" placeholder="Location"><button class="btn-primary" onclick="createEvent()">Create Event</button></div>
+</div>
+
+<div id="tab-settings" class="hidden">
+  <div class="card"><h3>Settings 2026</h3><p>Manage your account</p></div>
+  <div class="card"><h3>Interests</h3><input id="interestInput" placeholder="Add interest"><button class="btn-primary" onclick="addInterest()">Add Interest</button><div id="interestsList"></div></div>
+  <div class="card"><h3>Blocked Users</h3><input id="blockInput" placeholder="Username to block"><button class="btn-danger" onclick="blockUser()">Block</button><div id="blockedList"></div></div>
+  <div class="card"><h3>Privacy</h3><select id="privacySelect" onchange="changePrivacy()"><option>Everyone</option><option>Friends Only</option><option>Only Me</option></select><p id="privacyStatus">Everyone</p></div>
+  <div class="card"><h3>Language</h3><select id="langSelect" onchange="changeLang()"><option>English</option><option>Pidgin</option><option>Español</option><option>Français</option><option>Deutsch</option><option>Português</option><option>العربية</option><option>हिन्दी</option><option>中文</option><option>日本語</option></select></div>
+  <div class="card"><button class="btn-primary" onclick="toggleDark()">Toggle Dark Mode</button><br><br><button class="btn-danger" onclick="logout()">Log Out</button></div>
+</div>
+</main>
+
+<aside class="rightbar"><p class="right-title">Contacts</p><div id="rightFriends">No friends yet</div><hr><p class="right-title">Suggested People</p><div id="suggestedPeople2">Loading...</div><hr><p class="right-title">Sponsored</p><div class="sponsored"><b>Funbook Market</b><p>Sell anything, reach everyone.</p></div></aside>
+</div>
+</div>
+
+<div id="shareModal" class="share-modal hidden"><div class="share-box"><div style="display:flex;justify-content:space-between"><h3>Share Post</h3><button onclick="closeShareModal()">X</button></div><p id="sharePreviewText" style="background:#F7F4EF;padding:12px;border-radius:8px;margin:12px 0"></p><button class="btn-primary" onclick="shareToFeed()">Share to News Feed</button><button class="btn-secondary" style="margin-top:8px" onclick="copyShareLink()">Copy Link</button></div></div>
 <script src="script.js"></script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
 </html>
