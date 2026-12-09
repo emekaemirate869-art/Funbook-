@@ -9,6 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <header class="topbar">
@@ -81,14 +82,15 @@
     <div id="postPreview"></div>
     <div class="composer-actions">
       <label class="upload-label">Photo<input type="file" id="postFile" accept="image/*" hidden onchange="previewFile('postFile','postPreview')"></label>
-      <label class="upload-label">Video<input type="file" id="postVideo" accept="video/*" hidden onchange="previewFile('postVideo','postPreview')"></label>
+      <label class="upload-label">Video - BIG VIDEO OK<input type="file" id="postVideo" accept="video/*" hidden onchange="previewFile('postVideo','postPreview')"></label>
     </div>
     <button class="btn-primary" onclick="addPost()">Post</button>
+    <p style="font-size:13px;color:#888;margin-top:6px">Big video up to 50MB go post now via Supabase.</p>
   </div>
 
   <div class="card"><h3>Reels</h3>
     <input id="reelTextFeed" placeholder="Reel caption...">
-    <label class="upload-label">Upload Reel Video<input type="file" id="reelFile" accept="video/*,image/*" hidden onchange="previewReelFile()"></label>
+    <label class="upload-label">Upload Reel Video - BIG OK<input type="file" id="reelFile" accept="video/*,image/*" hidden onchange="previewReelFile()"></label>
     <div id="reelPreviewFeed"></div>
     <button class="btn-primary" onclick="addReelFromFeed()">Post Reel</button>
     <div id="reelsFeedList" style="display:flex;gap:10px;overflow-x:auto;margin-top:14px">Loading reels...</div>
@@ -96,7 +98,7 @@
   <div id="postsList"></div>
 </div>
 
-<div id="tab-reels" class="hidden"><div class="card"><h3>Reels</h3><input id="reelText" placeholder="Reel caption..."><label class="upload-label">Upload Reel Video<input type="file" id="reelFile2" accept="video/*,image/*" hidden onchange="previewReelFile2()"></label><div id="reelPreview2"></div><button class="btn-primary" onclick="addReel()">Post Reel</button></div><div id="reelsList"></div></div>
+<div id="tab-reels" class="hidden"><div class="card"><h3>Reels — Like, Comment, Share</h3><input id="reelText" placeholder="Reel caption..."><label class="upload-label">Upload Reel Video - BIG OK<input type="file" id="reelFile2" accept="video/*,image/*" hidden onchange="previewReelFile2()"></label><div id="reelPreview2"></div><button class="btn-primary" onclick="addReel()">Post Reel</button></div><div id="reelsList"></div></div>
 
 <div id="tab-live" class="hidden">
   <div class="card"><h3>🔴 Go Live 2026</h3><video id="liveVideo" autoplay muted playsinline style="width:100%;border-radius:12px;background:#000;height:280px"></video><input id="liveTitle" placeholder="Live title..."><button class="btn-primary" onclick="startLive()">Start Live</button><button class="btn-secondary" onclick="stopLive()">Stop Live</button><p id="liveStatus"></p></div>
