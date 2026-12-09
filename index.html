@@ -2,123 +2,89 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Funbook - Log in or Sign Up</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script>
+function toggleEye(id, btn){
+  var inp = document.getElementById(id);
+  if(!inp) return;
+  if(inp.type === "password"){ inp.type = "text"; btn.textContent = "🙈"; }
+  else { inp.type = "password"; btn.textContent = "👁️"; }
+}
+function showAuth(p){
+  document.getElementById('page-login').classList.add('hidden');
+  document.getElementById('page-signup').classList.add('hidden');
+  document.getElementById('page-forgot').classList.add('hidden');
+  document.getElementById('page-'+p).classList.remove('hidden');
+}
+</script>
 </head>
-<body class="auth-body">
-
-<!-- LOGIN PAGE - FACEBOOK STYLE -->
-<div id="page-login" class="fb-auth-wrap">
-  <div class="fb-auth-left">
-    <h1 class="fb-logo">funbook</h1>
-    <p class="fb-tagline">Connect with friends and the world around you on Funbook.</p>
-  </div>
-  <div class="fb-auth-right">
-    <div class="fb-login-box">
-      <input id="loginEmail" placeholder="Email address or phone number" autocomplete="email">
-      <div class="pass-wrap">
-        <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
-        <button type="button" class="eye-btn" onclick="toggleEye('loginPass',this)">👁️</button>
-      </div>
-      <button class="fb-btn-login" onclick="doLogin()">Log in</button>
-      <p class="forgot-link" onclick="showAuth('forgot')">Forgotten password?</p>
-      <div class="divider"></div>
-      <button class="fb-btn-create" onclick="showAuth('signup')">Create new account</button>
+<body>
+<div id="page-login" class="fb-wrap">
+  <div class="fb-left"><h1>funbook</h1><p>Connect with friends and the world around you on Funbook.</p></div>
+  <div class="fb-right">
+    <div class="fb-box">
+      <input id="loginEmail" placeholder="Email address or phone number">
+      <div class="pass-wrap"><input id="loginPass" type="password" placeholder="Password"><button type="button" class="eye" onclick="toggleEye('loginPass',this)">👁️</button></div>
+      <button class="btn-login" onclick="doLogin()">Log in</button>
+      <p class="forgot" onclick="showAuth('forgot')">Forgotten password?</p>
+      <div class="div"></div>
+      <button class="btn-create" onclick="showAuth('signup')">Create new account</button>
     </div>
-    <p class="fb-create-page"><b>Create a Page</b> for a celebrity, brand or business.</p>
-    <div class="fb-lang-box">
-      <select id="loginLang" onchange="setLoginLanguage(this.value)"></select>
-    </div>
+    <p class="create-page"><b>Create a Page</b> for a celebrity, brand or business.</p>
+    <select id="loginLang" class="lang-select"></select>
   </div>
 </div>
-
-<!-- SIGNUP PAGE - SEPARATE LIKE FACEBOOK -->
-<div id="page-signup" class="fb-auth-wrap hidden">
-  <div class="fb-signup-box">
-    <div class="fb-signup-head">
-      <h2>Sign Up</h2>
-      <p>It's quick and easy.</p>
-      <button class="close-x" onclick="showAuth('login')">✕</button>
-    </div>
-    <div class="fb-signup-form">
-      <div class="row-2">
-        <input id="signFirst" placeholder="First name">
-        <input id="signSurname" placeholder="Surname">
-      </div>
+<div id="page-signup" class="fb-wrap hidden">
+  <div class="signup-box">
+    <div class="signup-head"><h2>Sign Up</h2><p>It's quick and easy.</p><button class="close-x" onclick="showAuth('login')">✕</button></div>
+    <div class="signup-form">
+      <div class="row2"><input id="signFirst" placeholder="First name"><input id="signSurname" placeholder="Surname"></div>
       <input id="signEmail" placeholder="Email address">
       <input id="signPhone" placeholder="Phone number" type="tel">
-      <div class="pass-wrap">
-        <input id="signPass" type="password" placeholder="New password">
-        <button type="button" class="eye-btn" onclick="toggleEye('signPass',this)">👁️</button>
-      </div>
-      <div class="pass-wrap">
-        <input id="signPass2" type="password" placeholder="Confirm password">
-        <button type="button" class="eye-btn" onclick="toggleEye('signPass2',this)">👁️</button>
-      </div>
-      <p id="passError" class="error-text hidden">Passwords do not match</p>
-      <label class="fb-label">Date of birth</label>
-      <div class="row-3">
-        <select id="dobDay"></select>
-        <select id="dobMonth"></select>
-        <select id="dobYear"></select>
-      </div>
-      <label class="fb-label">Gender</label>
-      <div class="row-3 gender-row">
-        <label class="gender-box"><span>Female</span><input type="radio" name="gender" value="Female"></label>
-        <label class="gender-box"><span>Male</span><input type="radio" name="gender" value="Male"></label>
-        <label class="gender-box"><span>Custom</span><input type="radio" name="gender" value="Custom"></label>
-      </div>
-      <p class="fb-terms">By clicking Sign Up, you agree to our Terms, Privacy Policy and Cookies Policy.</p>
-      <button class="fb-btn-signup" onclick="doSignup()">Sign Up</button>
+      <div class="pass-wrap"><input id="signPass" type="password" placeholder="New password"><button type="button" class="eye" onclick="toggleEye('signPass',this)">👁️</button></div>
+      <div class="pass-wrap"><input id="signPass2" type="password" placeholder="Confirm password"><button type="button" class="eye" onclick="toggleEye('signPass2',this)">👁️</button></div>
+      <p id="passError" class="err hidden">Passwords do not match</p>
+      <label class="lbl">Date of birth</label><div class="row3"><select id="dobDay"></select><select id="dobMonth"></select><select id="dobYear"></select></div>
+      <label class="lbl">Gender</label><div class="row3"><label class="gbox">Female<input type="radio" name="gender" value="Female"></label><label class="gbox">Male<input type="radio" name="gender" value="Male"></label><label class="gbox">Custom<input type="radio" name="gender" value="Custom"></label></div>
+      <p class="terms">By clicking Sign Up, you agree to our Terms, Privacy Policy and Cookies Policy.</p>
+      <button class="btn-signup" onclick="doSignup()">Sign Up</button>
       <p class="back-login" onclick="showAuth('login')">Already have an account? <b>Log in</b></p>
     </div>
   </div>
 </div>
-
-<!-- FORGOT PASSWORD -->
-<div id="page-forgot" class="fb-auth-wrap hidden">
-  <div class="fb-forgot-box">
-    <h2>Find Your Account</h2>
-    <p>Please enter your email address or phone number to search for your account.</p>
-    <input id="forgotEmail" placeholder="Email address or phone number">
-    <div class="forgot-btns">
-      <button class="btn-gray" onclick="showAuth('login')">Cancel</button>
-      <button class="fb-btn-login" onclick="doForgot()">Search</button>
-    </div>
-    <p id="forgotMsg" class="success-text hidden"></p>
-  </div>
+<div id="page-forgot" class="fb-wrap hidden">
+  <div class="forgot-box"><h2>Find Your Account</h2><p>Please enter your email address to search for your account.</p><input id="forgotEmail" placeholder="Email address"><div class="forgot-btns"><button class="btn-gray" onclick="showAuth('login')">Cancel</button><button class="btn-login" onclick="doForgot()">Search</button></div><p id="forgotMsg" class="ok hidden"></p></div>
 </div>
-
-<!-- INSIDE APP - AFTER LOGIN (Professional) -->
-<div id="topbar" class="topbar hidden"><span class="top-logo" onclick="showTab('feed')">funbook</span><div class="top-right"><button class="icon-btn" onclick="showTab('menu')">+</button><button class="icon-btn" onclick="doSearchPrompt()">Search</button><button class="icon-btn" onclick="showTab('chat')">Chat</button></div></div>
+<div id="topbar" class="topbar hidden"><span class="top-logo" onclick="showTab('feed')">funbook</span><div class="top-right"><button class="icon-btn" onclick="showTab('menu')">Menu</button><button class="icon-btn" onclick="doSearchPrompt()">Search</button><button class="icon-btn" onclick="showTab('chat')">Chat</button></div></div>
 <div id="mainApp" class="hidden"><div class="app-container">
-  <div id="tab-feed"><div class="composer"><div class="composer-row"><div id="compAvatar" class="avatar" onclick="openMyProfile()">F</div><input id="postText" placeholder="What's on your mind?"></div><div class="composer-pills"><button onclick="openPhotoPicker()">Photo / Video</button><button onclick="openStoryComposer()">Story</button><button onclick="openLiveComposer()">Live Video</button></div><input type="file" id="postFile" accept="image/*,video/*" hidden onchange="previewPostFile(event)"><div id="postPreview"></div><select id="postPrivacy"><option value="public">Public</option><option value="friends">Friends</option><option value="onlyme">Only Me</option></select><button class="btn-blue" onclick="createPost()">Post</button><div id="uploadProgress" class="hidden"><div id="uploadBar"></div><span id="uploadText">Uploading...</span></div></div><div class="stories-row"><div class="story-card-pro" onclick="openStoryComposer()"><div class="avatar" id="myStoryAvatar">F</div><div class="story-plus">+</div><span>Create story</span></div><div id="storiesList" class="stories-list"></div></div><div class="feed-filter"><button class="chip active" onclick="filterFeed('all');setChip(this)">All</button><button class="chip" onclick="filterFeed('friends');setChip(this)">Friends</button><button class="chip" onclick="filterFeed('video');setChip(this)">Videos</button><button class="chip" onclick="filterFeed('photo');setChip(this)">Photos</button></div><div id="feed"></div><div style="height:80px"></div></div>
-  <div id="tab-friends" class="hidden"><div class="page-head"><h2>Friends</h2></div><div class="pills-row"><button class="pill" onclick="loadFriendsTab('all')">Suggestions</button><button class="pill" onclick="loadFriendsTab('following')">Your friends</button></div><div id="friendsList"></div></div>
-  <div id="tab-watch" class="hidden"><div class="page-head"><h2>Videos</h2></div><div id="watchList"></div></div>
-  <div id="tab-market" class="hidden"><div class="page-head"><h2>Marketplace</h2></div><div class="card"><input id="marketTitle" placeholder="What are you selling?"><input id="marketPrice" placeholder="Price"><input id="marketImg" placeholder="Photo link"><button class="btn-blue" onclick="createMarket()">List Item</button></div><div id="marketList"></div></div>
-  <div id="tab-groups" class="hidden"><div class="page-head"><h2>Groups</h2></div><div class="card"><input id="groupName" placeholder="Group name"><button class="btn-blue" onclick="createGroup()">Create Group</button></div><div id="groupsList"></div></div>
-  <div id="tab-groupDetail" class="hidden"><div class="page-head"><button onclick="showTab('groups')">Back</button><h2 id="groupDetailName">Group</h2></div><div class="card"><p id="groupDetailInfo"></p><input id="groupPostText" placeholder="Post in this group..."><button class="btn-blue" onclick="postInGroup()">Post in Group</button></div><div id="groupPosts"></div></div>
-  <div id="tab-marketDetail" class="hidden"><div class="page-head"><button onclick="showTab('market')">Back</button><h2>Item</h2></div><div id="marketDetailContent"></div></div>
-  <div id="tab-postDetail" class="hidden"><div class="page-head"><button onclick="showTab('feed')">Back</button><h2>Post</h2></div><div id="postDetailContent"></div></div>
-  <div id="tab-events" class="hidden"><div class="page-head"><h2>Events</h2></div><div class="card"><input id="eventTitle" placeholder="Event name"><input id="eventDate" type="date"><button class="btn-blue" onclick="createEvent()">Create Event</button></div><div id="eventsList"></div></div>
-  <div id="tab-memories" class="hidden"><div class="page-head"><h2>Memories</h2></div><div id="memoriesList"></div></div>
-  <div id="tab-saved" class="hidden"><div class="page-head"><h2>Saved</h2></div><div id="savedList"></div></div>
-  <div id="tab-pages" class="hidden"><div class="page-head"><h2>Pages</h2></div><div class="card"><input id="pageName" placeholder="Page name"><button class="btn-blue" onclick="createPage()">Create Page</button></div><div id="pagesList"></div></div>
-  <div id="tab-dating" class="hidden"><div class="page-head"><h2>Dating</h2></div><div class="card"><p>Private. Friends won't see.</p><button class="btn-blue" onclick="joinDating()">Join Dating</button></div><div id="datingList"></div></div>
-  <div id="tab-ai" class="hidden"><div class="page-head"><h2>Funbook AI</h2></div><div class="card"><input id="aiInput" placeholder="Ask me anything..."><button class="btn-blue" onclick="askAI()">Ask AI</button><div id="aiOut" style="margin-top:12px;white-space:pre-wrap"></div></div></div>
-  <div id="tab-chat" class="hidden"><div class="page-head"><h2>Messages</h2></div><div class="card"><div id="chatList"></div><input id="chatTo" placeholder="Friend email"><input id="chatMsg" placeholder="Type message..."><button class="btn-blue" onclick="sendChat()">Send</button></div></div>
-  <div id="tab-notif" class="hidden"><div class="page-head"><h2>Notifications</h2></div><div class="card"><div id="notifList"></div></div></div>
-  <div id="tab-profile" class="hidden"><div class="profile-top"><button onclick="showTab('feed')">Back</button><b id="profileTopName">Me</b></div><div class="profile-header"><div class="cover"></div><img id="profilePic" class="profile-pic-large" src="" onerror="this.src='https://via.placeholder.com/150'"><h1 id="profileName">Me</h1><p class="profile-sub"><span id="followersCount">0 followers</span> • <span id="followingCount">0 following</span></p><div class="profile-actions"><button class="btn-blue" onclick="showTab('feed')">Dashboard</button><button class="btn-gray" onclick="openStoryComposer()">Add to story</button></div><div class="profile-tabs"><button class="ptab active" onclick="profileTab('posts',this)">Posts</button><button class="ptab" onclick="profileTab('about',this)">About</button><button class="ptab" onclick="profileTab('reels',this)">Reels</button></div></div><div id="profile-posts-sec"><div class="card"><h3>Details</h3><p id="profileBio">Welcome to Funbook</p><button class="btn-gray" onclick="editBioPrompt()">Edit bio</button><button class="btn-gray" onclick="editNamePrompt()">Edit name</button></div><div id="myPosts"></div></div><div id="profile-about-sec" class="hidden"><div class="card"><h3>About</h3><p>Bio: <span id="aboutBio"></span></p><p>Name: <span id="aboutName"></span></p><input id="editBio" placeholder="Edit your bio..."><button class="btn-blue" onclick="saveBio()">Save Bio</button><input type="file" id="picFile" accept="image/*" hidden onchange="changePic(event)"><button class="btn-gray" onclick="document.getElementById('picFile').click()">Change Profile Photo</button></div></div><div id="profile-reels-sec" class="hidden"><div class="card"><h3>Reels</h3><div id="myReels"></div></div></div></div>
-  <div id="tab-viewProfile" class="hidden"><div class="profile-top"><button onclick="showTab('feed')">Back</button><b id="viewName">Person</b></div><div class="profile-header"><div class="cover"></div><img id="viewPic" class="profile-pic-large" src="" onerror="this.src='https://via.placeholder.com/150'"><h1 id="viewName2">Person</h1><p class="profile-sub"><span id="viewFollowers">0 followers</span> • <span id="viewFollowing">0 following</span></p><p id="viewBio" style="color:#65676B"></p><div class="profile-actions"><button class="btn-blue" id="viewFollowBtn" onclick="followViewed()">Follow</button><button class="btn-gray" onclick="messageViewed()">Message</button></div></div><div class="card"><h3>Details</h3><p id="viewDetails"></p></div><div id="viewPosts"></div></div>
-  <div id="tab-menu" class="hidden"><div class="page-head"><h2>Menu</h2><button class="icon-btn" onclick="showTab('settings')">Settings</button></div><div class="card menu-profile" onclick="openMyProfile()"><div id="menuAvatar" class="avatar">F</div><b id="menuName">Me</b></div><div class="card"><h3>Your shortcuts</h3><div id="shortcuts"></div></div><div class="card menu-list"><div class="menu-item" onclick="showTab('friends')">Friends</div><div class="menu-item" onclick="showTab('saved')">Saved</div><div class="menu-item" onclick="showTab('ai')">Funbook AI</div><div class="menu-item" onclick="showTab('memories')">Memories</div><div class="menu-item" onclick="showTab('groups')">Groups</div><div class="menu-item" onclick="showTab('market')">Marketplace</div><div class="menu-item" onclick="showTab('events')">Events</div><div class="menu-item" onclick="showTab('pages')">Pages</div><div class="menu-item" onclick="showTab('dating')">Dating</div><div class="menu-item" onclick="showTab('settings')">Settings & Privacy</div><div class="menu-item logout" onclick="doLogout()">Log out</div></div></div>
-  <div id="tab-settings" class="hidden"><div class="page-head"><button onclick="showTab('menu')">Back</button><h2>Settings & Privacy</h2></div><div class="card"><input placeholder="Search settings" oninput="searchSettings(this.value)"><div id="settingsSearchOut"></div></div><div class="card"><h3>Your account</h3><p class="setting-item" onclick="openSetting('password')">Password & Security</p><p class="setting-item" onclick="openSetting('privacy')">Privacy</p><p class="setting-item" onclick="openSetting('profile')">Profile & Details</p></div><div class="card"><h3>Preferences</h3><p class="setting-item" onclick="openSetting('dark')">Dark mode</p><p class="setting-item" onclick="openSetting('notifications')">Notifications</p><p class="setting-item" onclick="openSetting('language')">Language</p><p class="setting-item" onclick="openSetting('blocked')">Blocked People</p></div><div class="card"><h3>Audience</h3><p class="setting-item" onclick="openSetting('audience')">Default Audience</p><p class="setting-item" onclick="openSetting('promode')">Pro Mode</p></div><div class="card"><h3>Your activity</h3><p class="setting-item" onclick="openSetting('activity')">Activity Log</p></div><div class="card"><h3>Community</h3><p class="setting-item" onclick="openSetting('terms')">Terms • Privacy • Cookies</p></div><button class="btn-red" onclick="doLogout()">Log out</button><div style="height:80px"></div></div>
-  <div id="tab-settingDetail" class="hidden"><div class="page-head"><button onclick="showTab('settings')">Back</button><h2 id="settingDetailTitle">Setting</h2></div><div class="card"><div id="settingDetailContent"></div></div></div>
+<div id="tab-feed"><div class="composer"><div class="composer-row"><div id="compAvatar" class="avatar" onclick="openMyProfile()">F</div><input id="postText" placeholder="What's on your mind?"></div><div class="composer-pills"><button onclick="openPhotoPicker()">Photo / Video</button><button onclick="openStoryComposer()">Story</button><button onclick="openLiveComposer()">Live Video</button></div><input type="file" id="postFile" accept="image/*,video/*" hidden onchange="previewPostFile(event)"><div id="postPreview"></div><select id="postPrivacy"><option value="public">Public</option><option value="friends">Friends</option><option value="onlyme">Only Me</option></select><button class="btn-blue" onclick="createPost()">Post</button><div id="uploadProgress" class="hidden"><div id="uploadBar"></div></div></div><div class="stories-row"><div class="story-card-pro" onclick="openStoryComposer()"><div class="avatar" id="myStoryAvatar">F</div><div class="story-plus">+</div><span>Create story</span></div><div id="storiesList" class="stories-list"></div></div><div class="feed-filter"><button class="chip active" onclick="filterFeed('all');setChip(this)">All</button><button class="chip" onclick="filterFeed('friends');setChip(this)">Friends</button><button class="chip" onclick="filterFeed('video');setChip(this)">Videos</button><button class="chip" onclick="filterFeed('photo');setChip(this)">Photos</button></div><div id="feed"></div></div>
+<div id="tab-friends" class="hidden"><div class="page-head"><h2>Friends</h2></div><div class="pills-row"><button class="pill" onclick="loadFriendsTab('all')">Suggestions</button><button class="pill" onclick="loadFriendsTab('following')">Your friends</button></div><div id="friendsList"></div></div>
+<div id="tab-watch" class="hidden"><div class="page-head"><h2>Videos</h2></div><div id="watchList"></div></div>
+<div id="tab-market" class="hidden"><div class="page-head"><h2>Marketplace</h2></div><div class="card"><input id="marketTitle" placeholder="What are you selling?"><input id="marketPrice" placeholder="Price"><input id="marketImg" placeholder="Photo link"><button class="btn-blue" onclick="createMarket()">List Item</button></div><div id="marketList"></div></div>
+<div id="tab-groups" class="hidden"><div class="page-head"><h2>Groups</h2></div><div class="card"><input id="groupName" placeholder="Group name"><button class="btn-blue" onclick="createGroup()">Create Group</button></div><div id="groupsList"></div></div>
+<div id="tab-groupDetail" class="hidden"><div class="page-head"><button onclick="showTab('groups')">Back</button><h2 id="groupDetailName">Group</h2></div><div class="card"><p id="groupDetailInfo"></p><input id="groupPostText" placeholder="Post in this group..."><button class="btn-blue" onclick="postInGroup()">Post in Group</button></div><div id="groupPosts"></div></div>
+<div id="tab-marketDetail" class="hidden"><div class="page-head"><button onclick="showTab('market')">Back</button><h2>Item</h2></div><div id="marketDetailContent"></div></div>
+<div id="tab-postDetail" class="hidden"><div class="page-head"><button onclick="showTab('feed')">Back</button><h2>Post</h2></div><div id="postDetailContent"></div></div>
+<div id="tab-events" class="hidden"><div class="page-head"><h2>Events</h2></div><div class="card"><input id="eventTitle" placeholder="Event name"><input id="eventDate" type="date"><button class="btn-blue" onclick="createEvent()">Create Event</button></div><div id="eventsList"></div></div>
+<div id="tab-memories" class="hidden"><div class="page-head"><h2>Memories</h2></div><div id="memoriesList"></div></div>
+<div id="tab-saved" class="hidden"><div class="page-head"><h2>Saved</h2></div><div id="savedList"></div></div>
+<div id="tab-pages" class="hidden"><div class="page-head"><h2>Pages</h2></div><div class="card"><input id="pageName" placeholder="Page name"><button class="btn-blue" onclick="createPage()">Create Page</button></div><div id="pagesList"></div></div>
+<div id="tab-dating" class="hidden"><div class="page-head"><h2>Dating</h2></div><div class="card"><p>Private. Friends won't see.</p><button class="btn-blue" onclick="joinDating()">Join Dating</button></div><div id="datingList"></div></div>
+<div id="tab-ai" class="hidden"><div class="page-head"><h2>Funbook AI</h2></div><div class="card"><input id="aiInput" placeholder="Ask me anything..."><button class="btn-blue" onclick="askAI()">Ask AI</button><div id="aiOut" style="margin-top:12px;white-space:pre-wrap"></div></div></div>
+<div id="tab-chat" class="hidden"><div class="page-head"><h2>Messages</h2></div><div class="card"><div id="chatList"></div><input id="chatTo" placeholder="Friend email"><input id="chatMsg" placeholder="Type message..."><button class="btn-blue" onclick="sendChat()">Send</button></div></div>
+<div id="tab-notif" class="hidden"><div class="page-head"><h2>Notifications</h2></div><div class="card"><div id="notifList"></div></div></div>
+<div id="tab-profile" class="hidden"><div class="profile-top"><button onclick="showTab('feed')">Back</button><b id="profileTopName">Me</b></div><div class="profile-header"><div class="cover"></div><img id="profilePic" class="profile-pic-large" src="" onerror="this.src='https://via.placeholder.com/150'"><h1 id="profileName">Me</h1><p class="profile-sub"><span id="followersCount">0 followers</span> • <span id="followingCount">0 following</span></p><div class="profile-actions"><button class="btn-blue" onclick="showTab('feed')">Dashboard</button><button class="btn-gray" onclick="openStoryComposer()">Add to story</button></div><div class="profile-tabs"><button class="ptab active" onclick="profileTab('posts',this)">Posts</button><button class="ptab" onclick="profileTab('about',this)">About</button><button class="ptab" onclick="profileTab('reels',this)">Reels</button></div></div><div id="profile-posts-sec"><div class="card"><h3>Details</h3><p id="profileBio">Welcome to Funbook</p><button class="btn-gray" onclick="editBioPrompt()">Edit bio</button><button class="btn-gray" onclick="editNamePrompt()">Edit name</button></div><div id="myPosts"></div></div><div id="profile-about-sec" class="hidden"><div class="card"><h3>About</h3><p>Bio: <span id="aboutBio"></span></p><p>Name: <span id="aboutName"></span></p><input id="editBio" placeholder="Edit your bio..."><button class="btn-blue" onclick="saveBio()">Save Bio</button><input type="file" id="picFile" accept="image/*" hidden onchange="changePic(event)"><button class="btn-gray" onclick="document.getElementById('picFile').click()">Change Profile Photo</button></div></div><div id="profile-reels-sec" class="hidden"><div class="card"><h3>Reels</h3><div id="myReels"></div></div></div></div>
+<div id="tab-viewProfile" class="hidden"><div class="profile-top"><button onclick="showTab('feed')">Back</button><b id="viewName">Person</b></div><div class="profile-header"><div class="cover"></div><img id="viewPic" class="profile-pic-large" src="" onerror="this.src='https://via.placeholder.com/150'"><h1 id="viewName2">Person</h1><p class="profile-sub"><span id="viewFollowers">0 followers</span> • <span id="viewFollowing">0 following</span></p><p id="viewBio" style="color:#65676B"></p><div class="profile-actions"><button class="btn-blue" id="viewFollowBtn" onclick="followViewed()">Follow</button><button class="btn-gray" onclick="messageViewed()">Message</button></div></div><div class="card"><h3>Details</h3><p id="viewDetails"></p></div><div id="viewPosts"></div></div>
+<div id="tab-menu" class="hidden"><div class="page-head"><h2>Menu</h2><button class="icon-btn" onclick="showTab('settings')">Settings</button></div><div class="card menu-profile" onclick="openMyProfile()"><div id="menuAvatar" class="avatar">F</div><b id="menuName">Me</b></div><div class="card"><h3>Your shortcuts</h3><div id="shortcuts"></div></div><div class="card menu-list"><div class="menu-item" onclick="showTab('friends')">Friends</div><div class="menu-item" onclick="showTab('saved')">Saved</div><div class="menu-item" onclick="showTab('ai')">Funbook AI</div><div class="menu-item" onclick="showTab('memories')">Memories</div><div class="menu-item" onclick="showTab('groups')">Groups</div><div class="menu-item" onclick="showTab('market')">Marketplace</div><div class="menu-item" onclick="showTab('events')">Events</div><div class="menu-item" onclick="showTab('pages')">Pages</div><div class="menu-item" onclick="showTab('dating')">Dating</div><div class="menu-item" onclick="showTab('settings')">Settings & Privacy</div><div class="menu-item logout" onclick="doLogout()">Log out</div></div></div>
+<div id="tab-settings" class="hidden"><div class="page-head"><button onclick="showTab('menu')">Back</button><h2>Settings & Privacy</h2></div><div class="card"><input placeholder="Search settings" oninput="searchSettings(this.value)"><div id="settingsSearchOut"></div></div><div class="card"><h3>Your account</h3><p class="setting-item" onclick="openSetting('password')">Password & Security</p><p class="setting-item" onclick="openSetting('privacy')">Privacy</p><p class="setting-item" onclick="openSetting('profile')">Profile & Details</p></div><div class="card"><h3>Preferences</h3><p class="setting-item" onclick="openSetting('dark')">Dark mode</p><p class="setting-item" onclick="openSetting('notifications')">Notifications</p><p class="setting-item" onclick="openSetting('language')">Language</p><p class="setting-item" onclick="openSetting('blocked')">Blocked People</p></div><div class="card"><h3>Audience</h3><p class="setting-item" onclick="openSetting('audience')">Default Audience</p><p class="setting-item" onclick="openSetting('promode')">Pro Mode</p></div><div class="card"><h3>Your activity</h3><p class="setting-item" onclick="openSetting('activity')">Activity Log</p></div><div class="card"><h3>Community</h3><p class="setting-item" onclick="openSetting('terms')">Terms • Privacy • Cookies</p></div><button class="btn-red" onclick="doLogout()">Log out</button></div>
+<div id="tab-settingDetail" class="hidden"><div class="page-head"><button onclick="showTab('settings')">Back</button><h2 id="settingDetailTitle">Setting</h2></div><div class="card"><div id="settingDetailContent"></div></div></div>
 </div></div>
-<div id="bottomNav" class="bottom-nav hidden"><button onclick="showTab('feed')" id="bnav-feed" class="active"><span>Home</span></button><button onclick="showTab('watch')" id="bnav-watch"><span>Videos</span></button><button onclick="showTab('friends')" id="bnav-friends"><span>Friends</span></button><button onclick="showTab('market')" id="bnav-market"><span>Market</span></button><button onclick="showTab('notif')" id="bnav-notif"><span>Alerts</span><span id="notifCount" class="badge-red small hidden">0</span></button><button onclick="showTab('menu')" id="bnav-menu"><span>Menu</span></button></div>
+<div id="bottomNav" class="bottom-nav hidden"><button onclick="showTab('feed')" id="bnav-feed" class="active">Home</button><button onclick="showTab('watch')" id="bnav-watch">Videos</button><button onclick="showTab('friends')" id="bnav-friends">Friends</button><button onclick="showTab('market')" id="bnav-market">Market</button><button onclick="showTab('notif')" id="bnav-notif">Alerts<span id="notifCount" class="badge-red small hidden">0</span></button><button onclick="showTab('menu')" id="bnav-menu">Menu</button></div>
 <div id="shareModal" class="share-modal hidden"><div class="share-box"><h3>Share</h3><p id="shareText"></p><button class="btn-blue" onclick="confirmShare()">Share Now</button><button class="btn-gray" onclick="closeShare()">Cancel</button></div></div>
 <div id="storyViewer" class="story-viewer hidden"><button class="story-close" onclick="closeStory()">X</button><div id="storyViewerContent"></div><div class="story-viewer-bottom"><input id="storyReply" placeholder="Reply to story..."><button onclick="replyStory()">Send</button></div></div>
 <script src="script.js"></script>
