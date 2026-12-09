@@ -1,23 +1,105 @@
 const firebaseConfig={apiKey:"AIzaSyACOyFjIDn9ogunjTthvNGi6xuThBs0cm0",authDomain:"funbook-app-c60e3.firebaseapp.com",projectId:"funbook-app-c60e3",storageBucket:"funbook-app-c60e3.firebasestorage.app",messagingSenderId:"961798473002",appId:"1:961798473002:web:482922ba7e6381d1524a53",measurementId:"G-34LHRN3STP"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(); const db=firebase.firestore();
-let myUsername="",myInterests=[],blockedUsers=[],currentChat=null,currentFriendEmail="",tempPostMedia="",tempPostType="",tempStoryMedia="",tempStoryType="",tempReelMedia="",tempReelType="",tempReel2Media="",tempReel2Type="",pressTimer=null,currentShareId="",currentShareText="",currentShareData=null,myPhotoURL="",tempItemPhoto="",liveStream=null;
+
+// SUPABASE - BIG VIDEO FREE
+const SUPABASE_URL="https://sftvmawsxrnuyvzcqcd.supabase.co";
+const SUPABASE_KEY="sb_publishable_tibJW8V_xIpOTM4BjJ2mOw_on4hgHX_";
+const supabaseClient=supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let myUsername="",myInterests=[],blockedUsers=[],currentChat=null,currentFriendEmail="",tempPostMedia="",tempPostType="",tempStoryMedia="",tempStoryType="",tempReelMedia="",tempReelType="",tempReel2Media="",tempReel2Type="",pressTimer=null,currentShareId="",currentShareText="",myPhotoURL="",tempItemPhoto="",liveStream=null;
+let tempPostFile=null, tempStoryFile=null, tempReelFileObj=null, tempReel2FileObj=null;
 
 function showTab(id,btn){['feed','reels','friends','market','groups','chat','profile','friendProfile','settings','notifications','saved','live'].forEach(t=>{var el=document.getElementById('tab-'+t); if(el){el.classList.add('hidden'); el.style.display='none';}}); var s=document.getElementById('tab-'+id); if(s){s.classList.remove('hidden'); s.style.display='block';} if(id==='notifications') loadNotifs(); if(id==='saved') loadSaved(); if(id==='live') loadLives();}
 function signup(){var n=document.getElementById('signName').value.trim(); var u=document.getElementById('signUsername').value.trim().toLowerCase().replace('@',''); var e=document.getElementById('signEmail').value.trim(); var p=document.getElementById('signPass').value; if(!n||!u||!e||!p){document.getElementById('signMsg').textContent="Fill all fields";return;} auth.createUserWithEmailAndPassword(e,p).then(c=>c.user.updateProfile({displayName:n}).then(()=>db.collection('users').doc(c.user.uid).set({name:n,username:u,email:e,interests:[],blocked:[],privacy:"Everyone",bio:"Hello! I am on Funbook.",location:"Not set",photoURL:"",coverURL:""}))).then(()=>document.getElementById('signMsg').textContent="Account created! Now Log in.").catch(e=>document.getElementById('signMsg').textContent=e.message);}
 function login(){var e=document.getElementById('signEmail').value.trim(); var p=document.getElementById('signPass').value; auth.signInWithEmailAndPassword(e,p).then(()=>document.getElementById('signMsg').textContent="Logged in!").catch(e=>document.getElementById('signMsg').textContent=e.message);}
 function logout(){auth.signOut().then(()=>{localStorage.removeItem('funbook_photo'); location.reload();});}
-function previewFile(i,p){var f=document.getElementById(i).files[0]; if(!f) return; var r=new FileReader(); r.onload=e=>{var v=f.type.startsWith('video'); var h=v?'<video src="'+e.target.result+'" controls></video>':'<img src="'+e.target.result+'">'; document.getElementById(p).innerHTML=h; if(p==='postPreview'){tempPostMedia=e.target.result; tempPostType=v?'video':'image';} if(p==='storyPreview'){tempStoryMedia=e.target.result; tempStoryType=v?'video':'image';}}; r.readAsDataURL(f);}
+
+// SUPABASE UPLOAD - BIG VIDEO UP TO 50MB
+async function uploadToSupabase(file, folder){
+  var clean=file.name.replace(/[^a-zA-Z0-9.]/g,"_");
+  var path=folder+"/"+Date.now()+"_"+clean;
+  var up=await supabaseClient.storage.from('videos').upload(path, file, {upsert:true, contentType:file.type});
+  if(up.error) throw new Error(up.error.message);
+  var pub=supabaseClient.storage.from('videos').getPublicUrl(path);
+  return pub.data.publicUrl;
+}
+
+function previewFile(i,p){
+  var f=document.getElementById(i).files[0]; if(!f) return;
+  if(f.size>50*1024*1024){alert("Video too big! Max 50MB."); return;}
+  var isVideo=f.type.startsWith('video');
+  var url=URL.createObjectURL(f);
+  document.getElementById(p).innerHTML=isVideo?'<video src="'+url+'" controls></video>':'<img src="'+url+'">';
+  if(p==='postPreview'){
+    if(isVideo){ tempPostFile=f; tempPostType='video'; tempPostMedia=""; }
+    else { tempPostFile=null; var r=new FileReader(); r.onload=e=>{tempPostMedia=e.target.result; tempPostType='image';}; r.readAsDataURL(f); }
+  }
+  if(p==='storyPreview'){
+    if(isVideo){ tempStoryFile=f; tempStoryType='video'; tempStoryMedia=""; }
+    else { tempStoryFile=null; var r2=new FileReader(); r2.onload=e=>{tempStoryMedia=e.target.result; tempStoryType='image';}; r2.readAsDataURL(f); }
+  }
+}
 function uploadProfilePic(){var f=document.getElementById('profilePicFile').files[0]; if(!f) return; handleProfilePicFile(f);}
-function handleProfilePicFile(f){var u=auth.currentUser; if(!u) return; var r=new FileReader(); r.onload=e=>{db.collection('users').doc(u.uid).set({photoURL:e.target.result},{merge:true}).then(()=>{myPhotoURL=e.target.result; localStorage.setItem('funbook_photo',e.target.result); updateAllAvatars(e.target.result); alert("Profile picture updated!");});}; r.readAsDataURL(f);}
+async function handleProfilePicFile(f){
+  var u=auth.currentUser; if(!u) return;
+  try{
+    var url=await uploadToSupabase(f,"profiles");
+    await db.collection('users').doc(u.uid).set({photoURL:url},{merge:true});
+    myPhotoURL=url; localStorage.setItem('funbook_photo',url); updateAllAvatars(url); alert("Profile picture updated!");
+  }catch(e){
+    var r=new FileReader(); r.onload=ev=>{db.collection('users').doc(u.uid).set({photoURL:ev.target.result},{merge:true}).then(()=>{myPhotoURL=ev.target.result; updateAllAvatars(ev.target.result); alert("Profile picture updated!");});}; r.readAsDataURL(f);
+  }
+}
 function updateAllAvatars(url){myPhotoURL=url; var mp=document.getElementById('myProfilePic'); if(mp&&url){mp.src=url; mp.style.display="block";} var ma=document.getElementById('myProfileAvatar'); if(ma&&url) ma.style.display="none"; ['topAvatar','leftAvatar','composerAvatar'].forEach(id=>{var el=document.getElementById(id); if(el&&url) el.innerHTML='<img src="'+url+'">';});}
-function addStory(){var t=document.getElementById('storyText').value.trim(); var u=auth.currentUser; if(!u) return; if(!t&&!tempStoryMedia){alert("Type story or upload");return;} db.collection('stories').add({text:t,name:u.displayName||u.email,username:myUsername,media:tempStoryMedia||"",mediaType:tempStoryType||"",photoURL:myPhotoURL||"",createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{document.getElementById('storyText').value=""; document.getElementById('storyPreview').innerHTML=""; tempStoryMedia=""; alert("Story created! Expires in 24h");});}
-function addPost(){var t=document.getElementById('postText').value.trim(); var u=auth.currentUser; if(!u) return; if(!t&&!tempPostMedia){alert("Type something");return;} db.collection('posts').add({text:t,name:u.displayName||u.email,username:myUsername,media:tempPostMedia||"",mediaType:tempPostType||"",photoURL:myPhotoURL||"",likedBy:[],reactions:{},createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{document.getElementById('postText').value=""; document.getElementById('postPreview').innerHTML=""; tempPostMedia="";});}
-function previewReelFile(){var f=document.getElementById('reelFile').files[0]; if(!f) return; var r=new FileReader(); r.onload=e=>{var v=f.type.startsWith('video'); document.getElementById('reelPreviewFeed').innerHTML=v?'<video src="'+e.target.result+'" controls></video>':'<img src="'+e.target.result+'">'; tempReelMedia=e.target.result; tempReelType=v?'video':'image';}; r.readAsDataURL(f);}
-function previewReelFile2(){var f=document.getElementById('reelFile2').files[0]; if(!f) return; var r=new FileReader(); r.onload=e=>{var v=f.type.startsWith('video'); document.getElementById('reelPreview2').innerHTML=v?'<video src="'+e.target.result+'" controls></video>':'<img src="'+e.target.result+'">'; tempReel2Media=e.target.result; tempReel2Type=v?'video':'image';}; r.readAsDataURL(f);}
-function addReelFromFeed(){var t=document.getElementById('reelTextFeed').value.trim(); var u=auth.currentUser; if(!u) return; db.collection('reels').add({text:t,name:u.displayName||u.email,username:myUsername,media:tempReelMedia||"",mediaType:tempReelType||"",photoURL:myPhotoURL||"",createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{document.getElementById('reelTextFeed').value=""; tempReelMedia=""; alert("Reel posted!");});}
-function addReel(){var t=document.getElementById('reelText').value.trim(); var u=auth.currentUser; if(!u) return; db.collection('reels').add({text:t,name:u.displayName||u.email,username:myUsername,media:tempReel2Media||"",mediaType:tempReel2Type||"",photoURL:myPhotoURL||"",createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{document.getElementById('reelText').value=""; tempReel2Media=""; alert("Reel posted!");});}
-// 2026 FEATURES
+
+async function addStory(){
+  var t=document.getElementById('storyText').value.trim(); var u=auth.currentUser; if(!u) return;
+  if(!t && !tempStoryMedia && !tempStoryFile){alert("Type story or upload");return;}
+  try{
+    var media=tempStoryMedia||""; var type=tempStoryType||"";
+    if(tempStoryFile){ media=await uploadToSupabase(tempStoryFile,"stories"); type="video"; }
+    await db.collection('stories').add({text:t,name:u.displayName||u.email,username:myUsername,media:media,mediaType:type,photoURL:myPhotoURL||"",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById('storyText').value=""; document.getElementById('storyPreview').innerHTML=""; tempStoryMedia=""; tempStoryFile=null; alert("Story created! Expires in 24h");
+  }catch(e){alert("Story failed: "+e.message+" - Check Supabase bucket videos is Public");}
+}
+
+async function addPost(){
+  var t=document.getElementById('postText').value.trim(); var u=auth.currentUser;
+  if(!u){alert("Login first");return;}
+  if(!t && !tempPostFile && !tempPostMedia){alert("Type something or upload photo/video");return;}
+  var old=t; document.getElementById('postText').value="Uploading big video to Supabase... wait...";
+  try{
+    var media=tempPostMedia||""; var type=tempPostType||"";
+    if(tempPostFile && tempPostFile.type.startsWith('video')){ media=await uploadToSupabase(tempPostFile,"posts"); type="video"; }
+    await db.collection('posts').add({text:t,name:u.displayName||u.email,username:myUsername,media:media,mediaType:type,photoURL:myPhotoURL||"",likedBy:[],reactions:{},createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById('postText').value=""; document.getElementById('postPreview').innerHTML=""; tempPostMedia=""; tempPostType=""; tempPostFile=null;
+    alert("Posted! Big Video Posted! ✅");
+  }catch(e){alert("Post failed: "+e.message+" - Make sure Supabase bucket 'videos' is Public"); document.getElementById('postText').value=old;}
+}
+
+function previewReelFile(){var f=document.getElementById('reelFile').files[0]; if(!f) return; tempReelFileObj=f; var url=URL.createObjectURL(f); var isV=f.type.startsWith('video'); document.getElementById('reelPreviewFeed').innerHTML=isV?'<video src="'+url+'" controls></video>':'<img src="'+url+'">'; if(!isV){var r=new FileReader(); r.onload=e=>{tempReelMedia=e.target.result; tempReelType='image';}; r.readAsDataURL(f);} else {tempReelMedia=""; tempReelType='video';}}
+function previewReelFile2(){var f=document.getElementById('reelFile2').files[0]; if(!f) return; tempReel2FileObj=f; var url=URL.createObjectURL(f); var isV=f.type.startsWith('video'); document.getElementById('reelPreview2').innerHTML=isV?'<video src="'+url+'" controls></video>':'<img src="'+url+'">'; if(!isV){var r=new FileReader(); r.onload=e=>{tempReel2Media=e.target.result; tempReel2Type='image';}; r.readAsDataURL(f);} else {tempReel2Media=""; tempReel2Type='video';}}
+
+async function addReelFromFeed(){
+  var t=document.getElementById('reelTextFeed').value.trim(); var u=auth.currentUser; if(!u) return;
+  try{
+    var media=tempReelMedia||""; var type=tempReelType||"video";
+    if(tempReelFileObj && tempReelFileObj.type.startsWith('video')){ media=await uploadToSupabase(tempReelFileObj,"reels"); type="video"; }
+    await db.collection('reels').add({text:t,name:u.displayName||u.email,username:myUsername,media:media,mediaType:type,photoURL:myPhotoURL||"",likedBy:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById('reelTextFeed').value=""; document.getElementById('reelPreviewFeed').innerHTML=""; tempReelMedia=""; tempReelFileObj=null; alert("Big Reel Posted! ✅");
+  }catch(e){alert("Reel failed: "+e.message);}
+}
+async function addReel(){
+  var t=document.getElementById('reelText').value.trim(); var u=auth.currentUser; if(!u) return;
+  try{
+    var media=tempReel2Media||""; var type=tempReel2Type||"video";
+    if(tempReel2FileObj && tempReel2FileObj.type.startsWith('video')){ media=await uploadToSupabase(tempReel2FileObj,"reels"); type="video"; }
+    await db.collection('reels').add({text:t,name:u.displayName||u.email,username:myUsername,media:media,mediaType:type,photoURL:myPhotoURL||"",likedBy:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById('reelText').value=""; document.getElementById('reelPreview2').innerHTML=""; tempReel2Media=""; tempReel2FileObj=null; alert("Big Reel Posted! ✅");
+  }catch(e){alert("Reel failed: "+e.message);}
+}
+
 function aiCaption(){var ideas=["Living my best life on Funbook ✨","New day, new vibes 🔥","Grateful for this moment ❤️","2026 energy only! 🚀","Made with love on Funbook"]; var p=ideas[Math.floor(Math.random()*ideas.length)]; document.getElementById('postText').value=p; alert("AI Caption: "+p);}
 function addReelMusic(){alert("🎵 Music added: Afrobeats 2026 / Amapiano - your reel now has music!");}
 function addNotif(text){let u=auth.currentUser; if(!u) return; db.collection('notifications').add({to:u.email,text:text,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}
@@ -27,14 +109,13 @@ function loadSaved(){let u=auth.currentUser; if(!u) return; db.collection('saved
 async function startLive(){try{liveStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); document.getElementById('liveVideo').srcObject=liveStream; document.getElementById('liveStatus').textContent="🔴 You are LIVE now!"; let u=auth.currentUser; db.collection('lives').add({name:u.displayName||u.email,title:document.getElementById('liveTitle').value||"Live",createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){alert("Allow camera to go live");}}
 function stopLive(){if(liveStream) liveStream.getTracks().forEach(t=>t.stop()); document.getElementById('liveStatus').textContent="Live ended";}
 function loadLives(){db.collection('lives').orderBy('createdAt','desc').limit(5).onSnapshot(s=>{let el=document.getElementById('liveList'); if(!el) return; el.innerHTML=""; if(s.empty) el.innerHTML="No one live now"; s.forEach(d=>{el.innerHTML+='<div><span class="live-badge">LIVE</span> <b>'+d.data().name+'</b> - '+d.data().title+'</div>';});});}
-function uploadCover(){let f=document.getElementById('coverFile').files[0]; if(!f) return; let r=new FileReader(); r.onload=e=>{document.getElementById('coverImg').src=e.target.result; document.getElementById('coverImg').style.display="block"; let u=auth.currentUser; db.collection('users').doc(u.uid).set({coverURL:e.target.result},{merge:true});}; r.readAsDataURL(f);}
+async function uploadCover(){let f=document.getElementById('coverFile').files[0]; if(!f) return; try{var url=await uploadToSupabase(f,"covers"); document.getElementById('coverImg').src=url; document.getElementById('coverImg').style.display="block"; let u=auth.currentUser; await db.collection('users').doc(u.uid).set({coverURL:url},{merge:true});}catch(e){alert(e.message);}}
 function saveBio(){let b=document.getElementById('bioInput').value; let u=auth.currentUser; db.collection('users').doc(u.uid).set({bio:b},{merge:true}).then(()=>{document.getElementById('bioDisplay').textContent=b; alert("Bio saved!");});}
 function startVoiceNote(){alert("🎤 Voice Note: Tap and hold to record - coming live in chat. For now, type your voice message.");}
 function startVideoCall(){document.getElementById('callBox').innerHTML='<video autoplay muted playsinline style="width:100%;height:220px;background:#000;border-radius:12px"></video><p>Video Call started</p>'; navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(s=>{document.querySelector('#callBox video').srcObject=s;});}
-function previewItemPhoto(){let f=document.getElementById('itemPhoto').files[0]; if(!f) return; let r=new FileReader(); r.onload=e=>{tempItemPhoto=e.target.result; document.getElementById('itemPhotoPreview').innerHTML='<img src="'+tempItemPhoto+'" style="width:100%;border-radius:10px">';}; r.readAsDataURL(f);}
+async function previewItemPhoto(){let f=document.getElementById('itemPhoto').files[0]; if(!f) return; try{tempItemPhoto=await uploadToSupabase(f,"market"); document.getElementById('itemPhotoPreview').innerHTML='<img src="'+tempItemPhoto+'" style="width:100%;border-radius:10px">';}catch(e){var r=new FileReader(); r.onload=ev=>{tempItemPhoto=ev.target.result; document.getElementById('itemPhotoPreview').innerHTML='<img src="'+tempItemPhoto+'" style="width:100%;border-radius:10px">';}; r.readAsDataURL(f);}}
 function buyOnWhatsApp(number,item){window.open("https://wa.me/"+number+"?text=Hi, I want to buy "+item+" from Funbook Market","_blank");}
 function isStoryExpired(createdAt){if(!createdAt) return false; return (Date.now()-createdAt.toDate().getTime()) > 24*60*60*1000;}
-// LIKE / COMMENT / SHARE / FOLLOW
 function likePressStart(id){pressTimer=setTimeout(()=>toggleReactions(id),500);}
 function likePressEnd(id){clearTimeout(pressTimer);}
 function toggleReactions(id){document.querySelectorAll('.reactions-popup').forEach(p=>p.classList.remove('show')); var p=document.getElementById('react-'+id); if(p) p.classList.add('show'); setTimeout(()=>{if(p) p.classList.remove('show');},3000);}
@@ -43,6 +124,10 @@ function likePost(id){var u=auth.currentUser; if(!u) return; var ref=db.collecti
 function toggleComments(id){var b=document.getElementById('comments-'+id); if(b) b.classList.toggle('show'); loadComments(id);}
 function loadComments(id){var list=document.getElementById('commentList-'+id); if(!list) return; db.collection('posts').doc(id).collection('comments').orderBy('createdAt').onSnapshot(s=>{list.innerHTML=""; if(s.empty) list.innerHTML='<p>No comments yet</p>'; s.forEach(d=>{list.innerHTML+='<div class="comment-item"><b>'+d.data().name+':</b> '+d.data().text+'</div>';});});}
 function addComment(id){var inp=document.getElementById('commentInput-'+id); var t=inp.value.trim(); if(!t) return; var u=auth.currentUser; db.collection('posts').doc(id).collection('comments').add({text:t,name:u.displayName||u.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{inp.value=""; addNotif("Someone commented on your post");});}
+function likeReel(id){var u=auth.currentUser; if(!u) return; var ref=db.collection('reels').doc(id); ref.get().then(d=>{var data=d.data(); var liked=data.likedBy||[]; if(liked.includes(u.email)){liked=liked.filter(e=>e!==u.email);} else {liked.push(u.email);} return ref.update({likedBy:liked});});}
+function commentReel(id){var c=prompt("Write a comment for this video:"); if(!c) return; var u=auth.currentUser; db.collection('reels').doc(id).collection('comments').add({text:c,name:u.displayName||u.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{alert("Comment added!"); loadReelComments(id);});}
+function loadReelComments(id){var el=document.getElementById('reelComments-'+id); if(!el) return; db.collection('reels').doc(id).collection('comments').orderBy('createdAt').get().then(s=>{el.innerHTML=""; s.forEach(d=>{el.innerHTML+='<div class="comment-item"><b>'+d.data().name+':</b> '+d.data().text+'</div>';});});}
+function shareReel(id,text){sharePost(id,text);}
 function sharePost(id,text){currentShareId=id; currentShareText=text; document.getElementById('sharePreviewText').textContent=text; document.getElementById('shareModal').classList.remove('hidden');}
 function closeShareModal(){document.getElementById('shareModal').classList.add('hidden');}
 function shareToFeed(){var u=auth.currentUser; db.collection('posts').add({text:"Shared: "+currentShareText,name:u.displayName||u.email,username:myUsername,media:"",mediaType:"",photoURL:myPhotoURL||"",likedBy:[],reactions:{},createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{closeShareModal(); alert("Shared to Feed!");});}
@@ -57,7 +142,7 @@ function messageFriend(){if(!currentFriendEmail) return; showTab('chat'); openCh
 function searchUsers(){var q=document.getElementById('searchInput').value.trim().toLowerCase(); if(q.length<2){document.getElementById('searchResult').innerHTML="";return;} db.collection('users').where('username','>=',q).where('username','<=',q+'\uf8ff').get().then(s=>{var h=""; s.forEach(d=>{var x=d.data(); h+='<div style="background:#fff;padding:10px;border-radius:10px;margin-top:6px;border:2px solid #1C1C1C;display:flex;justify-content:space-between"><span style="cursor:pointer;font-weight:700" onclick="viewFriend(\''+x.email+'\',\''+x.name+'\')">@'+x.username+' - '+x.name+'</span><button class="follow-btn small" onclick="followUser(\''+x.email+'\',\''+x.name+'\',this)">Follow</button></div>';}); document.getElementById('searchResult').innerHTML=h||"No user found";});}
 function addItem(){var n=document.getElementById('itemName').value.trim(); var p=document.getElementById('itemPrice').value.trim(); var wa=document.getElementById('itemWhatsApp').value.trim(); if(!n) return; var u=auth.currentUser; db.collection('market').add({name:n,price:p,seller:u.displayName||u.email,photo:tempItemPhoto||"",whatsapp:wa||"",createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{document.getElementById('itemName').value=""; document.getElementById('itemPrice').value=""; tempItemPhoto="";});}
 function addGroup(){var n=document.getElementById('groupName').value.trim(); if(!n) return; var u=auth.currentUser; db.collection('groups').add({name:n,creator:u.displayName||u.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>document.getElementById('groupName').value="");}
-function addFriend(){var un=document.getElementById('friendEmail').value.trim().toLowerCase().replace('@',''); var u=auth.currentUser; if(!un){document.getElementById('friendMsg').textContent="Type username";return;} db.collection('users').where('username','==',un).get().then(s=>{if(s.empty){document.getElementById('friendMsg').textContent="No user found";return;} var fd=s.docs[0].data(); if(fd.email===u.email){document.getElementById('friendMsg').textContent="Can't add yourself";return;} return db.collection('friendRequests').add({fromEmail:u.email,fromName:u.displayName||u.email,toEmail:fd.email,toUsername:un,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});}).then(()=>{if(document.getElementById('friendMsg').textContent.includes("Searching")) document.getElementById('friendMsg').textContent="Request sent"; document.getElementById('friendMsg').textContent="Request sent";});}
+function addFriend(){var un=document.getElementById('friendEmail').value.trim().toLowerCase().replace('@',''); var u=auth.currentUser; if(!un){document.getElementById('friendMsg').textContent="Type username";return;} db.collection('users').where('username','==',un).get().then(s=>{if(s.empty){document.getElementById('friendMsg').textContent="No user found";return;} var fd=s.docs[0].data(); if(fd.email===u.email){document.getElementById('friendMsg').textContent="Can't add yourself";return;} return db.collection('friendRequests').add({fromEmail:u.email,fromName:u.displayName||u.email,toEmail:fd.email,toUsername:un,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});}).then(()=>{document.getElementById('friendMsg').textContent="Request sent";});}
 function sendMsg(){if(!currentChat){alert("Select friend first");return;} var u=auth.currentUser; var t=document.getElementById('chatInput').value.trim(); if(!t) return; var cid=[u.email,currentChat].sort().join('_'); db.collection('chats').doc(cid).collection('messages').add({text:t,sender:u.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>document.getElementById('chatInput').value="");}
 function addInterest(){var v=document.getElementById('interestInput').value.trim(); if(!v) return; myInterests.push(v); saveSettings(); document.getElementById('interestInput').value=""; renderSettings();}
 function blockUser(){var v=document.getElementById('blockInput').value.trim().toLowerCase().replace('@',''); if(!v) return; if(!blockedUsers.includes(v)) blockedUsers.push(v); saveSettings(); document.getElementById('blockInput').value=""; renderSettings(); alert("Blocked @"+v);}
@@ -73,7 +158,17 @@ auth.onAuthStateChanged(u=>{if(u){document.getElementById('authCard').style.disp
 function loadAll(u){
 db.collection('stories').orderBy('createdAt','desc').limit(10).onSnapshot(s=>{var el=document.getElementById('storiesList'); el.innerHTML=""; if(s.empty) el.innerHTML='<div class="story"><b>No stories yet</b><span>Be first!</span></div>'; s.forEach(d=>{var x=d.data(); if(isStoryExpired(x.createdAt)) return; if(blockedUsers.includes(x.username)) return; var mh=x.media?(x.mediaType==='video'?'<video src="'+x.media+'" controls></video>':'<img src="'+x.media+'">'):''; el.innerHTML+='<div class="story"><b style="cursor:pointer" onclick="viewFriendByName(\''+x.name+'\')">'+x.name+'</b><span>'+(x.text||'')+'</span>'+mh+'</div>';});});
 db.collection('posts').orderBy('createdAt','desc').onSnapshot(s=>{document.getElementById('postsList').innerHTML=""; document.getElementById('myPosts').innerHTML=""; s.forEach(d=>{var x=d.data(); if(blockedUsers.includes(x.username)) return; var id=d.id; var liked=x.likedBy||[]; var myR=(x.reactions||{})[u.email]||""; var label=myR?myR+" Liked ("+liked.length+")":"Like ("+liked.length+")"; var mh=x.media?'<div class="post-media">'+(x.mediaType==='video'?'<video src="'+x.media+'" controls></video>':'<img src="'+x.media+'">')+'</div>':''; var safe=(x.text||"").replace(/'/g,"\\'"); var av=x.photoURL?'<img src="'+x.photoURL+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover">':'<div class="avatar" style="width:44px;height:44px">'+(x.name||"F").charAt(0).toUpperCase()+'</div>'; var h='<div class="card"><div style="display:flex;gap:10px;align-items:center">'+av+'<div style="flex:1"><b style="cursor:pointer" onclick="viewFriendByName(\''+x.name+'\')">'+x.name+' <span class="verified-badge">✓</span></b><br><span style="font-size:14px;color:#888">@'+(x.username||'')+'</span></div><button class="follow-btn small" onclick="followUserByName(\''+x.name+'\',this)">Follow</button></div><p style="margin:12px 0">'+(x.text||'')+'</p>'+mh+'<div class="postAction"><div class="like-wrap" id="likewrap-'+id+'"><div class="reactions-popup" id="react-'+id+'"><span onclick="reactPost(\''+id+'\',\'👍\')">👍</span><span onclick="reactPost(\''+id+'\',\'❤️\')">❤️</span><span onclick="reactPost(\''+id+'\',\'😂\')">😂</span><span onclick="reactPost(\''+id+'\',\'😮\')">😮</span><span onclick="reactPost(\''+id+'\',\'😢\')">😢</span><span onclick="reactPost(\''+id+'\',\'😡\')">😡</span></div><button class="like-btn '+(myR?'liked':'')+'" onmousedown="likePressStart(\''+id+'\')" onmouseup="likePressEnd(\''+id+'\')" ontouchstart="likePressStart(\''+id+'\')" ontouchend="likePressEnd(\''+id+'\')" onclick="likePost(\''+id+'\')">'+label+'</button></div><button onclick="toggleComments(\''+id+'\')">Comment</button><button onclick="sharePost(\''+id+'\',\''+safe+'\')">Share</button><button onclick="savePost(\''+id+'\',\''+safe+'\')">Save</button></div><div class="comment-box" id="comments-'+id+'"><div id="commentList-'+id+'"></div><div class="comment-input-row"><input id="commentInput-'+id+'" placeholder="Write a comment..."><button onclick="addComment(\''+id+'\')">Send</button></div></div></div>'; document.getElementById('postsList').innerHTML+=h; if(x.name===(u.displayName||u.email)) document.getElementById('myPosts').innerHTML+=h;});});
-db.collection('reels').orderBy('createdAt','desc').onSnapshot(s=>{document.getElementById('reelsList').innerHTML=""; document.getElementById('reelsFeedList').innerHTML=""; s.forEach(d=>{var x=d.data(); var mh=x.media?(x.mediaType==='video'?'<video src="'+x.media+'" controls class="reel-filter" style="width:100%;border-radius:10px"></video>':'<img src="'+x.media+'" style="width:100%;border-radius:10px">'):''; document.getElementById('reelsList').innerHTML+='<div class="card"><b>'+x.name+'</b><p>'+x.text+'</p>'+mh+'</div>'; document.getElementById('reelsFeedList').innerHTML+='<div style="min-width:190px;background:#fff;border:3px solid #1C1C1C;border-radius:14px;padding:10px"><b>'+x.name+'</b>'+mh+'<p>'+x.text+'</p></div>';});});
+db.collection('reels').orderBy('createdAt','desc').onSnapshot(s=>{
+  document.getElementById('reelsList').innerHTML=""; document.getElementById('reelsFeedList').innerHTML="";
+  s.forEach(d=>{
+    var x=d.data(); var id=d.id; var likes=(x.likedBy||[]).length;
+    var mh=x.media?(x.mediaType==='video'?'<video src="'+x.media+'" controls class="reel-filter" style="width:100%;border-radius:10px"></video>':'<img src="'+x.media+'" style="width:100%;border-radius:10px">'):'';
+    var safe=(x.text||"").replace(/'/g,"\\'");
+    var buttons='<div class="postAction"><button onclick="likeReel(\''+id+'\')">👍 Like ('+likes+')</button><button onclick="commentReel(\''+id+'\')">💬 Comment</button><button onclick="shareReel(\''+id+'\',\''+safe+'\')">↗️ Share</button></div><div id="reelComments-'+id+'" style="margin-top:10px"></div>';
+    document.getElementById('reelsList').innerHTML+='<div class="card"><b>'+x.name+' <span class="verified-badge">✓</span></b><p>'+x.text+'</p>'+mh+buttons+'</div>';
+    document.getElementById('reelsFeedList').innerHTML+='<div style="min-width:220px;background:#fff;border:3px solid #1C1C1C;border-radius:14px;padding:10px"><b>'+x.name+'</b>'+mh+'<p>'+x.text+'</p>'+buttons+'</div>';
+  });
+});
 db.collection('market').orderBy('createdAt','desc').onSnapshot(s=>{document.getElementById('marketList').innerHTML=""; s.forEach(d=>{var x=d.data(); var ph=x.photo?'<img src="'+x.photo+'" style="width:100%;border-radius:10px">':''; var wa=x.whatsapp?'<button class="btn-gold" onclick="buyOnWhatsApp(\''+x.whatsapp+'\',\''+x.name+'\')">Buy on WhatsApp</button>':''; document.getElementById('marketList').innerHTML+='<div class="card"><b>'+x.name+'</b> - '+x.price+'<br><span>Seller: '+x.seller+'</span>'+ph+wa+'</div>';});});
 db.collection('groups').orderBy('createdAt','desc').onSnapshot(s=>{document.getElementById('groupsList').innerHTML=""; s.forEach(d=>{var x=d.data(); document.getElementById('groupsList').innerHTML+='<div class="card"><b>'+x.name+'</b><br><span>By '+x.creator+'</span></div>';});});
 db.collection('friendRequests').where('toEmail','==',u.email).where('status','==','pending').onSnapshot(s=>{document.getElementById('requestsList').innerHTML=""; if(s.empty) document.getElementById('requestsList').innerHTML="No requests yet"; s.forEach(d=>{var x=d.data(); document.getElementById('requestsList').innerHTML+='<div style="display:flex;justify-content:space-between;padding:8px 0"><b>'+x.fromName+'</b><button onclick="acceptReq(\''+d.id+'\',\''+x.fromEmail+'\')">Accept</button></div>';});});
