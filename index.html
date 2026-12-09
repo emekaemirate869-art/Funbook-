@@ -12,7 +12,9 @@
 </head>
 <body>
 <div class="snow">❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️</div>
-<header class="topbar">
+
+<!-- TOPBAR - ONLY INSIDE AFTER LOGIN -->
+<header id="topbar" class="topbar hidden">
   <div class="funbook-logo christmas-logo" onclick="showTab('feed')">
     <span class="santa-hat">🎅</span> funbook <span class="verified-badge">✓</span> <span class="tree">🎄</span>
     <div class="merry">Merry Christmas 2026 ❄️</div>
@@ -35,8 +37,12 @@
   </div>
 </header>
 
+<!-- LOGIN PAGE - ONLY ONE LOGO HERE -->
 <div id="authCard">
-  <div class="auth-left"><h1 class="christmas-logo"><span class="santa-hat">🎅</span> funbook <span class="tree">🎄</span></h1><p>🎄 Merry Christmas! Connect with friends and the world around you on Funbook 2026.</p></div>
+  <div class="auth-left">
+    <h1 class="christmas-logo auth-logo">🎅 funbook 🎄<div class="merry">Merry Christmas 2026 ❄️</div></h1>
+    <p class="auth-sub">🎄 Connect with friends and the world around you on Funbook 2026.</p>
+  </div>
   <div class="auth-box">
     <input id="signName" placeholder="Full name">
     <input id="signUsername" placeholder="Username">
