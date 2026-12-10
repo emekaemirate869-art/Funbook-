@@ -2,477 +2,239 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Funbook - Laugh. Find Friends. Feel Like Family.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Funbook - Real App</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:Helvetica,Arial,sans-serif;background:#F0F2F5;color:#1C1E21;padding-bottom:80px}
-a{color:#1877F2;text-decoration:none}
-.top{background:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;box-shadow:0 1px 5px rgba(0,0,0,.1)}
-.top b{font-size:22px;color:#1877F2}
-.top button{background:#E4E6EB;border:none;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer}
-.mission{background:linear-gradient(90deg,#1877F2,#22C55E);padding:14px;text-align:center;color:#fff}
-.mission b{font-size:18px;display:block}
-.mission span{font-size:13px;opacity:.95}
-.mission .pills{margin-top:8px;display:flex;gap:6px;justify-content:center}
-.mission .pills i{background:#fff;color:#1877F2;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;font-style:normal}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Helvetica,Arial,sans-serif;background:#F0F2F5;padding-bottom:80px}
+.top{background:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;box-shadow:0 1px 5px rgba(0,0,0,.1)}
+.top b{font-size:24px;color:#1877F2}
 .wrap{max-width:500px;margin:0 auto;padding:10px}
 .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-input,textarea,select{width:100%;padding:12px;border:1px solid #CCD0D5;border-radius:10px;margin:6px 0;font-size:15px;outline:none}
-input:focus,textarea:focus{border-color:#1877F2}
-.btn{width:100%;padding:13px;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
-.btn-blue{background:#1877F2;color:#fff}
-.btn-green{background:#22C55E;color:#fff}
-.btn-gray{background:#E4E6EB;color:#000;margin-top:8px}
-.btn-small{width:auto;padding:8px 14px;font-size:14px}
-.avatar{width:44px;height:44px;border-radius:50%;background:#1877F2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0}
-.post{display:flex;gap:10px}
-.post b{font-size:15px}
-.post p{margin:4px 0;line-height:1.4}
-.post img{width:100%;border-radius:10px;margin-top:8px}
-.actions{display:flex;gap:10px;margin-top:10px;border-top:1px solid #E4E6EB;padding-top:10px}
+input,textarea{width:100%;padding:12px;border:1px solid #CCD0D5;border-radius:10px;margin:6px 0;font-size:15px}
+.btn{width:100%;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}
+.btn-blue{background:#1877F2;color:#fff}.btn-green{background:#22C55E;color:#fff}.btn-gray{background:#E4E6EB;margin-top:8px}.btn-small{width:auto;padding:8px 14px}
+.mission{background:linear-gradient(90deg,#1877F2,#22C55E);color:#fff;padding:12px;text-align:center}
+.mission b{font-size:16px}.mission span{font-size:12px;display:block}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#E4E6EB}
+.post-head{display:flex;gap:10px;align-items:center}
+.post-img{width:100%;border-radius:10px;margin-top:8px;max-height:350px;object-fit:cover}
+.actions{display:flex;gap:6px;margin-top:10px;border-top:1px solid #E4E6EB;padding-top:10px}
 .actions button{flex:1;background:#F0F2F5;border:none;padding:9px;border-radius:999px;font-weight:700;cursor:pointer}
-.actions button.active{background:#DDEEFF;color:#1877F2}
-.comment-box{display:flex;gap:6px;margin-top:10px}
-.comment-box input{margin:0}
-.comment{font-size:14px;background:#F0F2F5;padding:7px 10px;border-radius:10px;margin-top:6px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0 14px;box-shadow:0 -1px 8px rgba(0,0,0,.1);z-index:20}
-.nav button{background:none;border:none;font-size:12px;cursor:pointer;color:#65676B;display:flex;flex-direction:column;align-items:center;gap:2px}
-.nav button.active{color:#1877F2;font-weight:700}
-.nav button span{font-size:22px}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
-.grid div{aspect-ratio:1;background:#E4E6EB;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0 14px;box-shadow:0 -1px 8px rgba(0,0,0,.1)}
+.nav button{background:none;border:none;font-size:12px;color:#65676B;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.nav button.active{color:#1877F2;font-weight:700}.nav button span{font-size:22px}
 .friend{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #E4E6EB}
-.friend b{flex:1}
-.chat-item{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #E4E6EB;cursor:pointer}
-.chat-item b{flex:1}
-.chat-item b small{display:block;color:#65676B;font-weight:400}
-.msgs{height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0}
-.msg{max-width:80%;padding:9px 12px;border-radius:14px;font-size:14px}
-.msg.me{background:#1877F2;color:#fff;align-self:flex-end}
-.msg.them{background:#E4E6EB;align-self:flex-start}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:8px;text-align:center;border-bottom:1px solid #E4E6EB}
-th{color:#65676B;font-size:12px}
-td:first-child,th:first-child{text-align:left}
-.my-row{background:#D1FAE5;font-weight:700}
-.hidden{display:none!important}
-.center{text-align:center}
-canvas{background:#22C55E;border-radius:10px;width:100%;touch-action:none;display:block}
-.pad{display:grid;grid-template-columns:48px 48px 48px;gap:5px}
-.pad button{width:48px;height:48px;border-radius:50%;border:none;background:#E4E6EB;font-size:18px}
+.msg{max-width:80%;padding:9px 12px;border-radius:14px;margin:4px 0;font-size:14px}.me{background:#1877F2;color:#fff;margin-left:auto}.them{background:#E4E6EB}
+.hidden{display:none!important}.center{text-align:center}
 </style>
 </head>
 <body>
-
-<!-- TOP -->
-<div class="top"><b>Funbook</b><div><button onclick="showPage('profile')">👤 <span id="topName">You</span></button> <button onclick="logout()">Logout</button></div></div>
-
-<!-- MISSION -->
-<div class="mission"><b>Funbook — Laugh. Find Friends. Feel Like Family. ❤️</b><span>1. Make them laugh • 2. Make them find friends</span><div class="pills"><i>😂 Laugh</i><i>👋 Find Friends</i><i>⚽ Play</i></div></div>
-
+<div class="top"><b>Funbook</b><button onclick="doLogout()" id="logoutBtn" class="hidden" style="background:#E4E6EB;border:none;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer">Logout</button></div>
+<div class="mission"><b>Funbook — Laugh. Find Friends. Feel Like Family. ❤️</b><span>Real People. Real Posts. No Fake.</span></div>
 <div class="wrap">
-
-<!-- AUTH -->
 <div id="page-auth" class="card">
-<h2 class="center">Welcome to Funbook 👋</h2>
-<p class="center" style="color:#65676B;margin:6px 0">Create account or login. No email wahala.</p>
-<input id="authName" placeholder="Your Name e.g. Emeka">
-<input id="authUser" placeholder="Username e.g. emeka123">
-<input id="authPass" type="password" placeholder="Password">
-<button class="btn btn-blue" onclick="doSignup()">Create Account / Login</button>
-<button class="btn btn-gray" onclick="demoLogin()">Try Demo Account</button>
-<p style="font-size:13px;color:#65676B;margin-top:8px;text-align:center">Your account go save for this phone only. Safe.</p>
+<h2 class="center">Welcome to Real Funbook</h2>
+<p class="center" style="color:#65676B;margin:8px 0">Real account. Real people.</p>
+<input id="authName" placeholder="Your Real Name">
+<input id="authEmail" placeholder="Email e.g. you@gmail.com">
+<input id="authPass" type="password" placeholder="Password (6+ chars)">
+<button class="btn btn-blue" onclick="doSignup()">Create Real Account</button>
+<button class="btn btn-gray" onclick="doLogin()">Login with Email</button>
+<p id="authError" style="color:red;font-size:13px;margin-top:8px"></p>
 </div>
-
-<!-- HOME -->
 <div id="page-home" class="hidden">
 <div class="card">
-<div style="display:flex;gap:10px;align-items:center"><div class="avatar" id="myAvatar">Y</div><input id="postText" placeholder="What's on your mind? Make someone laugh 😂"></div>
-<textarea id="postExtra" placeholder="Add funny story, joke, or news (optional)" rows="2"></textarea>
-<button class="btn btn-blue" onclick="createPost()">Post to Funbook 📣</button>
+<div style="display:flex;gap:10px"><img id="myAvatar" class="avatar" src=""><input id="postText" placeholder="What's on your mind?"></div>
+<input type="file" id="postImage" accept="image/*">
+<button class="btn btn-blue" onclick="createPost()">Post for Real 📣</button>
 </div>
 <div id="feed"></div>
+<div id="emptyFeed" class="card center hidden"><h3>No posts yet</h3><p style="color:#65676B">You be first person! Post something, invite your friend to join, make dem post too. Real app start empty.</p></div>
 </div>
-
-<!-- EXPLORE -->
-<div id="page-explore" class="hidden">
-<div class="card"><h3>🔍 Explore — Funny & Trending</h3><p style="color:#65676B;font-size:14px">Tap any post to like am.</p></div>
-<div class="grid" id="exploreGrid"></div>
-<div id="exploreList" style="margin-top:12px"></div>
-</div>
-
-<!-- FRIENDS -->
 <div id="page-friends" class="hidden">
-<div class="card"><h3>👋 Find Friends</h3><input id="searchFriend" placeholder="Search name e.g. Ada, Musa, John..." oninput="renderFriends()"><p style="font-size:13px;color:#65676B">Follow people, then chat them.</p></div>
-<div class="card"><h3>People You May Know</h3><div id="friendsList"></div></div>
-<div class="card"><h3>Following (<span id="followingCount">0</span>)</h3><div id="followingList"></div></div>
+<div class="card"><h3>👋 Real People on Funbook</h3><p style="font-size:13px;color:#65676B">Only real users wey sign up go show here. No fake.</p><div id="friendsList"></div></div>
 </div>
-
-<!-- CHAT -->
 <div id="page-chat" class="hidden">
-<div class="card"><h3>💬 Chats</h3><div id="chatList"></div></div>
-<div id="chatOpen" class="card hidden">
-<h3 id="chatWith">Chat</h3>
-<div class="msgs" id="chatMsgs"></div>
-<div style="display:flex;gap:6px"><input id="chatInput" placeholder="Type message..."><button class="btn btn-blue btn-small" onclick="sendMsg()">Send</button></div>
-<button class="btn btn-gray" onclick="closeChat()">← Back to Chats</button>
+<div class="card"><h3>💬 Real Chats</h3><div id="chatList"></div></div>
+<div id="chatOpen" class="card hidden"><h3 id="chatWith">Chat</h3><div id="chatMsgs"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="chatInput" placeholder="Type real message..."><button class="btn btn-blue btn-small" onclick="sendMsg()">Send</button></div></div>
 </div>
-</div>
-
-<!-- GAMES -->
-<div id="page-games" class="hidden">
-<div class="card"><h3>⚽ Football Country League</h3><p style="font-size:14px;color:#65676B">Pick country, play match, win league.</p>
-<label>Pick Your Country</label>
-<select id="countryPick">
-<option value="0">🇳🇬 Nigeria</option>
-<option value="1">🇬🇭 Ghana</option>
-<option value="2">🇱🇾 Libya</option>
-<option value="3">🇪🇬 Egypt</option>
-<option value="4">🇲🇦 Morocco</option>
-<option value="5">🇸🇳 Senegal</option>
-</select>
-<button class="btn btn-green" onclick="startLeague()">Start League ▶</button>
-</div>
-<div id="leagueBox" class="card hidden"><h3>League Table</h3><table><thead><tr><th>Country</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody id="leagueTable"></tbody></table><p id="leagueStatus" style="margin-top:8px;font-weight:700;color:#1877F2"></p></div>
-<div id="matchBox" class="card hidden"><h3 id="matchTitle">Match</h3><p id="matchScore" style="text-align:center;font-weight:700;font-size:18px">YOU 0 - 0 CPU • 01:00</p><canvas id="gameCanvas" width="420" height="420"></canvas>
-<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px">
-<div class="pad"><div></div><button onclick="keyUp(true)" onmouseup="keyUp(false)">⬆️</button><div></div><button onclick="keyLeft(true)" onmouseup="keyLeft(false)">⬅️</button><button onclick="keyDown(true)" onmouseup="keyDown(false)">⬇️</button><button onclick="keyRight(true)" onmouseup="keyRight(false)">➡️</button></div>
-<div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-small" style="background:#FACC15" onclick="doShoot()">⚽ SHOOT</button><button class="btn btn-small btn-blue" onclick="doPass()">PASS</button></div>
-</div>
-<button class="btn btn-gray" onclick="simMatch()">⏩ Simulate Match</button>
-</div>
-</div>
-
-<!-- PROFILE -->
 <div id="page-profile" class="hidden">
-<div class="card center"><div class="avatar" id="profileAvatar" style="width:80px;height:80px;font-size:32px;margin:0 auto">Y</div><h2 id="profileName" style="margin-top:8px">You</h2><p id="profileUser" style="color:#65676B">@you</p><p id="profileBio" style="margin:8px 0">I love Funbook — Laugh. Find Friends. Feel Like Family.</p><p><b id="profilePosts">0</b> Posts • <b id="profileFollowing">0</b> Following • <b id="profileFollowers">12</b> Followers</p></div>
-<div class="card"><h3>Edit Profile</h3><input id="editName" placeholder="Your Name"><input id="editBio" placeholder="Your Bio"><button class="btn btn-blue" onclick="saveProfile()">Save Profile</button></div>
-<div class="card"><h3>My Posts</h3><div id="myPosts"></div></div>
+<div class="card center"><img id="profileAvatar" class="avatar" style="width:90px;height:90px"><h2 id="profileName"></h2><p id="profileEmail" style="color:#65676B"></p><p id="profileBio"></p></div>
+<div class="card"><h3>Edit Real Profile</h3><input id="editName" placeholder="Your Name"><input id="editBio" placeholder="Bio"><input type="file" id="profilePic" accept="image/*"><button class="btn btn-blue" onclick="saveProfile()">Save Profile</button></div>
 </div>
-
 </div>
-
-<!-- BOTTOM NAV -->
 <div class="nav">
 <button onclick="showPage('home')" id="nav-home" class="active"><span>🏠</span>Home</button>
-<button onclick="showPage('explore')" id="nav-explore"><span>🔍</span>Explore</button>
 <button onclick="showPage('friends')" id="nav-friends"><span>👋</span>Friends</button>
 <button onclick="showPage('chat')" id="nav-chat"><span>💬</span>Chat</button>
-<button onclick="showPage('games')" id="nav-games"><span>⚽</span>Games</button>
 <button onclick="showPage('profile')" id="nav-profile"><span>👤</span>Profile</button>
 </div>
-
-<script>
-// ---------- DATA ----------
-let currentUser = null;
-try{ currentUser = JSON.parse(localStorage.getItem('funbook_user')||'null'); }catch(e){ currentUser=null; }
-let posts = [];
-try{ posts = JSON.parse(localStorage.getItem('funbook_posts')||'[]'); }catch(e){ posts=[]; }
-let following = [];
-try{ following = JSON.parse(localStorage.getItem('funbook_following')||'[]'); }catch(e){ following=[]; }
-let chats = {};
-try{ chats = JSON.parse(localStorage.getItem('funbook_chats')||'{}'); }catch(e){ chats={}; }
-
-const SEED_USERS = [
-{name:"Ada Loveth", user:"@ada", bio:"I love funny videos 😂"},
-{name:"Musa Ibrahim", user:"@musa", bio:"Football lover ⚽"},
-{name:"John Okafor", user:"@john", bio:"Make people laugh"},
-{name:"Fatima Ali", user:"@fatima", bio:"Tripoli girl ❤️"},
-{name:"Chiamaka", user:"@chi", bio:"Singer 🎤"},
-{name:"Yusuf Bello", user:"@yusuf", bio:"Gamer 🎮"}
-];
-const SEED_POSTS = [
-{name:"Ada Loveth", text:"Who else laugh for this? 😂 My brother fall for ground because of football yesterday!", likes:12, comments:["😂😂","True story!"]},
-{name:"Musa Ibrahim", text:"Nigeria go win this league! 🇳🇬 Who dey support?", likes:18, comments:["Yes!","Up Nigeria!"]},
-{name:"Funbook Team", text:"Welcome to Funbook! Post something funny, find new friend today 👋", likes:25, comments:["I love Funbook!","Best app!"]}
-];
-if(posts.length===0){ posts = SEED_POSTS.map((p,i)=>({id:Date.now()+i, ...p})); savePosts(); }
-
-// ---------- AUTH ----------
-function doSignup(){
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, setDoc, getDoc, getDocs, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyACOyFjIDn9ogunjTthvNGi6xuThBs0cm0",
+  authDomain: "funbook-app-c60e3.firebaseapp.com",
+  projectId: "funbook-app-c60e3",
+  storageBucket: "funbook-app-c60e3.firebasestorage.app",
+  messagingSenderId: "961798473002",
+  appId: "1:961798473002:web:125b5193bd542177524a53",
+  measurementId: "G-DSSWR41K75"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+let me = null;
+let myProfile = null;
+let currentChatUser = null;
+let currentChatId = null;
+window.doSignup = async () => {
   let name = document.getElementById('authName').value.trim();
-  let user = document.getElementById('authUser').value.trim();
+  let email = document.getElementById('authEmail').value.trim();
   let pass = document.getElementById('authPass').value.trim();
-  if(!name || !user){ alert('Please type your Name and Username'); return; }
-  if(!pass){ alert('Please type Password'); return; }
-  currentUser = {name:name, user:'@'+user.replace('@',''), bio:'I love Funbook — Laugh. Find Friends. Feel Like Family.'};
-  localStorage.setItem('funbook_user', JSON.stringify(currentUser));
-  startApp();
-}
-function demoLogin(){
-  currentUser = {name:'Emeka Dolla', user:'@emeka', bio:'I love Funbook — Laugh. Find Friends. Feel Like Family.'};
-  localStorage.setItem('funbook_user', JSON.stringify(currentUser));
-  startApp();
-}
-function logout(){
-  if(!confirm('Logout?')) return;
-  localStorage.removeItem('funbook_user');
-  currentUser=null;
-  document.getElementById('page-auth').classList.remove('hidden');
-  ['home','explore','friends','chat','games','profile'].forEach(p=>document.getElementById('page-'+p).classList.add('hidden'));
-  window.scrollTo(0,0);
-}
-function startApp(){
-  document.getElementById('page-auth').classList.add('hidden');
-  showPage('home');
-  document.getElementById('topName').textContent = currentUser.name.split(' ')[0];
-  document.getElementById('myAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
-  document.getElementById('profileAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
-  document.getElementById('profileName').textContent = currentUser.name;
-  document.getElementById('profileUser').textContent = currentUser.user;
-  document.getElementById('profileBio').textContent = currentUser.bio;
-  document.getElementById('editName').value = currentUser.name;
-  document.getElementById('editBio').value = currentUser.bio;
-  renderAll();
-}
-
-// ---------- NAV ----------
-function showPage(p){
-  if(!currentUser){ document.getElementById('page-auth').classList.remove('hidden'); return; }
-  ['home','explore','friends','chat','games','profile'].forEach(x=>{
+  if(!name || !email || !pass){ document.getElementById('authError').textContent='Fill Name, Email, Password'; return; }
+  try{
+    let cred = await createUserWithEmailAndPassword(auth, email, pass);
+    await setDoc(doc(db, "users", cred.user.uid), { name:name, email:email, bio:"I love Funbook", photo:"", createdAt: serverTimestamp(), followers:[] });
+  }catch(e){ document.getElementById('authError').textContent = e.message; }
+};
+window.doLogin = async () => {
+  let email = document.getElementById('authEmail').value.trim();
+  let pass = document.getElementById('authPass').value.trim();
+  try{ await signInWithEmailAndPassword(auth, email, pass); }
+  catch(e){ document.getElementById('authError').textContent = e.message; }
+};
+window.doLogout = async () => { await signOut(auth); };
+window.showPage = (p) => {
+  ['home','friends','chat','profile'].forEach(x=>{
     document.getElementById('page-'+x).classList.add('hidden');
     document.getElementById('nav-'+x).classList.remove('active');
   });
   document.getElementById('page-'+p).classList.remove('hidden');
   document.getElementById('nav-'+p).classList.add('active');
-  if(p==='home') renderFeed();
-  if(p==='explore') renderExplore();
-  if(p==='friends') renderFriends();
-  if(p==='chat') renderChatList();
+  if(p==='friends') loadRealUsers();
   if(p==='profile') renderProfile();
-  window.scrollTo(0,0);
-}
-
-// ---------- POSTS ----------
-function savePosts(){ localStorage.setItem('funbook_posts', JSON.stringify(posts)); }
-function createPost(){
-  let t = document.getElementById('postText').value.trim();
-  let e = document.getElementById('postExtra').value.trim();
-  let full = t + (e ? ' ' + e : '');
-  if(!full){ alert('Type something first'); return; }
-  posts.unshift({id:Date.now(), name:currentUser.name, text:full, likes:0, comments:[]});
-  savePosts();
+};
+onAuthStateChanged(auth, async (user)=>{
+  if(user){
+    me = user;
+    document.getElementById('page-auth').classList.add('hidden');
+    document.getElementById('logoutBtn').classList.remove('hidden');
+    let snap = await getDoc(doc(db,"users", user.uid));
+    myProfile = snap.exists() ? snap.data() : {name:user.email, email:user.email, bio:"", photo:""};
+    document.getElementById('myAvatar').src = myProfile.photo || "https://i.pravatar.cc/100?img=12";
+    showPage('home');
+    loadRealFeed();
+    loadRealUsers();
+  } else {
+    me=null;
+    document.getElementById('page-auth').classList.remove('hidden');
+    document.getElementById('logoutBtn').classList.add('hidden');
+    ['home','friends','chat','profile'].forEach(x=>document.getElementById('page-'+x).classList.add('hidden'));
+  }
+});
+window.createPost = async () => {
+  let text = document.getElementById('postText').value.trim();
+  let file = document.getElementById('postImage').files[0];
+  if(!text && !file){ alert('Type something or add photo'); return; }
+  let photoUrl = "";
+  if(file){
+    let r = ref(storage, "posts/"+Date.now()+"_"+file.name);
+    await uploadBytes(r, file);
+    photoUrl = await getDownloadURL(r);
+  }
+  await addDoc(collection(db,"posts"), { uid: me.uid, name: myProfile.name, photoUser: myProfile.photo||"", text:text, photo: photoUrl, likes:[], createdAt: serverTimestamp() });
   document.getElementById('postText').value='';
-  document.getElementById('postExtra').value='';
-  renderFeed();
-  alert('Posted! 🎉');
-}
-function renderFeed(){
-  let feed = document.getElementById('feed');
-  let html = '';
-  posts.forEach(p=>{
-    let commentsHtml = p.comments.map(c=>'<div class="comment">'+c+'</div>').join('');
-    html += '<div class="card"><div class="post"><div class="avatar">'+p.name.charAt(0)+'</div><div style="flex:1"><b>'+p.name+'</b><p>'+p.text+'</p><div id="comments-'+p.id+'">'+commentsHtml+'</div><div class="comment-box"><input id="c-'+p.id+'" placeholder="Write comment..."><button class="btn btn-small btn-blue" onclick="addComment('+p.id+')">Send</button></div></div></div><div class="actions"><button onclick="likePost('+p.id+',this)">❤️ Like ('+p.likes+')</button><button onclick="document.getElementById(\'c-'+p.id+'\').focus()">💬 Comment</button><button onclick="sharePost()">↗️ Share</button></div></div>';
+  document.getElementById('postImage').value='';
+};
+function loadRealFeed(){
+  let q = query(collection(db,"posts"), orderBy("createdAt","desc"));
+  onSnapshot(q, (snap)=>{
+    let feed = document.getElementById('feed');
+    document.getElementById('emptyFeed').classList.toggle('hidden', snap.size>0);
+    let html = "";
+    snap.forEach(d=>{
+      let p = d.data();
+      let time = p.createdAt ? new Date(p.createdAt.seconds*1000).toLocaleString() : "Just now";
+      let liked = (p.likes||[]).includes(me.uid);
+      html += '<div class="card"><div class="post-head"><img class="avatar" src="'+(p.photoUser||'https://i.pravatar.cc/100?img=12')+'"><div style="flex:1"><b>'+p.name+'</b><div style="font-size:12px;color:#65676B">'+time+'</div></div></div><p style="margin:8px 0">'+(p.text||'')+'</p>'+(p.photo?'<img class="post-img" src="'+p.photo+'">':'')+'<div style="font-size:13px;color:#65676B;padding:6px 0">❤️ '+(p.likes||[]).length+' likes</div><div class="actions"><button onclick="likePost(\''+d.id+'\','+liked+')">'+(liked?'❤️ Liked':'🤍 Like')+'</button><button onclick="alert(\'Comments coming in v2\')">💬 Comment</button></div></div>';
+    });
+    feed.innerHTML = html;
   });
-  feed.innerHTML = html;
 }
-function likePost(id, btn){
-  let p = posts.find(x=>x.id===id);
-  if(!p) return;
-  p.likes++; savePosts(); renderFeed();
-}
-function addComment(id){
-  let inp = document.getElementById('c-'+id);
-  let v = inp.value.trim();
-  if(!v) return;
-  let p = posts.find(x=>x.id===id);
-  p.comments.push(currentUser.name + ': ' + v);
-  savePosts(); renderFeed();
-}
-function sharePost(){ alert('Shared! Link copied.'); }
-
-// ---------- EXPLORE ----------
-function renderExplore(){
-  let g = document.getElementById('exploreGrid');
-  let emojis = ['😂','⚽','🎤','🎮','❤️','🔥','😍','🏆'];
-  g.innerHTML = emojis.map(e=>'<div>'+e+'</div>').join('');
-  let list = document.getElementById('exploreList');
-  list.innerHTML = '<div class="card"><h3>Trending Today</h3><p>🔥 Nigeria vs Ghana — Who go win?</p><p>😂 Funniest video of the week</p><p>⚽ Country League — Play now in Games tab</p></div>';
-}
-
-// ---------- FRIENDS ----------
-function renderFriends(){
-  let q = (document.getElementById('searchFriend').value||'').toLowerCase();
-  let list = document.getElementById('friendsList');
-  let html = '';
-  SEED_USERS.forEach((u,i)=>{
-    if(q && !u.name.toLowerCase().includes(q)) return;
-    let isF = following.includes(i);
-    html += '<div class="friend"><div class="avatar">'+u.name.charAt(0)+'</div><div style="flex:1"><b>'+u.name+'</b><div style="font-size:13px;color:#65676B">'+u.bio+'</div></div><button class="btn btn-small '+(isF?'btn-gray':'btn-blue')+'" onclick="toggleFollow('+i+')">'+(isF?'Following ✓':'Follow +')+'</button><button class="btn btn-small btn-green" onclick="openChat('+i+')">Chat</button></div>';
+window.likePost = async (id, liked) => {
+  await updateDoc(doc(db,"posts",id), { likes: liked ? arrayRemove(me.uid) : arrayUnion(me.uid) });
+};
+async function loadRealUsers(){
+  let snap = await getDocs(collection(db,"users"));
+  let html = "";
+  snap.forEach(d=>{
+    if(d.id===me.uid) return;
+    let u = d.data();
+    let isFollowing = (u.followers||[]).includes(me.uid);
+    html += '<div class="friend"><img class="avatar" src="'+(u.photo||'https://i.pravatar.cc/100?img=12')+'"><div style="flex:1"><b>'+u.name+'</b><div style="font-size:13px;color:#65676B">'+u.email+'</div></div><button class="btn btn-small '+(isFollowing?'btn-gray':'btn-blue')+'" onclick="followUser(\''+d.id+'\','+isFollowing+')">'+(isFollowing?'Following ✓':'Follow +')+'</button><button class="btn btn-small btn-green" onclick="openChat(\''+d.id+'\',\''+u.name.replace(/'/g,"")+'\')">Chat</button></div>';
   });
-  list.innerHTML = html || '<p>No person found. Try Ada or Musa.</p>';
-  document.getElementById('followingCount').textContent = following.length;
-  let fl = document.getElementById('followingList');
-  if(following.length===0){ fl.innerHTML='<p style="color:#65676B">You never follow anybody yet. Follow Ada or Musa.</p>'; }
-  else { fl.innerHTML = following.map(i=>'<div class="friend"><div class="avatar">'+SEED_USERS[i].name.charAt(0)+'</div><b>'+SEED_USERS[i].name+'</b><button class="btn btn-small btn-green" onclick="openChat('+i+')">Chat</button></div>').join(''); }
+  document.getElementById('friendsList').innerHTML = html || '<p style="color:#65676B">No other real users yet. Invite your friend to signup — then dem go show here. Real app start empty.</p>';
 }
-function toggleFollow(i){
-  if(following.includes(i)){ following = following.filter(x=>x!==i); }
-  else { following.push(i); alert('You follow '+SEED_USERS[i].name+'! 👋'); }
-  localStorage.setItem('funbook_following', JSON.stringify(following));
-  renderFriends();
-}
-
-// ---------- CHAT ----------
-let currentChat = null;
-function openChat(i){
-  currentChat = i;
+window.followUser = async (uid, isFollowing) => {
+  await updateDoc(doc(db,"users",uid), { followers: isFollowing ? arrayRemove(me.uid) : arrayUnion(me.uid) });
+  loadRealUsers();
+};
+window.openChat = (uid, name) => {
   showPage('chat');
+  currentChatUser = uid;
+  currentChatId = [me.uid, uid].sort().join('_');
   document.getElementById('chatOpen').classList.remove('hidden');
-  document.getElementById('chatWith').textContent = 'Chat with ' + SEED_USERS[i].name;
-  if(!chats[i]){ chats[i]=[{from:'them', text:'Hi '+currentUser.name+'! Welcome to Funbook 👋'}]; }
-  renderMsgs();
+  document.getElementById('chatWith').textContent = 'Chat with ' + name;
+  let q = query(collection(db,"chats", currentChatId, "messages"), orderBy("createdAt","asc"));
+  onSnapshot(q, (snap)=>{
+    let box = document.getElementById('chatMsgs');
+    box.innerHTML = "";
+    snap.forEach(d=>{
+      let m = d.data();
+      let div = document.createElement('div');
+      div.className = 'msg ' + (m.uid===me.uid ? 'me' : 'them');
+      div.textContent = m.text;
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  });
+  document.getElementById('chatList').innerHTML = '<div class="friend"><b>'+name+'</b><span>›</span></div>';
+};
+window.sendMsg = async () => {
+  let t = document.getElementById('chatInput').value.trim();
+  if(!t || !currentChatId) return;
+  await addDoc(collection(db,"chats", currentChatId, "messages"), { uid: me.uid, text: t, createdAt: serverTimestamp() });
+  document.getElementById('chatInput').value='';
+};
+function renderProfile(){
+  if(!myProfile) return;
+  document.getElementById('profileAvatar').src = myProfile.photo || "https://i.pravatar.cc/100?img=12";
+  document.getElementById('profileName').textContent = myProfile.name;
+  document.getElementById('profileEmail').textContent = myProfile.email;
+  document.getElementById('profileBio').textContent = myProfile.bio;
+  document.getElementById('editName').value = myProfile.name;
+  document.getElementById('editBio').value = myProfile.bio;
 }
-function closeChat(){ currentChat=null; document.getElementById('chatOpen').classList.add('hidden'); renderChatList(); }
-function renderChatList(){
-  let el = document.getElementById('chatList');
-  if(Object.keys(chats).length===0){ el.innerHTML='<p style="color:#65676B">No chats yet. Go Friends tab, tap Chat for anybody.</p>'; return; }
-  el.innerHTML = Object.keys(chats).map(i=>'<div class="chat-item" onclick="openChat('+i+')"><div class="avatar">'+SEED_USERS[i].name.charAt(0)+'</div><b>'+SEED_USERS[i].name+'<small>'+chats[i][chats[i].length-1].text+'</small></b><span>›</span></div>').join('');
-}
-function renderMsgs(){
-  let box = document.getElementById('chatMsgs');
-  box.innerHTML = chats[currentChat].map(m=>'<div class="msg '+(m.from==='me'?'me':'them')+'">'+m.text+'</div>').join('');
-  box.scrollTop = box.scrollHeight;
-}
-function sendMsg(){
-  let inp = document.getElementById('chatInput');
-  let v = inp.value.trim();
-  if(!v || currentChat===null) return;
-  chats[currentChat].push({from:'me', text:v});
-  localStorage.setItem('funbook_chats', JSON.stringify(chats));
-  inp.value='';
-  renderMsgs();
-  setTimeout(()=>{
-    let replies = ['Haha 😂 true!', 'Yes! I like Funbook too', 'We go play football game later ⚽', 'You be my friend now 👋'];
-    chats[currentChat].push({from:'them', text:replies[Math.floor(Math.random()*replies.length)]});
-    localStorage.setItem('funbook_chats', JSON.stringify(chats));
-    renderMsgs();
-  }, 800);
-}
-
-// ---------- PROFILE ----------
-function saveProfile(){
+window.saveProfile = async () => {
   let n = document.getElementById('editName').value.trim();
   let b = document.getElementById('editBio').value.trim();
-  if(!n) return;
-  currentUser.name=n; if(b) currentUser.bio=b;
-  localStorage.setItem('funbook_user', JSON.stringify(currentUser));
-  document.getElementById('profileName').textContent=n;
-  document.getElementById('profileBio').textContent=currentUser.bio;
-  document.getElementById('topName').textContent=n.split(' ')[0];
-  alert('Profile saved! ✅');
-  renderAll();
-}
-function renderProfile(){
-  let my = posts.filter(p=>p.name===currentUser.name);
-  document.getElementById('profilePosts').textContent = my.length;
-  document.getElementById('profileFollowing').textContent = following.length;
-  document.getElementById('myPosts').innerHTML = my.length? my.map(p=>'<div class="comment">'+p.text+' — ❤️ '+p.likes+'</div>').join('') : '<p style="color:#65676B">You never post yet. Go Home and post.</p>';
-}
-function renderAll(){ renderFeed(); renderExplore(); renderFriends(); renderChatList(); renderProfile(); }
-
-// ---------- GAMES - COUNTRY LEAGUE ----------
-const COUNTRIES = [
-{name:"Nigeria", flag:"🇳🇬", color:"#16A34A"},
-{name:"Ghana", flag:"🇬🇭", color:"#FACC15"},
-{name:"Libya", flag:"🇱🇾", color:"#EF4444"},
-{name:"Egypt", flag:"🇪🇬", color:"#DC2626"},
-{name:"Morocco", flag:"🇲🇦", color:"#16A34A"},
-{name:"Senegal", flag:"🇸🇳", color:"#22C55E"}
-];
-let league = null, gameRunning=false, gameYou, gameOpp, gameBall, gameKeys={up:false,down:false,left:false,right:false}, gameScoreYou=0, gameScoreOpp=0, gameTime=60, gameTimer=null, myCountry=0;
-function startLeague(){
-  myCountry = parseInt(document.getElementById('countryPick').value);
-  league = COUNTRIES.map((c,i)=>({i:i, p:0,w:0,d:0,l:0,pts:0}));
-  document.getElementById('leagueBox').classList.remove('hidden');
-  document.getElementById('matchBox').classList.remove('hidden');
-  document.getElementById('matchTitle').textContent = COUNTRIES[myCountry].flag+' '+COUNTRIES[myCountry].name+' vs CPU';
-  renderLeague();
-  startMatch();
-}
-function renderLeague(){
-  let sorted = [...league].sort((a,b)=>b.pts-a.pts);
-  document.getElementById('leagueTable').innerHTML = sorted.map(r=>'<tr class="'+(r.i===myCountry?'my-row':'')+'"><td>'+COUNTRIES[r.i].flag+' '+COUNTRIES[r.i].name+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td><b>'+r.pts+'</b></td></tr>').join('');
-  document.getElementById('leagueStatus').textContent = 'You are '+COUNTRIES[myCountry].name+'. Win matches to top table! 🏆';
-}
-function updateLeague(win){
-  let r = league.find(x=>x.i===myCountry);
-  r.p++;
-  if(win===1){ r.w++; r.pts+=3; }
-  else if(win===0){ r.d++; r.pts+=1; }
-  else { r.l++; }
-  // Sim other teams
-  league.forEach(x=>{ if(x.i!==myCountry && Math.random()<0.5){ x.p++; if(Math.random()<0.5){ x.w++; x.pts+=3; } else { x.d++; x.pts+=1; } } });
-  renderLeague();
-}
-function simMatch(){
-  if(!gameRunning) return;
-  gameRunning=false; clearInterval(gameTimer);
-  let hg = Math.floor(Math.random()*3), ag = Math.floor(Math.random()*2);
-  finishMatch(hg,ag);
-}
-function startMatch(){
-  let cv = document.getElementById('gameCanvas');
-  gameYou={x:210,y:360}; gameOpp={x:210,y:80}; gameBall={x:210,y:300,vx:0,vy:0};
-  gameScoreYou=0; gameScoreOpp=0; gameTime=60; gameRunning=true;
-  document.getElementById('matchScore').textContent='YOU 0 - 0 CPU • 01:00';
-  clearInterval(gameTimer);
-  gameTimer=setInterval(()=>{
-    if(!gameRunning) return;
-    gameTime--;
-    let m='0'+Math.floor(gameTime/60); let s=gameTime%60; if(s<10) s='0'+s;
-    document.getElementById('matchScore').textContent='YOU '+gameScoreYou+' - '+gameScoreOpp+' CPU • '+m+':'+s;
-    if(gameTime<=0) finishMatch(gameScoreYou,gameScoreOpp);
-  },1000);
-  requestAnimationFrame(gameLoop);
-}
-function drawGame(){
-  let cv=document.getElementById('gameCanvas'); let ctx=cv.getContext('2d'); let W=420,H=420;
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle='#22C55E'; ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=2; ctx.strokeRect(10,10,W-20,H-20);
-  ctx.beginPath(); ctx.moveTo(10,H/2); ctx.lineTo(W-10,H/2); ctx.stroke();
-  ctx.fillStyle='#fff'; ctx.fillRect(140,2,140,10); ctx.fillRect(140,H-12,140,10);
-  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(gameBall.x,gameBall.y,9,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle=COUNTRIES[myCountry].color; ctx.beginPath(); ctx.arc(gameYou.x,gameYou.y,15,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.font='bold 10px Arial'; ctx.textAlign='center'; ctx.fillText('YOU',gameYou.x,gameYou.y+3);
-  ctx.fillStyle='#EF4444'; ctx.beginPath(); ctx.arc(gameOpp.x,gameOpp.y,15,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.fillText('CPU',gameOpp.x,gameOpp.y+3);
-}
-function gameLoop(){
-  if(!gameRunning) return;
-  let sp=3, dx=0, dy=0;
-  if(gameKeys.left) dx-=1; if(gameKeys.right) dx+=1; if(gameKeys.up) dy-=1; if(gameKeys.down) dy+=1;
-  if(dx||dy){ let l=Math.hypot(dx,dy); gameYou.x+=dx/l*sp; gameYou.y+=dy/l*sp; }
-  gameYou.x=Math.max(18,Math.min(402,gameYou.x)); gameYou.y=Math.max(18,Math.min(402,gameYou.y));
-  let tx=gameBall.x-gameOpp.x, ty=gameBall.y-gameOpp.y, d=Math.hypot(tx,ty);
-  if(d>8){ gameOpp.x+=tx/d*2; gameOpp.y+=ty/d*2; }
-  gameBall.x+=gameBall.vx; gameBall.y+=gameBall.vy; gameBall.vx*=0.96; gameBall.vy*=0.96;
-  if(gameBall.x<14){gameBall.x=14;gameBall.vx*=-0.6;} if(gameBall.x>406){gameBall.x=406;gameBall.vx*=-0.6;}
-  if(gameBall.y<14){gameBall.y=14;gameBall.vy*=-0.6;} if(gameBall.y>406){gameBall.y=406;gameBall.vy*=-0.6;}
-  let dY=Math.hypot(gameBall.x-gameYou.x, gameBall.y-gameYou.y);
-  if(dY<24){ let a=Math.atan2(gameBall.y-gameYou.y, gameBall.x-gameYou.x); gameBall.vx+=Math.cos(a)*0.5; gameBall.vy+=Math.sin(a)*0.5; }
-  let dO=Math.hypot(gameBall.x-gameOpp.x, gameBall.y-gameOpp.y);
-  if(dO<24){ let a=Math.atan2(410-gameBall.y, 210-gameBall.x); gameBall.vx+=Math.cos(a)*1; gameBall.vy+=Math.sin(a)*1; }
-  if(gameBall.y<16 && gameBall.x>150 && gameBall.x<270){ gameScoreYou++; gameBall={x:210,y:210,vx:0,vy:0}; gameYou={x:210,y:360}; gameOpp={x:210,y:80}; }
-  else if(gameBall.y>404 && gameBall.x>150 && gameBall.x<270){ gameScoreOpp++; gameBall={x:210,y:210,vx:0,vy:0}; gameYou={x:210,y:360}; gameOpp={x:210,y:80}; }
-  drawGame();
-  requestAnimationFrame(gameLoop);
-}
-function keyUp(v){ gameKeys.up=v; } function keyDown(v){ gameKeys.down=v; } function keyLeft(v){ gameKeys.left=v; } function keyRight(v){ gameKeys.right=v; }
-function doShoot(){ if(!gameRunning) return; let d=Math.hypot(gameBall.x-gameYou.x, gameBall.y-gameYou.y); if(d<80){ let tx=150+Math.random()*120; let a=Math.atan2(10-gameBall.y, tx-gameBall.x); gameBall.vx=Math.cos(a)*8; gameBall.vy=Math.sin(a)*8; } else gameBall.vy-=3; }
-function doPass(){ if(!gameRunning) return; gameBall.vx+=(Math.random()-0.5)*3; gameBall.vy-=4; }
-function finishMatch(hg,ag){
-  gameRunning=false; clearInterval(gameTimer);
-  let win = hg>ag ? 1 : (hg===ag ? 0 : -1);
-  updateLeague(win);
-  alert('Full Time: '+COUNTRIES[myCountry].name+' '+hg+' - '+ag+' CPU\n'+(win===1?'You WIN! 🏆':win===0?'Draw 🤝':'CPU Wins 😬'));
-}
-
-// ---------- INIT ----------
-if(currentUser){ startApp(); }
-else { document.getElementById('page-auth').classList.remove('hidden'); }
+  let file = document.getElementById('profilePic').files[0];
+  let photoUrl = myProfile.photo || "";
+  if(file){
+    let r = ref(storage, "profiles/"+me.uid);
+    await uploadBytes(r, file);
+    photoUrl = await getDownloadURL(r);
+  }
+  await setDoc(doc(db,"users", me.uid), { ...myProfile, name:n||myProfile.name, bio:b, photo:photoUrl }, {merge:true});
+  myProfile = {...myProfile, name:n||myProfile.name, bio:b, photo:photoUrl};
+  alert('Real profile saved ✅');
+  renderProfile();
+};
 </script>
 </body>
 </html>
