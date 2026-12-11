@@ -84,7 +84,6 @@ async function saveProfile(){
     Work: document.getElementById("pWork").value,
     Relationship: document.getElementById("pRel").value
   };
-  // check if exists
   const { data: existing } = await sb.from("Profiles").select("*").eq("Name", me).maybeSingle();
   let res;
   if(existing){
@@ -99,7 +98,7 @@ async function saveProfile(){
 }
 
 async function loadUsers(){
-  const { data, error } = await sb.from("Profiles").select("*").order("created_at", {ascending:false});
+  const { data, error } = await sb.from("Profiles").select("*");
   if(error){ alert(error.message); return; }
   let html = "";
   data.forEach(u=>{
@@ -116,7 +115,6 @@ async function openChat(name){
   chattingWith = name;
   document.getElementById("chatBox").style.display="block";
   document.getElementById("chatWith").innerText = "Chat with " + name;
-  // show their cover
   const { data } = await sb.from("Profiles").select("*").eq("Name", name).maybeSingle();
   if(data && data.Cover_pic){ document.getElementById("chatCover").src = data.Cover_pic; document.getElementById("chatCover").style.display="block"; }
   loadMsgs();
@@ -124,7 +122,7 @@ async function openChat(name){
 
 async function loadMsgs(){
   if(!chattingWith) return;
-  const { data } = await sb.from("messages").select("*").order("created_at", {ascending:true});
+  const { data } = await sb.from("messages").select("*");
   let html = "";
   data.forEach(m=>{
     if((m.sender===me && m.receiver===chattingWith) || (m.sender===chattingWith && m.receiver===me)){
@@ -144,7 +142,6 @@ async function sendMsg(){
   else { document.getElementById("msgInput").value=""; loadMsgs(); }
 }
 
-// auto refresh messages every 3 seconds
 setInterval(()=>{ if(chattingWith) loadMsgs(); if(me) loadUsers(); }, 3000);
 </script>
 </body>
