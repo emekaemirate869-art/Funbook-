@@ -1,240 +1,218 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Funbook - Real App</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Helvetica,Arial,sans-serif;background:#F0F2F5;padding-bottom:80px}
-.top{background:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;box-shadow:0 1px 5px rgba(0,0,0,.1)}
-.top b{font-size:24px;color:#1877F2}
-.wrap{max-width:500px;margin:0 auto;padding:10px}
-.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-input,textarea{width:100%;padding:12px;border:1px solid #CCD0D5;border-radius:10px;margin:6px 0;font-size:15px}
-.btn{width:100%;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}
-.btn-blue{background:#1877F2;color:#fff}.btn-green{background:#22C55E;color:#fff}.btn-gray{background:#E4E6EB;margin-top:8px}.btn-small{width:auto;padding:8px 14px}
-.mission{background:linear-gradient(90deg,#1877F2,#22C55E);color:#fff;padding:12px;text-align:center}
-.mission b{font-size:16px}.mission span{font-size:12px;display:block}
-.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#E4E6EB}
-.post-head{display:flex;gap:10px;align-items:center}
-.post-img{width:100%;border-radius:10px;margin-top:8px;max-height:350px;object-fit:cover}
-.actions{display:flex;gap:6px;margin-top:10px;border-top:1px solid #E4E6EB;padding-top:10px}
-.actions button{flex:1;background:#F0F2F5;border:none;padding:9px;border-radius:999px;font-weight:700;cursor:pointer}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0 14px;box-shadow:0 -1px 8px rgba(0,0,0,.1)}
-.nav button{background:none;border:none;font-size:12px;color:#65676B;display:flex;flex-direction:column;align-items:center;cursor:pointer}
-.nav button.active{color:#1877F2;font-weight:700}.nav button span{font-size:22px}
-.friend{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #E4E6EB}
-.msg{max-width:80%;padding:9px 12px;border-radius:14px;margin:4px 0;font-size:14px}.me{background:#1877F2;color:#fff;margin-left:auto}.them{background:#E4E6EB}
-.hidden{display:none!important}.center{text-align:center}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social MVP Prototype</title>
+  <style>
+    :root {
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --primary: #1877f2;
+      --primary-hover: #166fe5;
+      --text: #050505;
+      --muted: #65676b;
+      --border: #dddfe2;
+      --like: #e0245e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 60px; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 20px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 22px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+    .user-badge { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; flex-shrink: 0; }
+    .container { max-width: 540px; margin: 20px auto; padding: 0 12px; }
+    .card { background: var(--card); border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .composer-top { display: flex; gap: 12px; margin-bottom: 12px; }
+    textarea { width: 100%; border: none; resize: none; font-size: 15px; outline: none; min-height: 60px; padding-top: 6px; }
+    .image-preview { width: 100%; max-height: 280px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; display: none; }
+    .composer-actions { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px; }
+    .file-label { color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
+    .file-label:hover { background: var(--bg); }
+    input[type="file"] { display: none; }
+    button.btn-primary { background: var(--primary); color: white; border: none; padding: 8px 18px; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    button.btn-primary:hover { background: var(--primary-hover); }
+    .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .post-author { display: flex; align-items: center; gap: 10px; }
+    .author-name { font-weight: 700; font-size: 15px; }
+    .post-time { font-size: 12px; color: var(--muted); }
+    .post-top-right { display: flex; gap: 8px; align-items: center; }
+    .follow-btn { background: #e7f3ff; color: var(--primary); border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .follow-btn.following { background: var(--bg); color: var(--text); }
+    .delete-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px 8px; }
+    .post-content { font-size: 15px; line-height: 1.45; margin-bottom: 12px; white-space: pre-wrap; word-break: break-word; }
+    .post-image { width: 100%; max-height: 360px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
+    .post-stats { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .post-actions { display: flex; gap: 8px; padding-top: 8px; }
+    .action-btn { flex: 1; background: transparent; border: none; padding: 8px; border-radius: 6px; font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .action-btn:hover { background: var(--bg); }
+    .action-btn.liked { color: var(--like); }
+    .comments-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: none; }
+    .comments-section.open { display: block; }
+    .comment-item { background: var(--bg); padding: 8px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; }
+    .comment-author { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+    .comment-form { display: flex; gap: 8px; margin-top: 8px; }
+    .comment-input { flex: 1; border: 1px solid var(--border); border-radius: 20px; padding: 8px 14px; font-size: 14px; outline: none; }
+    .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 20px; }
+  </style>
 </head>
 <body>
-<div class="top"><b>Funbook</b><button onclick="doLogout()" id="logoutBtn" class="hidden" style="background:#E4E6EB;border:none;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer">Logout</button></div>
-<div class="mission"><b>Funbook — Laugh. Find Friends. Feel Like Family. ❤️</b><span>Real People. Real Posts. No Fake.</span></div>
-<div class="wrap">
-<div id="page-auth" class="card">
-<h2 class="center">Welcome to Real Funbook</h2>
-<p class="center" style="color:#65676B;margin:8px 0">Real account. Real people.</p>
-<input id="authName" placeholder="Your Real Name">
-<input id="authEmail" placeholder="Email e.g. you@gmail.com">
-<input id="authPass" type="password" placeholder="Password (6+ chars)">
-<button class="btn btn-blue" onclick="doSignup()">Create Real Account</button>
-<button class="btn btn-gray" onclick="doLogin()">Login with Email</button>
-<p id="authError" style="color:red;font-size:13px;margin-top:8px"></p>
-</div>
-<div id="page-home" class="hidden">
-<div class="card">
-<div style="display:flex;gap:10px"><img id="myAvatar" class="avatar" src=""><input id="postText" placeholder="What's on your mind?"></div>
-<input type="file" id="postImage" accept="image/*">
-<button class="btn btn-blue" onclick="createPost()">Post for Real 📣</button>
-</div>
-<div id="feed"></div>
-<div id="emptyFeed" class="card center hidden"><h3>No posts yet</h3><p style="color:#65676B">You be first person! Post something, invite your friend to join, make dem post too. Real app start empty.</p></div>
-</div>
-<div id="page-friends" class="hidden">
-<div class="card"><h3>👋 Real People on Funbook</h3><p style="font-size:13px;color:#65676B">Only real users wey sign up go show here. No fake.</p><div id="friendsList"></div></div>
-</div>
-<div id="page-chat" class="hidden">
-<div class="card"><h3>💬 Real Chats</h3><div id="chatList"></div></div>
-<div id="chatOpen" class="card hidden"><h3 id="chatWith">Chat</h3><div id="chatMsgs"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="chatInput" placeholder="Type real message..."><button class="btn btn-blue btn-small" onclick="sendMsg()">Send</button></div></div>
-</div>
-<div id="page-profile" class="hidden">
-<div class="card center"><img id="profileAvatar" class="avatar" style="width:90px;height:90px"><h2 id="profileName"></h2><p id="profileEmail" style="color:#65676B"></p><p id="profileBio"></p></div>
-<div class="card"><h3>Edit Real Profile</h3><input id="editName" placeholder="Your Name"><input id="editBio" placeholder="Bio"><input type="file" id="profilePic" accept="image/*"><button class="btn btn-blue" onclick="saveProfile()">Save Profile</button></div>
-</div>
-</div>
-<div class="nav">
-<button onclick="showPage('home')" id="nav-home" class="active"><span>🏠</span>Home</button>
-<button onclick="showPage('friends')" id="nav-friends"><span>👋</span>Friends</button>
-<button onclick="showPage('chat')" id="nav-chat"><span>💬</span>Chat</button>
-<button onclick="showPage('profile')" id="nav-profile"><span>👤</span>Profile</button>
-</div>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, setDoc, getDoc, getDocs, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyACOyFjIDn9ogunjTthvNGi6xuThBs0cm0",
-  authDomain: "funbook-app-c60e3.firebaseapp.com",
-  projectId: "funbook-app-c60e3",
-  storageBucket: "funbook-app-c60e3.firebasestorage.app",
-  messagingSenderId: "961798473002",
-  appId: "1:961798473002:web:125b5193bd542177524a53",
-  measurementId: "G-DSSWR41K75"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const storage = getStorage(app);
-let me = null;
-let myProfile = null;
-let currentChatUser = null;
-let currentChatId = null;
-window.doSignup = async () => {
-  let name = document.getElementById('authName').value.trim();
-  let email = document.getElementById('authEmail').value.trim();
-  let pass = document.getElementById('authPass').value.trim();
-  if(!name || !email || !pass){ document.getElementById('authError').textContent='Fill Name, Email, Password'; return; }
-  try{
-    let cred = await createUserWithEmailAndPassword(auth, email, pass);
-    await setDoc(doc(db, "users", cred.user.uid), { name:name, email:email, bio:"I love Funbook", photo:"", createdAt: serverTimestamp(), followers:[] });
-  }catch(e){ document.getElementById('authError').textContent = e.message; }
-};
-window.doLogin = async () => {
-  let email = document.getElementById('authEmail').value.trim();
-  let pass = document.getElementById('authPass').value.trim();
-  try{ await signInWithEmailAndPassword(auth, email, pass); }
-  catch(e){ document.getElementById('authError').textContent = e.message; }
-};
-window.doLogout = async () => { await signOut(auth); };
-window.showPage = (p) => {
-  ['home','friends','chat','profile'].forEach(x=>{
-    document.getElementById('page-'+x).classList.add('hidden');
-    document.getElementById('nav-'+x).classList.remove('active');
-  });
-  document.getElementById('page-'+p).classList.remove('hidden');
-  document.getElementById('nav-'+p).classList.add('active');
-  if(p==='friends') loadRealUsers();
-  if(p==='profile') renderProfile();
-};
-onAuthStateChanged(auth, async (user)=>{
-  if(user){
-    me = user;
-    document.getElementById('page-auth').classList.add('hidden');
-    document.getElementById('logoutBtn').classList.remove('hidden');
-    let snap = await getDoc(doc(db,"users", user.uid));
-    myProfile = snap.exists() ? snap.data() : {name:user.email, email:user.email, bio:"", photo:""};
-    document.getElementById('myAvatar').src = myProfile.photo || "https://i.pravatar.cc/100?img=12";
-    showPage('home');
-    loadRealFeed();
-    loadRealUsers();
-  } else {
-    me=null;
-    document.getElementById('page-auth').classList.remove('hidden');
-    document.getElementById('logoutBtn').classList.add('hidden');
-    ['home','friends','chat','profile'].forEach(x=>document.getElementById('page-'+x).classList.add('hidden'));
-  }
-});
-window.createPost = async () => {
-  let text = document.getElementById('postText').value.trim();
-  let file = document.getElementById('postImage').files[0];
-  if(!text && !file){ alert('Type something or add photo'); return; }
-  let photoUrl = "";
-  if(file){
-    let r = ref(storage, "posts/"+Date.now()+"_"+file.name);
-    await uploadBytes(r, file);
-    photoUrl = await getDownloadURL(r);
-  }
-  await addDoc(collection(db,"posts"), { uid: me.uid, name: myProfile.name, photoUser: myProfile.photo||"", text:text, photo: photoUrl, likes:[], createdAt: serverTimestamp() });
-  document.getElementById('postText').value='';
-  document.getElementById('postImage').value='';
-};
-function loadRealFeed(){
-  let q = query(collection(db,"posts"), orderBy("createdAt","desc"));
-  onSnapshot(q, (snap)=>{
-    let feed = document.getElementById('feed');
-    document.getElementById('emptyFeed').classList.toggle('hidden', snap.size>0);
-    let html = "";
-    snap.forEach(d=>{
-      let p = d.data();
-      let time = p.createdAt ? new Date(p.createdAt.seconds*1000).toLocaleString() : "Just now";
-      let liked = (p.likes||[]).includes(me.uid);
-      html += '<div class="card"><div class="post-head"><img class="avatar" src="'+(p.photoUser||'https://i.pravatar.cc/100?img=12')+'"><div style="flex:1"><b>'+p.name+'</b><div style="font-size:12px;color:#65676B">'+time+'</div></div></div><p style="margin:8px 0">'+(p.text||'')+'</p>'+(p.photo?'<img class="post-img" src="'+p.photo+'">':'')+'<div style="font-size:13px;color:#65676B;padding:6px 0">❤️ '+(p.likes||[]).length+' likes</div><div class="actions"><button onclick="likePost(\''+d.id+'\','+liked+')">'+(liked?'❤️ Liked':'🤍 Like')+'</button><button onclick="alert(\'Comments coming in v2\')">💬 Comment</button></div></div>';
+  <header>
+    <div class="logo">socialMVP</div>
+    <div class="user-badge"><div class="avatar">ME</div><span>You (@dev_user)</span></div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="composer-top">
+        <div class="avatar">ME</div>
+        <textarea id="postText" placeholder="What's on your mind?"></textarea>
+      </div>
+      <img id="imagePreview" class="image-preview" alt="Preview" />
+      <div class="composer-actions">
+        <label class="file-label">📷 Add Photo<input type="file" id="imageInput" accept="image/*" /></label>
+        <button class="btn-primary" id="publishBtn">Post</button>
+      </div>
+    </div>
+    <div id="feed"></div>
+  </div>
+
+  <script>
+    const currentUser = { id: 'u1', name: 'You', username: 'dev_user', initials: 'ME' };
+    let selectedImageBase64 = null;
+
+    const defaultPosts = [
+      {
+        id: 1, authorId: 'u2', authorName: 'Sarah Jenkins', initials: 'SJ', time: '2h ago',
+        content: 'Just launched our new MVP prototype! Keeping the interface clean and fast before moving over to mobile. 🚀',
+        image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80',
+        likes: 14, isLiked: false, isFollowing: false,
+        comments: [{ author: 'Alex Rivera', text: 'Looks super clean! Great start.' }]
+      },
+      {
+        id: 2, authorId: 'u3', authorName: 'Alex Rivera', initials: 'AR', time: '5h ago',
+        content: 'Coffee + coding session this morning. What stack is everyone building with today?',
+        image: null, likes: 8, isLiked: true, isFollowing: true, comments: []
+      }
+    ];
+
+    // Load from localStorage or use default
+    let posts = [];
+    try {
+      const saved = localStorage.getItem('socialMVP_posts');
+      posts = saved ? JSON.parse(saved) : defaultPosts;
+    } catch(e) { posts = defaultPosts; }
+
+    function savePosts() { localStorage.setItem('socialMVP_posts', JSON.stringify(posts)); }
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    const postText = document.getElementById('postText');
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const publishBtn = document.getElementById('publishBtn');
+    const feedEl = document.getElementById('feed');
+
+    imageInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedImageBase64 = reader.result;
+        imagePreview.src = selectedImageBase64;
+        imagePreview.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
     });
-    feed.innerHTML = html;
-  });
-}
-window.likePost = async (id, liked) => {
-  await updateDoc(doc(db,"posts",id), { likes: liked ? arrayRemove(me.uid) : arrayUnion(me.uid) });
-};
-async function loadRealUsers(){
-  let snap = await getDocs(collection(db,"users"));
-  let html = "";
-  snap.forEach(d=>{
-    if(d.id===me.uid) return;
-    let u = d.data();
-    let isFollowing = (u.followers||[]).includes(me.uid);
-    html += '<div class="friend"><img class="avatar" src="'+(u.photo||'https://i.pravatar.cc/100?img=12')+'"><div style="flex:1"><b>'+u.name+'</b><div style="font-size:13px;color:#65676B">'+u.email+'</div></div><button class="btn btn-small '+(isFollowing?'btn-gray':'btn-blue')+'" onclick="followUser(\''+d.id+'\','+isFollowing+')">'+(isFollowing?'Following ✓':'Follow +')+'</button><button class="btn btn-small btn-green" onclick="openChat(\''+d.id+'\',\''+u.name.replace(/'/g,"")+'\')">Chat</button></div>';
-  });
-  document.getElementById('friendsList').innerHTML = html || '<p style="color:#65676B">No other real users yet. Invite your friend to signup — then dem go show here. Real app start empty.</p>';
-}
-window.followUser = async (uid, isFollowing) => {
-  await updateDoc(doc(db,"users",uid), { followers: isFollowing ? arrayRemove(me.uid) : arrayUnion(me.uid) });
-  loadRealUsers();
-};
-window.openChat = (uid, name) => {
-  showPage('chat');
-  currentChatUser = uid;
-  currentChatId = [me.uid, uid].sort().join('_');
-  document.getElementById('chatOpen').classList.remove('hidden');
-  document.getElementById('chatWith').textContent = 'Chat with ' + name;
-  let q = query(collection(db,"chats", currentChatId, "messages"), orderBy("createdAt","asc"));
-  onSnapshot(q, (snap)=>{
-    let box = document.getElementById('chatMsgs');
-    box.innerHTML = "";
-    snap.forEach(d=>{
-      let m = d.data();
-      let div = document.createElement('div');
-      div.className = 'msg ' + (m.uid===me.uid ? 'me' : 'them');
-      div.textContent = m.text;
-      box.appendChild(div);
+
+    publishBtn.addEventListener('click', () => {
+      const text = postText.value.trim();
+      if (!text && !selectedImageBase64) return;
+      const newPost = {
+        id: Date.now(), authorId: currentUser.id, authorName: currentUser.name,
+        initials: currentUser.initials, time: 'Just now', content: text,
+        image: selectedImageBase64, likes: 0, isLiked: false, isFollowing: false, comments: []
+      };
+      posts.unshift(newPost);
+      savePosts();
+      postText.value = '';
+      selectedImageBase64 = null;
+      imageInput.value = '';
+      imagePreview.style.display = 'none';
+      renderFeed();
     });
-    box.scrollTop = box.scrollHeight;
-  });
-  document.getElementById('chatList').innerHTML = '<div class="friend"><b>'+name+'</b><span>›</span></div>';
-};
-window.sendMsg = async () => {
-  let t = document.getElementById('chatInput').value.trim();
-  if(!t || !currentChatId) return;
-  await addDoc(collection(db,"chats", currentChatId, "messages"), { uid: me.uid, text: t, createdAt: serverTimestamp() });
-  document.getElementById('chatInput').value='';
-};
-function renderProfile(){
-  if(!myProfile) return;
-  document.getElementById('profileAvatar').src = myProfile.photo || "https://i.pravatar.cc/100?img=12";
-  document.getElementById('profileName').textContent = myProfile.name;
-  document.getElementById('profileEmail').textContent = myProfile.email;
-  document.getElementById('profileBio').textContent = myProfile.bio;
-  document.getElementById('editName').value = myProfile.name;
-  document.getElementById('editBio').value = myProfile.bio;
-}
-window.saveProfile = async () => {
-  let n = document.getElementById('editName').value.trim();
-  let b = document.getElementById('editBio').value.trim();
-  let file = document.getElementById('profilePic').files[0];
-  let photoUrl = myProfile.photo || "";
-  if(file){
-    let r = ref(storage, "profiles/"+me.uid);
-    await uploadBytes(r, file);
-    photoUrl = await getDownloadURL(r);
-  }
-  await setDoc(doc(db,"users", me.uid), { ...myProfile, name:n||myProfile.name, bio:b, photo:photoUrl }, {merge:true});
-  myProfile = {...myProfile, name:n||myProfile.name, bio:b, photo:photoUrl};
-  alert('Real profile saved ✅');
-  renderProfile();
-};
-</script>
+
+    function toggleLike(postId) {
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+      post.isLiked = !post.isLiked;
+      post.likes += post.isLiked ? 1 : -1;
+      savePosts(); renderFeed();
+    }
+    function toggleFollow(authorId) {
+      posts.forEach(p => { if (p.authorId === authorId) p.isFollowing = !p.isFollowing; });
+      savePosts(); renderFeed();
+    }
+    function toggleComments(postId) {
+      const section = document.getElementById(`comments-${postId}`);
+      if (section) section.classList.toggle('open');
+    }
+    function deletePost(postId) {
+      if (!confirm('Delete this post?')) return;
+      posts = posts.filter(p => p.id !== postId);
+      savePosts(); renderFeed();
+    }
+    function addComment(e, postId) {
+      e.preventDefault();
+      const input = document.getElementById(`comment-input-${postId}`);
+      const text = input.value.trim();
+      if (!text) return;
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+      post.comments.push({ author: currentUser.name, text: text });
+      savePosts(); renderFeed();
+      // Keep comments open after render
+      const section = document.getElementById(`comments-${postId}`);
+      if (section) section.classList.add('open');
+    }
+
+    function renderFeed() {
+      if (!posts.length) {
+        feedEl.innerHTML = `<div class="card empty">No posts yet. Be the first to post! 👆</div>`;
+        return;
+      }
+      feedEl.innerHTML = posts.map(post => `
+        <div class="card">
+          <div class="post-header">
+            <div class="post-author">
+              <div class="avatar">${escapeHtml(post.initials)}</div>
+              <div><div class="author-name">${escapeHtml(post.authorName)}</div><div class="post-time">${escapeHtml(post.time)}</div></div>
+            </div>
+            <div class="post-top-right">
+              ${post.authorId !== currentUser.id ? `<button class="follow-btn ${post.isFollowing ? 'following' : ''}" onclick="toggleFollow('${post.authorId}')">${post.isFollowing ? 'Following' : 'Follow'}</button>` : ''}
+              ${post.authorId === currentUser.id ? `<button class="delete-btn" onclick="deletePost(${post.id})" title="Delete">⋯</button>` : ''}
+            </div>
+          </div>
+          ${post.content ? `<div class="post-content">${escapeHtml(post.content)}</div>` : ''}
+          ${post.image ? `<img src="${post.image}" class="post-image" alt="Post image" />` : ''}
+          <div class="post-stats"><span>❤️ ${post.likes} likes</span><span>${post.comments.length} comments</span></div>
+          <div class="post-actions">
+            <button class="action-btn ${post.isLiked ? 'liked' : ''}" onclick="toggleLike(${post.id})">${post.isLiked ? '❤️ Liked' : '🤍 Like'}</button>
+            <button class="action-btn" onclick="toggleComments(${post.id})">💬 Comment</button>
+          </div>
+          <div class="comments-section" id="comments-${post.id}">
+            ${post.comments.map(c => `<div class="comment-item"><div class="comment-author">${escapeHtml(c.author)}</div>${escapeHtml(c.text)}</div>`).join('')}
+            <form class="comment-form" onsubmit="addComment(event, ${post.id})">
+              <input class="comment-input" id="comment-input-${post.id}" placeholder="Write a comment..." />
+              <button class="btn-primary" type="submit">Send</button>
+            </form>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderFeed();
+  </script>
 </body>
 </html>
