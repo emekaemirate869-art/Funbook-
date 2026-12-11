@@ -6,21 +6,19 @@
 <title>Funbook - Connect With Friends</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root { --bg:#f0f2f5; --card:#fff; --primary:#7c3aed; --primary-hover:#6d28d9; --text:#050505; --muted:#65676b; --border:#dddfe2; --like:#e0245e; }
+  :root { --bg:#f0f2f5; --card:#fff; --primary:#7c3aed; --text:#050505; --muted:#65676b; --border:#dddfe2; }
   body.dark { --bg:#18191a; --card:#242526; --text:#e4e6eb; --muted:#b0b3b8; --border:#3a3b3c; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
-  body { background:var(--bg); color:var(--text); padding-bottom:60px; }
+  body { background:var(--bg); color:var(--text); padding-bottom:80px; }
   header { background:var(--card); border-bottom:1px solid var(--border); padding:12px 20px; position:sticky; top:0; z-index:100; display:flex; justify-content:space-between; align-items:center; }
-  .logo { font-size:24px; font-weight:900; color:var(--primary); cursor:pointer; } .logo span { color:var(--text); }
+  .logo { font-size:24px; font-weight:900; color:var(--primary); } .logo span { color:var(--text); }
   .header-right { display:flex; align-items:center; gap:10px; }
   .icon-btn { background:var(--bg); border:none; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:16px; }
   .user-badge { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; cursor:pointer; }
   .avatar { width:36px; height:36px; border-radius:50%; background:var(--primary); color:white; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:14px; flex-shrink:0; overflow:hidden; }
-  .avatar img { width:100%; height:100%; object-fit:cover; }
-  .avatar.big { width:80px; height:80px; font-size:28px; }
+  .avatar img { width:100%; height:100%; object-fit:cover; } .avatar.big { width:80px; height:80px; font-size:28px; }
   .container { max-width:540px; margin:20px auto; padding:0 12px; }
-  .card { background:var(--card); border-radius:10px; padding:16px; margin-bottom:16px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
-  .composer-top { display:flex; gap:12px; margin-bottom:12px; }
+  .card { background:var(--card); border-radius:10px; padding:16px; margin-bottom:16px; box-shadow:0 1px 2px rgba(0,0,0,.08); position:relative; }
   textarea, .login-input { width:100%; border:1px solid var(--border); border-radius:10px; font-size:15px; outline:none; padding:12px; background:var(--card); color:var(--text); }
   textarea { border:none; min-height:60px; padding-top:6px; }
   .image-preview { width:100%; max-height:280px; object-fit:cover; border-radius:8px; margin-bottom:12px; display:none; }
@@ -29,19 +27,33 @@
   input[type="file"] { display:none; }
   button.btn-primary { background:var(--primary); color:white; border:none; padding:10px 18px; border-radius:8px; font-weight:600; font-size:14px; cursor:pointer; width:100%; margin-top:10px; }
   button.btn-primary.auto { width:auto; margin:0; }
+  .tabs { display:flex; background:var(--card); border-radius:10px; margin-bottom:16px; overflow:hidden; }
+  .tab { flex:1; padding:12px; text-align:center; font-weight:700; font-size:14px; cursor:pointer; color:var(--muted); border-bottom:3px solid transparent; }
+  .tab.active { color:var(--primary); border-bottom-color:var(--primary); }
+  .stories { display:flex; gap:10px; overflow-x:auto; padding-bottom:8px; margin-bottom:16px; }
+  .story { min-width:110px; height:180px; border-radius:12px; position:relative; overflow:hidden; cursor:pointer; background:#ddd; flex-shrink:0; }
+  .story img { width:100%; height:100%; object-fit:cover; }
+  .story .story-name { position:absolute; bottom:8px; left:8px; color:white; font-weight:700; font-size:12px; text-shadow:0 1px 4px black; }
+  .story .story-avatar { position:absolute; top:8px; left:8px; width:32px; height:32px; border:3px solid var(--primary); }
+  .story.add { display:flex; align-items:center; justify-content:center; background:var(--card); flex-direction:column; gap:8px; color:var(--muted); font-size:13px; font-weight:600; }
+  .story.add .plus { width:44px; height:44px; background:var(--primary); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; }
   .post-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-  .post-author { display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .post-author { display:flex; align-items:center; gap:10px; }
   .author-name { font-weight:700; font-size:15px; } .post-time { font-size:12px; color:var(--muted); }
-  .post-top-right { display:flex; gap:8px; align-items:center; }
   .follow-btn { background:#ede9fe; color:var(--primary); border:none; padding:6px 12px; border-radius:6px; font-weight:600; font-size:13px; cursor:pointer; }
   .follow-btn.following { background:var(--bg); color:var(--text); }
-  .delete-btn { background:transparent; border:none; color:var(--muted); cursor:pointer; font-size:16px; padding:4px 8px; }
-  .post-content { font-size:15px; line-height:1.45; margin-bottom:12px; white-space:pre-wrap; word-break:break-word; }
+  .delete-btn { background:transparent; border:none; color:var(--muted); cursor:pointer; font-size:16px; }
+  .post-content { font-size:15px; line-height:1.45; margin-bottom:12px; white-space:pre-wrap; }
   .post-image { width:100%; max-height:360px; object-fit:cover; border-radius:8px; margin-bottom:12px; }
   .post-stats { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); padding-bottom:8px; border-bottom:1px solid var(--border); }
-  .post-actions { display:flex; gap:8px; padding-top:8px; }
+  .post-actions { display:flex; gap:8px; padding-top:8px; position:relative; }
   .action-btn { flex:1; background:transparent; border:none; padding:8px; border-radius:6px; font-weight:600; font-size:14px; color:var(--muted); cursor:pointer; }
-  .action-btn.liked { color:var(--like); }
+  .action-btn.reacted { color:var(--primary); }
+  /* REACTIONS POPUP */
+  .reactions-popup { display:none; position:absolute; bottom:48px; left:0; background:var(--card); border:1px solid var(--border); border-radius:30px; padding:6px 8px; gap:4px; box-shadow:0 4px 16px rgba(0,0,0,.2); z-index:10; }
+  .reactions-popup.show { display:flex; }
+  .reaction-emoji { font-size:28px; cursor:pointer; padding:4px; border-radius:50%; transition:transform .15s; }
+  .reaction-emoji:hover { transform:scale(1.4); background:var(--bg); }
   .comments-section { margin-top:12px; padding-top:12px; border-top:1px solid var(--border); display:none; }
   .comments-section.open { display:block; }
   .comment-item { background:var(--bg); padding:8px 12px; border-radius:12px; margin-bottom:8px; font-size:14px; }
@@ -55,77 +67,89 @@
   .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:200; align-items:center; justify-content:center; padding:16px; }
   .modal.open { display:flex; }
   .modal-card { background:var(--card); width:100%; max-width:400px; border-radius:12px; padding:20px; text-align:center; }
-  .modal-card h2 { margin-bottom:12px; } .modal-card .avatar { margin:0 auto 12px; }
   .close-btn { float:right; background:none; border:none; font-size:20px; cursor:pointer; color:var(--muted); }
   .live-dot { width:8px; height:8px; background:#22c55e; border-radius:50%; display:inline-block; }
+  .reel { background:var(--card); border-radius:12px; overflow:hidden; margin-bottom:16px; }
+  .reel img { width:100%; height:420px; object-fit:cover; display:block; }
+  .reel-info { padding:12px; } .reel-actions { display:flex; gap:16px; padding:0 12px 12px; font-weight:600; font-size:14px; color:var(--muted); }
+  .market-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .market-item { background:var(--card); border-radius:10px; overflow:hidden; cursor:pointer; }
+  .market-item img { width:100%; height:140px; object-fit:cover; } .market-item div { padding:10px; }
+  .market-price { font-weight:800; } .market-title { font-size:13px; color:var(--muted); }
 </style>
 </head>
 <body>
-<header>
-  <div class="logo" onclick="location.reload()">Fun<span>book</span></div>
-  <div class="header-right">
-    <button class="icon-btn" onclick="toggleDark()">🌙</button>
-    <div class="user-badge" id="userBadge" onclick="openProfile()"><div class="avatar">?</div><span>Guest</span></div>
-  </div>
-</header>
+<header><div class="logo" onclick="location.reload()">Fun<span>book</span></div><div class="header-right"><button class="icon-btn" onclick="toggleDark()">🌙</button><div class="user-badge" id="userBadge" onclick="openProfile()"><div class="avatar">?</div><span>Guest</span></div></div></header>
 <div class="container">
-  <div id="loginCard" class="card login-box">
-    <h1>Funbook</h1><p>Connect with friends. Post, Like, Comment — for real!</p>
-    <input class="login-input" id="loginName" placeholder="Enter your name e.g Emeka" />
-    <button class="btn-primary" onclick="login()">Join Funbook →</button>
-    <div class="status">No password needed for MVP — just your name.</div>
-  </div>
+  <div id="loginCard" class="card login-box"><h1>Funbook</h1><p>Post, Like, React, Reels, Market — for real!</p><input class="login-input" id="loginName" placeholder="Enter your name e.g Emeka" /><button class="btn-primary" onclick="login()">Join Funbook →</button></div>
   <div id="app" style="display:none">
-    <div class="card"><div class="composer-top"><div class="avatar" id="myAvatar">ME</div><textarea id="postText" placeholder="What's on your mind? Share it on Funbook..."></textarea></div><img id="imagePreview" class="image-preview" alt="Preview" /><div class="composer-actions"><label class="file-label">📷 Add Photo<input type="file" id="imageInput" accept="image/*" /></label><button class="btn-primary auto" id="publishBtn">Post to Funbook</button></div></div>
-    <div class="status" id="dbStatus">Connecting to Supabase...</div>
-    <div id="feed"></div>
-    <div style="text-align:center"><button class="logout" onclick="logout()">Logout / Switch account</button></div>
+    <div class="tabs"><div class="tab active" id="tab-home" onclick="switchTab('home')">🏠 Home</div><div class="tab" id="tab-reels" onclick="switchTab('reels')">🎬 Reels</div><div class="tab" id="tab-market" onclick="switchTab('market')">🛒 Market</div></div>
+    <div id="view-home"><div class="stories" id="storiesRow"></div><div class="card"><div style="display:flex;gap:12px;margin-bottom:12px"><div class="avatar" id="myAvatar">ME</div><textarea id="postText" placeholder="What's on your mind?"></textarea></div><img id="imagePreview" class="image-preview" /><div class="composer-actions"><label class="file-label">📷 Photo<input type="file" id="imageInput" accept="image/*" /></label><button class="btn-primary auto" id="publishBtn">Post</button></div></div><div class="status" id="dbStatus">Connecting...</div><div id="feed"></div><div style="text-align:center"><button class="logout" onclick="logout()">Logout</button></div></div>
+    <div id="view-reels" style="display:none"><div class="card"><textarea id="reelText" placeholder="Write Reel caption..."></textarea><label class="file-label" style="display:block;text-align:center;border:1px dashed var(--border);padding:10px;border-radius:8px;margin-top:8px">🎬 Upload Reel<input type="file" id="reelInput" accept="image/*,video/*" /></label><button class="btn-primary" onclick="addReel()">Post Reel →</button></div><div id="reelsFeed"></div></div>
+    <div id="view-market" style="display:none"><div class="card"><h3 style="margin-bottom:8px">🛒 Sell Something</h3><input class="login-input" id="marketTitle" placeholder="What are you selling? e.g iPhone 13" style="margin-bottom:8px" /><input class="login-input" id="marketPrice" placeholder="Price e.g 2500 LYD" style="margin-bottom:8px" /><label class="file-label" style="display:block;text-align:center;border:1px dashed var(--border);padding:10px;border-radius:8px">📷 Product Photo<input type="file" id="marketInput" accept="image/*" /></label><button class="btn-primary" onclick="addMarket()">List for Sale →</button></div><div class="market-grid" id="marketGrid"></div></div>
   </div>
 </div>
-<div class="modal" id="profileModal">
-  <div class="modal-card">
-    <button class="close-btn" onclick="closeProfile()">✕</button>
-    <div class="avatar big" id="profileAvatar">ME</div>
-    <h2 id="profileName">Emeka</h2>
-    <p style="color:var(--muted);font-size:13px;margin-bottom:12px" id="profileStats">0 following • 0 posts</p>
-    <input class="login-input" id="profileNameInput" placeholder="Change your name" style="margin-bottom:8px" />
-    <label class="file-label" style="display:block;text-align:center;border:1px dashed var(--border);padding:10px;border-radius:8px">📷 Change Profile Picture<input type="file" id="profilePicInput" accept="image/*" /></label>
-    <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
-  </div>
-</div>
+<div class="modal" id="profileModal"><div class="modal-card"><button class="close-btn" onclick="closeProfile()">✕</button><div class="avatar big" id="profileAvatar">ME</div><h2 id="profileName">Emeka</h2><p style="color:var(--muted);font-size:13px;margin-bottom:12px" id="profileStats">0 following • 0 posts</p><input class="login-input" id="profileNameInput" placeholder="Change your name" style="margin-bottom:8px" /><label class="file-label" style="display:block;text-align:center;border:1px dashed var(--border);padding:10px;border-radius:8px">📷 Change Profile Picture<input type="file" id="profilePicInput" accept="image/*" /></label><button class="btn-primary" onclick="saveProfile()">Save Profile</button></div></div>
+<div class="modal" id="storyModal"><div class="modal-card" style="padding:0;overflow:hidden"><button class="close-btn" style="position:absolute;right:12px;top:8px;z-index:5;background:white;border-radius:50%;width:32px;height:32px" onclick="closeStory()">✕</button><img id="storyViewImg" style="width:100%;height:480px;object-fit:cover" /><div style="padding:14px;text-align:left"><b id="storyViewName"></b><p id="storyViewText" style="color:var(--muted);font-size:14px"></p></div></div></div>
 <script>
   const SUPABASE_URL = "https://gepadssuhmqbovorkwcx.supabase.co";
   const SUPABASE_KEY = "sb_publishable_8Q_Gt9k0rg12qcz_gbjflw_0tjqBmwb";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let currentUser=null; try{ currentUser=JSON.parse(localStorage.getItem('funbook_user')); }catch(e){}
   let posts=[]; let followingList=[]; let selectedImageBase64=null; let newProfilePic=null;
+  let myReactions = JSON.parse(localStorage.getItem('funbook_reactions')||'{}');
+  let stories = JSON.parse(localStorage.getItem('funbook_stories')||'[]');
+  let reels = JSON.parse(localStorage.getItem('funbook_reels')||'[]');
+  let market = JSON.parse(localStorage.getItem('funbook_market')||'[]');
+  if(stories.length===0) stories=[{name:'Sarah Jenkins', initials:'SJ', img:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80', text:'My coding day! 🚀'}, {name:'Alex Rivera', initials:'AR', img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80', text:'Tripoli vibes ☕'}];
+  if(reels.length===0) reels=[{name:'Sarah Jenkins', caption:'My MVP launch day! 🚀', img:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80', likes:42}, {name:'Alex Rivera', caption:'Coffee + Code ☕', img:'https://images.unsplash.com/photo-1517842645767-c639042777db?w=800&q=80', likes:18}];
+  if(market.length===0) market=[{title:'iPhone 13 - Like New', price:'2,800 LYD', img:'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=800&q=80', seller:'Sarah Jenkins'}, {title:'Nike Air Jordan', price:'450 LYD', img:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80', seller:'Alex Rivera'}];
   function getInitials(n){ return n.trim().split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()||'ME'; }
   function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function toggleDark(){ document.body.classList.toggle('dark'); localStorage.setItem('funbook_dark', document.body.classList.contains('dark')?'1':'0'); }
   if(localStorage.getItem('funbook_dark')==='1') document.body.classList.add('dark');
-  function showApp(){ document.getElementById('loginCard').style.display='none'; document.getElementById('app').style.display='block'; updateBadge(); loadPosts(); loadFollowing(); subscribeRealtime(); }
+  function switchTab(t){ ['home','reels','market'].forEach(x=>{ document.getElementById('view-'+x).style.display = x===t?'block':'none'; document.getElementById('tab-'+x).classList.toggle('active', x===t); }); if(t==='reels') renderReels(); if(t==='market') renderMarket(); }
+  function showApp(){ document.getElementById('loginCard').style.display='none'; document.getElementById('app').style.display='block'; updateBadge(); loadPosts(); loadFollowing(); subscribeRealtime(); renderStories(); renderReels(); renderMarket(); }
   function updateBadge(){ const pic=currentUser.profilePic||''; document.getElementById('userBadge').innerHTML = pic ? `<div class="avatar"><img src="${pic}" /></div><span>${escapeHtml(currentUser.name)}</span>` : `<div class="avatar">${escapeHtml(currentUser.initials)}</div><span>${escapeHtml(currentUser.name)}</span>`; document.getElementById('myAvatar').innerHTML = pic ? `<img src="${pic}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />` : currentUser.initials; }
-  function login(){ const name=document.getElementById('loginName').value.trim(); if(!name) return alert('Enter your name first'); currentUser={ name:name, initials:getInitials(name), profilePic:'' }; localStorage.setItem('funbook_user', JSON.stringify(currentUser)); showApp(); }
+  function login(){ const name=document.getElementById('loginName').value.trim(); if(!name) return alert('Enter your name'); currentUser={ name:name, initials:getInitials(name), profilePic:'' }; localStorage.setItem('funbook_user', JSON.stringify(currentUser)); showApp(); }
   function logout(){ localStorage.removeItem('funbook_user'); location.reload(); }
   if(currentUser) showApp();
   async function loadFollowing(){ const { data } = await supabaseClient.from('follows').select('*').eq('follower_name', currentUser.name); followingList=(data||[]).map(r=>r.following_name); renderFeed(); }
   async function toggleFollow(name){ if(followingList.includes(name)){ await supabaseClient.from('follows').delete().eq('follower_name', currentUser.name).eq('following_name', name); } else { await supabaseClient.from('follows').insert({ follower_name: currentUser.name, following_name: name }); } loadFollowing(); }
-  function subscribeRealtime(){ supabaseClient.channel('funbook-realtime').on('postgres_changes', { event:'*', schema:'public', table:'posts' }, ()=>{ loadPosts(); }).subscribe(); supabaseClient.channel('funbook-follows').on('postgres_changes', { event:'*', schema:'public', table:'follows' }, ()=>{ loadFollowing(); }).subscribe(); }
-  async function loadPosts(){ const el=document.getElementById('dbStatus'); const { data, error } = await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}); if(error){ el.textContent='Supabase error: '+error.message; posts=[]; renderFeed(); return; } posts=data||[]; if(posts.length===0){ await supabaseClient.from('posts').insert([{ author_name:'Sarah Jenkins', initials:'SJ', content:'Just launched our new MVP prototype! Keeping the interface clean and fast before moving over to mobile. 🚀', image:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80', likes:14, comments:[{author:'Alex Rivera', text:'Looks super clean! Great start.'}] },{ author_name:'Alex Rivera', initials:'AR', content:'Coffee + coding session this morning. What stack is everyone building with today?', image:null, likes:8, comments:[] }]); return loadPosts(); } el.innerHTML='✅ Connected to Supabase — '+posts.length+' posts • <span class="live-dot"></span> Live'; renderFeed(); }
+  function subscribeRealtime(){ supabaseClient.channel('funbook-realtime').on('postgres_changes', { event:'*', schema:'public', table:'posts' }, ()=>{ loadPosts(); }).subscribe(); }
+  async function loadPosts(){ const el=document.getElementById('dbStatus'); const { data, error } = await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}); if(error){ el.textContent='Supabase error: '+error.message; posts=[]; renderFeed(); return; } posts=data||[]; if(posts.length===0){ await supabaseClient.from('posts').insert([{ author_name:'Sarah Jenkins', initials:'SJ', content:'Just launched our new MVP prototype!', image:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80', likes:14, comments:[] }]); return loadPosts(); } el.innerHTML='✅ Connected — '+posts.length+' posts • <span class="live-dot"></span> Live'; renderFeed(); }
   const postText=document.getElementById('postText'); const imageInput=document.getElementById('imageInput'); const imagePreview=document.getElementById('imagePreview');
   imageInput.addEventListener('change',(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ selectedImageBase64=r.result; imagePreview.src=selectedImageBase64; imagePreview.style.display='block'; }; r.readAsDataURL(f); });
-  document.getElementById('publishBtn').addEventListener('click', async ()=>{ const text=postText.value.trim(); if(!text && !selectedImageBase64) return; const { error } = await supabaseClient.from('posts').insert({ author_name: currentUser.name, initials: currentUser.initials, content:text, image:selectedImageBase64, likes:0, comments:[] }); if(error) return alert('Post failed: '+error.message); postText.value=''; selectedImageBase64=null; imageInput.value=''; imagePreview.style.display='none'; loadPosts(); });
-  async function toggleLike(id, likes){ await supabaseClient.from('posts').update({ likes: likes+1 }).eq('id', id); loadPosts(); }
-  async function deletePost(id){ if(!confirm('Delete this post?')) return; await supabaseClient.from('posts').delete().eq('id', id); loadPosts(); }
+  document.getElementById('publishBtn').addEventListener('click', async ()=>{ const text=postText.value.trim(); if(!text && !selectedImageBase64) return; const { error } = await supabaseClient.from('posts').insert({ author_name: currentUser.name, initials: currentUser.initials, content:text, image:selectedImageBase64, likes:0, comments:[] }); if(error) return alert(error.message); postText.value=''; selectedImageBase64=null; imageInput.value=''; imagePreview.style.display='none'; loadPosts(); });
+  async function deletePost(id){ if(!confirm('Delete?')) return; await supabaseClient.from('posts').delete().eq('id', id); loadPosts(); }
   function toggleComments(id){ const s=document.getElementById(`comments-${id}`); if(s) s.classList.toggle('open'); }
-  function sharePost(id){ const p=posts.find(x=>x.id===id); if(!p) return; const t=`Funbook - ${p.author_name}: ${p.content} - ${location.href}`; if(navigator.share) navigator.share({title:'Funbook', text:t, url:location.href}); else { navigator.clipboard.writeText(t); alert('Link copied!'); } }
+  function sharePost(id){ const p=posts.find(x=>x.id===id); if(!p) return; const t=`Funbook - ${p.author_name}: ${p.content}`; if(navigator.share) navigator.share({title:'Funbook', text:t, url:location.href}); else { navigator.clipboard.writeText(t); alert('Copied!'); } }
   async function addComment(e,id){ e.preventDefault(); const input=document.getElementById(`comment-input-${id}`); const text=input.value.trim(); if(!text) return; const post=posts.find(p=>p.id===id); const nc=[...(post.comments||[]), { author: currentUser.name, text:text }]; await supabaseClient.from('posts').update({ comments: nc }).eq('id', id); loadPosts(); }
   function timeAgo(s){ try{ const d=new Date(s); const diff=(Date.now()-d.getTime())/1000; if(diff<60) return 'Just now'; if(diff<3600) return Math.floor(diff/60)+'m ago'; if(diff<86400) return Math.floor(diff/3600)+'h ago'; return d.toLocaleDateString(); }catch(e){ return 'Just now'; } }
-  function openProfile(){ if(!currentUser) return; document.getElementById('profileModal').classList.add('open'); document.getElementById('profileAvatar').innerHTML = currentUser.profilePic ? `<img src="${currentUser.profilePic}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />` : currentUser.initials; document.getElementById('profileName').textContent = currentUser.name; document.getElementById('profileNameInput').value = currentUser.name; const myPosts = posts.filter(p=>p.author_name===currentUser.name).length; document.getElementById('profileStats').textContent = followingList.length+' following • '+myPosts+' posts'; }
+  function openProfile(){ if(!currentUser) return; document.getElementById('profileModal').classList.add('open'); document.getElementById('profileAvatar').innerHTML = currentUser.profilePic ? `<img src="${currentUser.profilePic}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />` : currentUser.initials; document.getElementById('profileName').textContent = currentUser.name; document.getElementById('profileNameInput').value = currentUser.name; document.getElementById('profileStats').textContent = followingList.length+' following • '+posts.filter(p=>p.author_name===currentUser.name).length+' posts'; }
   function closeProfile(){ document.getElementById('profileModal').classList.remove('open'); }
   document.getElementById('profilePicInput').addEventListener('change',(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ newProfilePic=r.result; document.getElementById('profileAvatar').innerHTML=`<img src="${newProfilePic}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />`; }; r.readAsDataURL(f); });
   function saveProfile(){ const newName=document.getElementById('profileNameInput').value.trim(); if(!newName) return alert('Enter name'); currentUser.name=newName; currentUser.initials=getInitials(newName); if(newProfilePic) currentUser.profilePic=newProfilePic; localStorage.setItem('funbook_user', JSON.stringify(currentUser)); updateBadge(); closeProfile(); renderFeed(); alert('Profile saved!'); }
-  function renderFeed(){ const feedEl=document.getElementById('feed'); if(!posts.length){ feedEl.innerHTML=`<div class="card" style="text-align:center;color:var(--muted)">No posts yet. Be first! 👆</div>`; return; } feedEl.innerHTML=posts.map(post=>{ const comments=post.comments||[]; const isMine=currentUser && post.author_name===currentUser.name; const isFollowing=followingList.includes(post.author_name); return `<div class="card"><div class="post-header"><div class="post-author"><div class="avatar">${escapeHtml(post.initials||'??')}</div><div><div class="author-name">${escapeHtml(post.author_name)}</div><div class="post-time">${timeAgo(post.created_at)}</div></div></div><div class="post-top-right">${!isMine?`<button class="follow-btn ${isFollowing?'following':''}" onclick="toggleFollow('${escapeHtml(post.author_name)}')">${isFollowing?'Following ✓':'Follow'}</button>`:''}${isMine?`<button class="delete-btn" onclick="deletePost(${post.id})">⋯</button>`:''}</div></div>${post.content?`<div class="post-content">${escapeHtml(post.content)}</div>`:''}${post.image?`<img src="${post.image}" class="post-image" />`:''}<div class="post-stats"><span>❤️ ${post.likes||0} likes</span><span>${comments.length} comments</span></div><div class="post-actions"><button class="action-btn" onclick="toggleLike(${post.id}, ${post.likes||0})">❤️ Like</button><button class="action-btn" onclick="toggleComments(${post.id})">💬 Comment</button><button class="action-btn" onclick="sharePost(${post.id})">🔗 Share</button></div><div class="comments-section" id="comments-${post.id}">${comments.map(c=>`<div class="comment-item"><div class="comment-author">${escapeHtml(c.author)}</div>${escapeHtml(c.text)}</div>`).join('')}<form class="comment-form" onsubmit="addComment(event, ${post.id})"><input class="comment-input" id="comment-input-${post.id}" placeholder="Write a comment..." /><button class="btn-primary auto" type="submit">Send</button></form></div></div>`; }).join(''); }
+
+  // *** REACTIONS ***
+  function toggleReactions(id){ document.querySelectorAll('.reactions-popup').forEach(p=>{ if(p.id!=='react-'+id) p.classList.remove('show'); }); const pop=document.getElementById('react-'+id); if(pop) pop.classList.toggle('show'); }
+  async function pickReaction(id, emoji){
+    myReactions[id]=emoji; localStorage.setItem('funbook_reactions', JSON.stringify(myReactions));
+    const post=posts.find(p=>p.id===id); if(post){ await supabaseClient.from('posts').update({ likes: (post.likes||0)+1 }).eq('id', id); }
+    document.getElementById('react-'+id)?.classList.remove('show'); loadPosts();
+  }
+  function getReactionLabel(id){ return myReactions[id] || '👍 Like'; }
+  function renderFeed(){ const feedEl=document.getElementById('feed'); if(!posts.length){ feedEl.innerHTML=`<div class="card" style="text-align:center;color:var(--muted)">No posts yet.</div>`; return; } feedEl.innerHTML=posts.map(post=>{ const comments=post.comments||[]; const isMine=currentUser && post.author_name===currentUser.name; const isFollowing=followingList.includes(post.author_name); const myReact=myReactions[post.id]; return `<div class="card"><div class="post-header"><div class="post-author"><div class="avatar">${escapeHtml(post.initials||'??')}</div><div><div class="author-name">${escapeHtml(post.author_name)}</div><div class="post-time">${timeAgo(post.created_at)}</div></div></div><div>${!isMine?`<button class="follow-btn ${isFollowing?'following':''}" onclick="toggleFollow('${escapeHtml(post.author_name)}')">${isFollowing?'Following ✓':'Follow'}</button>`:''}${isMine?`<button class="delete-btn" onclick="deletePost(${post.id})">⋯</button>`:''}</div></div>${post.content?`<div class="post-content">${escapeHtml(post.content)}</div>`:''}${post.image?`<img src="${post.image}" class="post-image" />`:''}<div class="post-stats"><span>${myReact?myReact+' ':''}❤️ ${post.likes||0} reactions</span><span>${comments.length} comments</span></div><div class="post-actions"><div class="reactions-popup" id="react-${post.id}"><span class="reaction-emoji" onclick="pickReaction(${post.id}, '👍')">👍</span><span class="reaction-emoji" onclick="pickReaction(${post.id}, '❤️')">❤️</span><span class="reaction-emoji" onclick="pickReaction(${post.id}, '😂')">😂</span><span class="reaction-emoji" onclick="pickReaction(${post.id}, '😮')">😮</span><span class="reaction-emoji" onclick="pickReaction(${post.id}, '😢')">😢</span><span class="reaction-emoji" onclick="pickReaction(${post.id}, '😡')">😡</span></div><button class="action-btn ${myReact?'reacted':''}" onclick="toggleReactions(${post.id})">${myReact?myReact+' '+ (myReact==='👍'?'Like':myReact==='❤️'?'Love':myReact==='😂'?'Haha':myReact==='😮'?'Wow':myReact==='😢'?'Sad':'Angry') : '👍 Like'}</button><button class="action-btn" onclick="toggleComments(${post.id})">💬 Comment</button><button class="action-btn" onclick="sharePost(${post.id})">🔗 Share</button></div><div class="comments-section" id="comments-${post.id}">${comments.map(c=>`<div class="comment-item"><div class="comment-author">${escapeHtml(c.author)}</div>${escapeHtml(c.text)}</div>`).join('')}<form class="comment-form" onsubmit="addComment(event, ${post.id})"><input class="comment-input" id="comment-input-${post.id}" placeholder="Write a comment..." /><button class="btn-primary auto" type="submit">Send</button></form></div></div>`; }).join(''); }
+  function renderStories(){ const row=document.getElementById('storiesRow'); row.innerHTML = `<label class="story add"><div class="plus">+</div>Add Story<input type="file" id="storyInput" accept="image/*" style="display:none" /></label>` + stories.map((s,i)=>`<div class="story" onclick="viewStory(${i})"><img src="${s.img}" /><div class="story-avatar avatar">${escapeHtml(s.initials||'??')}</div><div class="story-name">${escapeHtml(s.name)}</div></div>`).join(''); const inp=document.getElementById('storyInput'); if(inp) inp.addEventListener('change',(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ stories.unshift({name:currentUser.name, initials:currentUser.initials, img:r.result, text:'My new story! 🔥'}); localStorage.setItem('funbook_stories', JSON.stringify(stories)); renderStories(); alert('Story posted!'); }; r.readAsDataURL(f); }); }
+  function viewStory(i){ const s=stories[i]; document.getElementById('storyViewImg').src=s.img; document.getElementById('storyViewName').textContent=s.name; document.getElementById('storyViewText').textContent=s.text||''; document.getElementById('storyModal').classList.add('open'); }
+  function closeStory(){ document.getElementById('storyModal').classList.remove('open'); }
+  function renderReels(){ document.getElementById('reelsFeed').innerHTML = reels.map((r,i)=>`<div class="reel"><img src="${r.img}" /><div class="reel-info"><b>${escapeHtml(r.name)}</b><p style="color:var(--muted);font-size:14px">${escapeHtml(r.caption)}</p></div><div class="reel-actions"><span onclick="likeReel(${i})">❤️ ${r.likes} Like</span><span>💬 Comment</span><span>🔗 Share</span></div></div>`).join(''); }
+  function likeReel(i){ reels[i].likes++; localStorage.setItem('funbook_reels', JSON.stringify(reels)); renderReels(); }
+  let reelTempImg=null; document.getElementById('reelInput').addEventListener('change',(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ reelTempImg=r.result; alert('Reel ready! Write caption and tap Post Reel'); }; r.readAsDataURL(f); });
+  function addReel(){ const cap=document.getElementById('reelText').value.trim(); if(!reelTempImg && !cap) return alert('Add photo + caption'); reels.unshift({name:currentUser.name, caption:cap||'My new Reel 🔥', img:reelTempImg||'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80', likes:0}); localStorage.setItem('funbook_reels', JSON.stringify(reels)); document.getElementById('reelText').value=''; reelTempImg=null; renderReels(); alert('Reel posted!'); }
+  function renderMarket(){ document.getElementById('marketGrid').innerHTML = market.map((m,i)=>`<div class="market-item" onclick="alert('Contact ${escapeHtml(m.seller)} to buy: ${escapeHtml(m.title)} - ${escapeHtml(m.price)}')"><img src="${m.img}" /><div><div class="market-price">${escapeHtml(m.price)}</div><div class="market-title">${escapeHtml(m.title)}</div><div style="font-size:12px;color:var(--muted)">Seller: ${escapeHtml(m.seller)}</div></div></div>`).join(''); }
+  let marketTempImg=null; document.getElementById('marketInput').addEventListener('change',(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ marketTempImg=r.result; }; r.readAsDataURL(f); });
+  function addMarket(){ const title=document.getElementById('marketTitle').value.trim(); const price=document.getElementById('marketPrice').value.trim(); if(!title||!price) return alert('Enter title + price'); market.unshift({title:title, price:price, img:marketTempImg||'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=80', seller:currentUser.name}); localStorage.setItem('funbook_market', JSON.stringify(market)); document.getElementById('marketTitle').value=''; document.getElementById('marketPrice').value=''; marketTempImg=null; renderMarket(); alert('Listed!'); }
 </script>
 </body>
 </html>
