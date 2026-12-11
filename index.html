@@ -10,14 +10,15 @@
 <title>Funbook - Connect With Friends</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root { --bg:#f0f2f5; --card:#fff; --primary:#7c3aed; --text:#050505; --muted:#65676b; --border:#dddfe2; }
+  :root { --bg:#f0f2f5; --card:#fff; --primary:#7c3aed; --text:#050505; --muted:#65676b; --border:#dddfe2; --red:#ef4444; }
   body.dark { --bg:#18191a; --card:#242526; --text:#e4e6eb; --muted:#b0b3b8; --border:#3a3b3c; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
   body { background:var(--bg); color:var(--text); padding-bottom:80px; font-size:18px; line-height:1.6; }
   header { background:var(--card); border-bottom:1px solid var(--border); padding:14px 20px; position:sticky; top:0; z-index:100; display:flex; justify-content:space-between; align-items:center; }
   .logo { font-size:28px; font-weight:900; color:var(--primary); display:flex; align-items:center; gap:8px; cursor:pointer; } .logo span { color:var(--text); } .logo img { width:42px; height:42px; border-radius:8px; }
-  .header-right { display:flex; align-items:center; gap:10px; }
+  .header-right { display:flex; align-items:center; gap:8px; }
   .icon-btn { background:var(--bg); border:none; width:42px; height:42px; border-radius:50%; cursor:pointer; font-size:20px; }
+  .live-btn { background:var(--red); color:white; border:none; padding:8px 14px; border-radius:20px; font-weight:800; font-size:14px; cursor:pointer; }
   .user-badge { display:flex; align-items:center; gap:8px; font-size:17px; font-weight:600; cursor:pointer; }
   .avatar { width:44px; height:44px; border-radius:50%; background:var(--primary); color:white; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px; flex-shrink:0; overflow:hidden; cursor:pointer; }
   .avatar img { width:100%; height:100%; object-fit:cover; } .avatar.big { width:90px; height:90px; font-size:32px; } .avatar.huge { width:160px; height:160px; font-size:52px; border:5px solid white; }
@@ -28,13 +29,16 @@
   .image-preview { width:100%; height:auto; max-height:600px; object-fit:contain; border-radius:8px; margin-bottom:12px; display:none; background:#000; }
   .video-preview { width:100%; height:auto; max-height:600px; border-radius:8px; margin-bottom:12px; display:none; background:black; }
   .composer-actions { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:12px; flex-wrap:wrap; gap:8px; }
-  .composer-media { display:flex; gap:6px; }
+  .composer-media { display:flex; gap:6px; flex-wrap:wrap; }
   .file-label { color:var(--muted); font-size:16px; font-weight:700; cursor:pointer; padding:9px 12px; border-radius:8px; background:var(--bg); }
   input[type="file"] { display:none; }
   button.btn-primary { background:var(--primary); color:white; border:none; padding:13px 20px; border-radius:10px; font-weight:700; font-size:17px; cursor:pointer; width:100%; margin-top:10px; }
   button.btn-primary.auto { width:auto; margin:0; } button.btn-secondary { background:var(--bg); color:var(--text); border:none; padding:13px 18px; border-radius:10px; font-weight:700; font-size:16px; cursor:pointer; flex:1; }
+  button.btn-live { background:var(--red); color:white; border:none; padding:13px 20px; border-radius:10px; font-weight:800; font-size:17px; cursor:pointer; width:100%; margin-top:10px; }
+  button.btn-call { background:#22c55e; color:white; border:none; padding:11px 14px; border-radius:10px; font-weight:800; font-size:15px; cursor:pointer; flex:1; }
+  button.btn-video { background:#2563eb; color:white; border:none; padding:11px 14px; border-radius:10px; font-weight:800; font-size:15px; cursor:pointer; flex:1; }
   .tabs { display:flex; background:var(--card); border-radius:10px; margin-bottom:16px; overflow:hidden; }
-  .tab { flex:1; padding:14px; text-align:center; font-weight:700; font-size:17px; cursor:pointer; color:var(--muted); border-bottom:3px solid transparent; }
+  .tab { flex:1; padding:14px; text-align:center; font-weight:700; font-size:16px; cursor:pointer; color:var(--muted); border-bottom:3px solid transparent; }
   .tab.active { color:var(--primary); border-bottom-color:var(--primary); }
   .stories { display:flex; gap:10px; overflow-x:auto; padding-bottom:8px; margin-bottom:16px; }
   .story { min-width:120px; height:190px; border-radius:12px; position:relative; overflow:hidden; cursor:pointer; background:#ddd; flex-shrink:0; }
@@ -98,18 +102,21 @@
   .full-img { max-width:100%; max-height:85vh; object-fit:contain; border-radius:8px; }
   .suggest-row { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
   .suggest-row:last-child { border-bottom:none; }
+  .call-frame { width:100%; height:520px; border:none; border-radius:12px; background:#000; }
+  .live-badge { background:var(--red); color:white; padding:4px 10px; border-radius:20px; font-size:13px; font-weight:800; }
 </style>
 </head>
 <body>
-<header><div class="logo" onclick="goHome()"><img src="icon.png" alt="Funbook" onerror="this.style.display='none'" />Fun<span>book</span></div><div class="header-right"><button class="icon-btn" onclick="toggleDark()">🌙</button><div class="user-badge" id="userBadge" onclick="openProfile()"><div class="avatar">?</div><span>Guest</span></div></div></header>
+<header><div class="logo" onclick="goHome()"><img src="icon.png" alt="Funbook" onerror="this.style.display='none'" />Fun<span>book</span></div><div class="header-right"><button class="live-btn" onclick="startLive()">🔴 LIVE</button><button class="icon-btn" onclick="toggleDark()">🌙</button><div class="user-badge" id="userBadge" onclick="openProfile()"><div class="avatar">?</div><span>Guest</span></div></div></header>
 <div class="container">
-  <div id="loginCard" class="card login-box"><img src="icon.png" alt="Funbook" onerror="this.style.display='none'" /><h1>Funbook</h1><p>Post Photo, Video, React, Share, Reels, Market — for real!</p><input class="login-input" id="loginName" placeholder="Enter your name e.g Emeka" /><button class="btn-primary" onclick="login()">Join Funbook →</button><button class="btn-primary" onclick="forceReset()" style="background:#ef4444;margin-top:8px">Reset Login</button></div>
+  <div id="loginCard" class="card login-box"><img src="icon.png" alt="Funbook" onerror="this.style.display='none'" /><h1>Funbook</h1><p>Post Photo, Video, Call, Live, Reels, Market — for real!</p><input class="login-input" id="loginName" placeholder="Enter your name e.g Emeka" /><button class="btn-primary" onclick="login()">Join Funbook →</button><button class="btn-primary" onclick="forceReset()" style="background:#ef4444;margin-top:8px">Reset Login</button></div>
   <div id="app" style="display:none">
     <div id="mainViews">
-    <div class="tabs"><div class="tab active" id="tab-home" onclick="switchTab('home')">Home</div><div class="tab" id="tab-reels" onclick="switchTab('reels')">Reels</div><div class="tab" id="tab-market" onclick="switchTab('market')">Market</div></div>
-    <div id="view-home"><div class="stories" id="storiesRow"></div><div class="card"><div style="display:flex;gap:12px;margin-bottom:12px"><div class="avatar" id="myAvatar">ME</div><textarea id="postText" placeholder="What's on your mind? Share photo or video..."></textarea></div><img id="imagePreview" class="image-preview" /><video id="videoPreview" class="video-preview" controls></video><div class="composer-actions"><div class="composer-media"><label class="file-label">Photo<input type="file" id="imageInput" accept="image/*" /></label><label class="file-label">Video<input type="file" id="videoInput" accept="video/*" /></label></div><button class="btn-primary auto" id="publishBtn">Post</button></div></div><div class="card" id="suggestBox"><h3 style="font-size:19px;margin-bottom:6px">👥 People You May Know - Follow Them!</h3><p style="color:var(--muted);font-size:15px;margin-bottom:6px">Tap Follow to follow them, tap their name to see profile.</p><div id="suggestList"></div></div><div class="status" id="dbStatus">Connecting...</div><div id="feed"></div><div style="text-align:center"><button class="logout" onclick="logout()">Logout</button></div></div>
+    <div class="tabs"><div class="tab active" id="tab-home" onclick="switchTab('home')">Home</div><div class="tab" id="tab-reels" onclick="switchTab('reels')">Reels</div><div class="tab" id="tab-market" onclick="switchTab('market')">Market</div><div class="tab" id="tab-live" onclick="switchTab('live')">🔴 Live</div></div>
+    <div id="view-home"><div class="stories" id="storiesRow"></div><div class="card"><div style="display:flex;gap:12px;margin-bottom:12px"><div class="avatar" id="myAvatar">ME</div><textarea id="postText" placeholder="What's on your mind? Share photo or video..."></textarea></div><img id="imagePreview" class="image-preview" /><video id="videoPreview" class="video-preview" controls></video><div class="composer-actions"><div class="composer-media"><label class="file-label">Photo<input type="file" id="imageInput" accept="image/*" /></label><label class="file-label">Video<input type="file" id="videoInput" accept="video/*" /></label><button class="file-label" style="background:#ef4444;color:white;border:none" onclick="startLive()">🔴 Go Live</button></div><button class="btn-primary auto" id="publishBtn">Post</button></div></div><div class="card" id="suggestBox"><h3 style="font-size:19px;margin-bottom:6px">People You May Know - Follow Them!</h3><p style="color:var(--muted);font-size:15px;margin-bottom:6px">Tap Follow to follow them, tap their name to see profile.</p><div id="suggestList"></div></div><div class="status" id="dbStatus">Connecting...</div><div id="feed"></div><div style="text-align:center"><button class="logout" onclick="logout()">Logout</button></div></div>
     <div id="view-reels" style="display:none"><div class="card"><textarea id="reelText" placeholder="Write Reel caption..."></textarea><label class="file-label" style="display:block;text-align:center;border:1px dashed var(--border);padding:10px;border-radius:8px;margin-top:8px">Upload Reel Video / Photo<input type="file" id="reelInput" accept="image/*,video/*" /></label><button class="btn-primary" onclick="addReel()">Post Reel</button></div><div id="reelsFeed"></div></div>
     <div id="view-market" style="display:none"><div class="card"><h3 style="margin-bottom:8px">Sell Something</h3><input class="login-input" id="marketTitle" placeholder="What are you selling? e.g iPhone 13" style="margin-bottom:8px" /><input class="login-input" id="marketPrice" placeholder="Price e.g 2500 LYD" style="margin-bottom:8px" /><label class="file-label" style="display:block;text-align:center;border:1px dashed var(--border);padding:10px;border-radius:8px">Product Photo<input type="file" id="marketInput" accept="image/*" /></label><button class="btn-primary" onclick="addMarket()">List for Sale</button></div><div class="market-grid" id="marketGrid"></div></div>
+    <div id="view-live" style="display:none"><div class="card"><h3 style="font-size:21px">🔴 Funbook Live</h3><p style="color:var(--muted);font-size:16px;margin:8px 0">Go live and your friends can join with same room name!</p><input class="login-input" id="liveRoomInput" placeholder="Live room name e.g EmekaLive" style="margin-bottom:8px" /><button class="btn-live" onclick="joinLiveFromInput()">🔴 Start My Live</button><button class="btn-primary" onclick="joinLiveFromInput()">Join A Live</button><div style="margin-top:12px;font-size:15px;color:var(--muted)">How it works: Tell your friend your room name, e.g <b>EmekaLive</b>. Them go type same name and join your live!</div></div><div id="liveList"></div></div>
     </div>
     <div id="view-profile" style="display:none">
       <button class="btn-secondary" onclick="goHome()" style="margin-bottom:12px">← Back to Home</button>
@@ -127,13 +134,17 @@
             </div>
             <button class="btn-primary" onclick="openProfile()">Edit Profile / Bio</button>
           </div>
-          <div id="otherProfileActions" style="display:none"><div style="display:flex;gap:8px;margin-top:12px"><button class="btn-primary" id="profileViewFollowBtn" onclick="followFromProfile()" style="flex:1;margin:0;font-size:19px;padding:14px">+ Follow</button><button class="btn-secondary" onclick="alert('Message coming soon!')">Message</button></div><p style="font-size:14px;color:var(--muted);margin-top:8px">Tap Follow to follow this person. If you already follow, e go show Following.</p></div>
+          <div id="otherProfileActions" style="display:none"><div style="display:flex;gap:8px;margin-top:12px"><button class="btn-primary" id="profileViewFollowBtn" onclick="followFromProfile()" style="flex:1;margin:0;font-size:19px;padding:14px">+ Follow</button><button class="btn-secondary" onclick="alert('Message coming soon!')">Message</button></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn-call" onclick="startAudioCall()">📞 Audio Call</button><button class="btn-video" onclick="startVideoCall()">📹 Video Call</button></div><p style="font-size:14px;color:var(--muted);margin-top:8px">Tap Audio / Video to call this person. Tell them to open same call room.</p></div>
           <div class="profile-tabs"><div class="profile-tab active" id="ptab-posts" onclick="switchProfileTab('posts')">Posts</div><div class="profile-tab" id="ptab-about" onclick="switchProfileTab('about')">About</div><div class="profile-tab" id="ptab-photos" onclick="switchProfileTab('photos')">Photos</div></div>
         </div>
       </div>
       <div id="profileTabPosts"></div>
       <div id="profileTabAbout" style="display:none"><div class="card"><h3 style="margin-bottom:10px;font-size:20px">About</h3><p id="profileAboutText" style="font-size:18px;line-height:1.7;color:var(--muted)">No bio yet.</p><div id="profileAboutDetails" style="margin-top:12px;font-size:16px;line-height:2"></div><button class="btn-primary" id="editAboutBtn" onclick="openProfile()" style="display:none">Edit My About</button></div></div>
       <div id="profileTabPhotos" style="display:none"><div class="card"><h3 style="margin-bottom:10px;font-size:20px">Photos</h3><div class="photo-grid" id="profilePhotosGrid"></div></div></div>
+    </div>
+    <div id="view-call" style="display:none">
+      <button class="btn-secondary" onclick="endCall()" style="margin-bottom:12px">← End Call / Back</button>
+      <div class="card"><h3 id="callTitle" style="font-size:21px">Call</h3><p id="callInfo" style="color:var(--muted);font-size:16px;margin:8px 0"></p><iframe id="callFrame" class="call-frame" allow="camera; microphone; fullscreen; display-capture"></iframe><div style="display:flex;gap:8px;margin-top:12px"><button class="btn-primary" style="background:#ef4444" onclick="endCall()">End Call</button><button class="btn-secondary" onclick="copyCallLink()">Copy Call Link</button></div><p style="font-size:14px;color:var(--muted);margin-top:8px">Share the link to the person you want to call. Them go click am and join same room.</p></div>
     </div>
   </div>
 </div>
@@ -157,11 +168,12 @@
   try { let saved = JSON.parse(localStorage.getItem("funbook_user")); currentUser = normalizeUser(saved); if(currentUser && !currentUser.name) currentUser = null; } catch(e){ currentUser = null; }
   let posts = []; let followingList = []; let selectedImageBase64 = null; let selectedVideoBase64 = null; let newProfilePic = null;
   let myReactions = {}; try { myReactions = JSON.parse(localStorage.getItem("funbook_reactions") || "{}"); } catch(e){ myReactions = {}; }
-  let stories = []; let reels = []; let market = [];
+  let stories = []; let reels = []; let market = []; let liveRooms = [];
   try { stories = JSON.parse(localStorage.getItem("funbook_stories") || "[]"); } catch(e){ stories = []; }
   try { reels = JSON.parse(localStorage.getItem("funbook_reels") || "[]"); } catch(e){ reels = []; }
   try { market = JSON.parse(localStorage.getItem("funbook_market") || "[]"); } catch(e){ market = []; }
-  let viewingUser = null;
+  try { liveRooms = JSON.parse(localStorage.getItem("funbook_live") || "[]"); } catch(e){ liveRooms = []; }
+  let viewingUser = null; let currentCallRoom = ""; let currentCallType = "";
   if(stories.length===0) stories=[{name:"Sarah Jenkins", initials:"SJ", img:"https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80", text:"My coding day!"}];
   if(reels.length===0) reels=[{name:"Sarah Jenkins", caption:"My MVP launch day!", img:"https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80", likes:42, isVideo:false}];
   if(market.length===0) market=[{title:"iPhone 13 - Like New", price:"2,800 LYD", img:"https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=800&q=80", seller:"Sarah Jenkins"}];
@@ -174,13 +186,23 @@
   function toggleDark(){ document.body.classList.toggle("dark"); localStorage.setItem("funbook_dark", document.body.classList.contains("dark")?"1":"0"); }
   if(localStorage.getItem("funbook_dark")==="1") document.body.classList.add("dark");
   function forceReset(){ if(confirm("Reset login?")){ localStorage.removeItem("funbook_user"); localStorage.removeItem("funbook_reactions"); location.reload(); } }
-  function goHome(){ viewingUser=null; document.getElementById("view-profile").style.display="none"; document.getElementById("mainViews").style.display="block"; switchTab("home"); window.scrollTo({top:0,behavior:"smooth"}); }
-  function switchTab(t){ viewingUser=null; document.getElementById("view-profile").style.display="none"; document.getElementById("mainViews").style.display="block"; ["home","reels","market"].forEach(function(x){ document.getElementById("view-"+x).style.display = x===t?"block":"none"; document.getElementById("tab-"+x).classList.toggle("active", x===t); }); if(t==="reels") renderReels(); if(t==="market") renderMarket(); }
-  function showApp(){ try{ document.getElementById("loginCard").style.display="none"; document.getElementById("app").style.display="block"; updateBadge(); loadPosts(); loadFollowing(); subscribeRealtime(); renderStories(); renderReels(); renderMarket(); }catch(e){ alert("Error loading app: "+e.message); } }
+  function goHome(){ viewingUser=null; document.getElementById("view-profile").style.display="none"; document.getElementById("view-call").style.display="none"; document.getElementById("mainViews").style.display="block"; switchTab("home"); window.scrollTo({top:0,behavior:"smooth"}); }
+  function switchTab(t){ viewingUser=null; document.getElementById("view-profile").style.display="none"; document.getElementById("view-call").style.display="none"; document.getElementById("mainViews").style.display="block"; ["home","reels","market","live"].forEach(function(x){ document.getElementById("view-"+x).style.display = x===t?"block":"none"; document.getElementById("tab-"+x).classList.toggle("active", x===t); }); if(t==="reels") renderReels(); if(t==="market") renderMarket(); if(t==="live") renderLiveList(); }
+  function showApp(){ try{ document.getElementById("loginCard").style.display="none"; document.getElementById("app").style.display="block"; updateBadge(); loadPosts(); loadFollowing(); subscribeRealtime(); renderStories(); renderReels(); renderMarket(); renderLiveList(); }catch(e){ alert("Error loading app: "+e.message); } }
   function updateBadge(){ if(!currentUser) return; let pic=currentUser.profilePic||""; document.getElementById("userBadge").innerHTML = pic ? '<div class="avatar"><img src="'+pic+'" /></div><span>'+escapeHtml(currentUser.name)+'</span>' : '<div class="avatar">'+escapeHtml(currentUser.initials)+'</div><span>'+escapeHtml(currentUser.name)+'</span>'; document.getElementById("myAvatar").innerHTML = pic ? '<img src="'+pic+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />' : currentUser.initials; }
   function login(){ let input=document.getElementById("loginName"); let name=input.value.trim(); if(!name){ alert("Enter your name first"); return; } currentUser=normalizeUser({ name:name, initials:getInitials(name), profilePic:"", coverPic:"", bio:"", location:"", work:"", relationship:"" }); try{ localStorage.setItem("funbook_user", JSON.stringify(currentUser)); }catch(e){} showApp(); alert("Welcome "+name+"!"); }
   function logout(){ localStorage.removeItem("funbook_user"); location.reload(); }
   if(currentUser && currentUser.name) showApp();
+  function makeRoomName(a,b){ let s = ("Funbook-"+a+"-and-"+b).replace(/[^a-zA-Z0-9-]/g,"-"); return s; }
+  function openCall(room, type, title){ currentCallRoom=room; currentCallType=type; document.getElementById("mainViews").style.display="none"; document.getElementById("view-profile").style.display="none"; document.getElementById("view-call").style.display="block"; document.getElementById("callTitle").textContent = title; document.getElementById("callInfo").textContent = "Room: "+room+" - Share this room name to the other person, them go join same call."; let url = "https://meet.jit.si/"+room + (type==="audio" ? "#config.startWithVideoMuted=true" : ""); document.getElementById("callFrame").src=url; window.scrollTo({top:0,behavior:"smooth"}); }
+  function startAudioCall(){ if(!viewingUser) return; if(viewingUser===currentUser.name) return alert("You no fit call yourself. Open another person profile to call them."); let room = makeRoomName(currentUser.name, viewingUser); openCall(room, "audio", "📞 Audio Call with "+viewingUser); }
+  function startVideoCall(){ if(!viewingUser) return; if(viewingUser===currentUser.name) return alert("You no fit call yourself. Open another person profile to call them."); let room = makeRoomName(currentUser.name, viewingUser); openCall(room, "video", "📹 Video Call with "+viewingUser); }
+  function startLive(){ let name = prompt("What name for your Live? e.g EmekaLive", (currentUser?currentUser.name:"")+ "Live"); if(!name) return; joinLive(name); }
+  function joinLive(room){ let clean = room.replace(/[^a-zA-Z0-9-]/g,"-"); if(!liveRooms.find(function(r){return r.room===clean;})){ liveRooms.unshift({room:clean, host: currentUser?currentUser.name:"Someone", time: new Date().toLocaleString()}); localStorage.setItem("funbook_live", JSON.stringify(liveRooms)); } document.getElementById("liveRoomInput").value=clean; openCall("FunbookLive-"+clean, "video", "🔴 LIVE - "+clean); document.getElementById("callInfo").textContent = "You are LIVE! Tell your friends to type room "+clean+" to join your live."; renderLiveList(); }
+  function joinLiveFromInput(){ let v=document.getElementById("liveRoomInput").value.trim(); if(!v) return alert("Enter live room name"); joinLive(v); }
+  function renderLiveList(){ let el=document.getElementById("liveList"); if(!el) return; if(!liveRooms.length){ el.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">No live yet. Be the first to go live!</div>'; return; } let h=""; for(let i=0;i<liveRooms.length;i++){ let r=liveRooms[i]; h += '<div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="live-badge">LIVE</span><div style="flex:1"><div style="font-weight:800">'+escapeHtml(r.room)+'</div><div style="font-size:14px;color:var(--muted)">Host: '+escapeHtml(r.host)+' - '+escapeHtml(r.time)+'</div></div><button class="btn-primary auto" onclick="joinLive(\''+escapeHtml(r.room)+'\')">Join Live</button></div></div>'; } el.innerHTML=h; }
+  function copyCallLink(){ let link = "https://meet.jit.si/"+currentCallRoom; if(navigator.clipboard){ navigator.clipboard.writeText(link).then(function(){ alert("Link copied! Send am to your friend: "+link); }); } else { prompt("Copy this link and send to your friend:", link); } }
+  function endCall(){ document.getElementById("callFrame").src=""; document.getElementById("view-call").style.display="none"; document.getElementById("mainViews").style.display="block"; switchTab("home"); }
   async function loadFollowing(){ if(!currentUser) return; let res = await supabaseClient.from("follows").select("*").eq("follower_name", currentUser.name); followingList=(res.data||[]).map(function(r){return r.following_name;}); renderFeed(); renderSuggest(); }
   async function toggleFollow(name){ if(followingList.includes(name)){ await supabaseClient.from("follows").delete().eq("follower_name", currentUser.name).eq("following_name", name); } else { await supabaseClient.from("follows").insert({ follower_name: currentUser.name, following_name: name }); alert("You followed "+name+"!"); } loadFollowing(); }
   function renderSuggest(){ let listEl=document.getElementById("suggestList"); if(!listEl) return; let allNames=[]; for(let i=0;i<posts.length;i++){ if(allNames.indexOf(posts[i].author_name)===-1 && posts[i].author_name!==currentUser.name) allNames.push(posts[i].author_name); } if(allNames.indexOf("Sarah Jenkins")===-1) allNames.push("Sarah Jenkins"); if(allNames.indexOf("Alex Rivera")===-1) allNames.push("Alex Rivera"); let html=""; for(let i=0;i<allNames.length;i++){ let n=allNames[i]; let isF=followingList.includes(n); let pic=getUserPic(n); let av = pic ? '<div class="avatar" onclick="viewUserProfile(\''+escapeHtml(n)+'\')"><img src="'+pic+'" /></div>' : '<div class="avatar" onclick="viewUserProfile(\''+escapeHtml(n)+'\')">'+getInitials(n)+'</div>'; html += '<div class="suggest-row">'+av+'<div style="flex:1"><div style="font-weight:800;cursor:pointer;color:var(--primary)" onclick="viewUserProfile(\''+escapeHtml(n)+'\')">'+escapeHtml(n)+'</div><div style="font-size:14px;color:var(--muted)">Tap name to see profile</div></div><button class="follow-btn '+(isF?'following':'')+'" onclick="toggleFollow(\''+escapeHtml(n)+'\')">'+(isF?'Following ✓':'+ Follow')+'</button></div>'; } listEl.innerHTML=html; }
@@ -215,6 +237,7 @@
     if(!coverImg){ for(let i=0;i<userPosts.length;i++){ if(userPosts[i].image && userPosts[i].image.indexOf("data:video")!==0){ coverImg=userPosts[i].image; break; } } }
     let userData = (currentUser && name===currentUser.name) ? currentUser : null;
     document.getElementById("mainViews").style.display="none";
+    document.getElementById("view-call").style.display="none";
     document.getElementById("view-profile").style.display="block";
     document.getElementById("profileViewAvatar").innerHTML = pic ? '<img src="'+pic+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />' : getInitials(name);
     document.getElementById("profileViewName").textContent = name;
@@ -238,7 +261,7 @@
     document.getElementById("otherProfileActions").style.display = isMine ? "none" : "block";
     document.getElementById("coverUploadLabel").style.display = isMine ? "block" : "none";
     let btn = document.getElementById("profileViewFollowBtn");
-    btn.textContent = isFollowing ? "✓ Following" : "+ Follow";
+    btn.textContent = isFollowing ? "Following" : "+ Follow";
     btn.onclick=function(){followFromProfile();};
     let coverEl = document.getElementById("profileCoverImg");
     if(coverImg){ coverEl.src=coverImg; coverEl.style.display="block"; } else { coverEl.style.display="none"; }
