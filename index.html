@@ -1,186 +1,145 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Funbook - Real</title>
+<title>Funbook</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box} body{font-family:Arial;background:#f8f3ff;margin:0}
-.top{background:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 1px 5px rgba(0,0,0,.08);gap:8px}
-.top b{font-size:20px;white-space:nowrap} .top b span{color:#8b2ce6}
-.topRight{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topRight img{width:32px;height:32px;border-radius:50%;object-fit:cover}
-.topRight b{font-size:13px;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tabs{background:#fff;display:flex;margin:10px;border-radius:12px;overflow:hidden}
-.tabs div{flex:1;text-align:center;padding:12px;font-weight:bold;color:#777;cursor:pointer;font-size:14px}
-.tabs .active{color:#8b2ce6;border-bottom:3px solid #8b2ce6}
-.wrap{max-width:600px;margin:auto;padding:0 10px 20px}
-.stories{display:flex;gap:10px;overflow:auto}
-.story{width:110px;height:170px;border-radius:14px;position:relative;flex-shrink:0;overflow:hidden;background:#ddd}
-.story img{width:100%;height:100%;object-fit:cover}
-.story .add{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#8b2ce6;color:#fff;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;border:3px solid #fff}
-.story .label{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;padding:4px 8px;border-radius:8px;font-size:11px}
-.story .sName{position:absolute;bottom:8px;left:8px;color:#fff;font-weight:bold;font-size:12px;text-shadow:0 1px 3px #000}
-.card{background:#fff;border-radius:14px;padding:14px;margin-top:12px;box-shadow:0 1px 5px rgba(0,0,0,.06)}
-input,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #eee;border-radius:10px;background:#f8f8f8}
-.postBtn{background:#8b2ce6;color:#fff;border:0;padding:10px 16px;border-radius:10px;font-weight:bold;cursor:pointer}
+:root{--purple:#8b2ce6;--bg:#f5f3ff;--card:#fff;--muted:#6b7280}
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial;background:var(--bg);color:#111}
+header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+.logo{font-size:22px;font-weight:900} .logo span{color:var(--purple)}
+.me{display:flex;align-items:center;gap:8px} .me img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.me b{font-size:14px}
+main{max-width:600px;margin:0 auto;padding:12px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.row{display:flex;gap:10px;align-items:center}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#e5e7eb;flex-shrink:0}
+input,textarea{width:100%;padding:12px;border:1px solid #e5e7eb;border-radius:12px;background:#f9fafb;font-size:15px}
+.btn{background:var(--purple);color:#fff;border:0;padding:11px 18px;border-radius:12px;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.6}
 .postImg{width:100%;border-radius:12px;margin-top:10px}
-.actions{display:flex;justify-content:space-around;border-top:1px solid #eee;margin-top:10px;padding-top:10px}
-.actions button{background:none;border:0;font-weight:bold;color:#666;cursor:pointer;font-size:14px}
-.userRow{display:flex;align-items:center;gap:10px;padding:8px;cursor:pointer;border-radius:10px}
-.userRow img{width:46px;height:46px;border-radius:50%;object-fit:cover}
-.msg{padding:9px 12px;border-radius:14px;margin:6px 0;max-width:85%}
-.me{background:#8b2ce6;color:#fff;margin-left:auto}
-.other{background:#eee}
-.comment{background:#f0f2f5;padding:8px 10px;border-radius:10px;margin:5px 0;font-size:14px}
-.live{color:#22c55e;font-size:11px;font-weight:bold;white-space:nowrap}
+.actions{display:flex;justify-content:space-around;border-top:1px solid #eee;margin-top:12px;padding-top:10px}
+.actions button{background:none;border:0;font-weight:700;color:#555;cursor:pointer}
+.comment{background:#f3f4f6;padding:8px 10px;border-radius:10px;margin:6px 0;font-size:14px}
+.badge{display:inline-block;background:#dcfce7;color:#166534;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.userRow{display:flex;gap:10px;align-items:center;padding:9px;border-radius:12px;cursor:pointer}
+.userRow:hover{background:#f9fafb}
+.msg{padding:9px 12px;border-radius:14px;margin:6px 0;max-width:85%;font-size:14px}
+.msg.me{background:var(--purple);color:#fff;margin-left:auto}
+.msg.other{background:#eee}
+.small{color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
+<header><div class="logo"><span>Fun</span>book</div><div class="me"><span class="badge">● LIVE</span><img id="topAvatar" src="https://i.pravatar.cc/100" alt=""><b id="topName">Guest</b></div></header>
+<main>
+<div class="card"><label class="small">Your Name (must match your Profile Name)</label><div class="row" style="margin-top:8px"><input id="myName" placeholder="e.g Emeka dollar"><button class="btn" onclick="login()">Enter</button></div><p class="small" id="status">Not logged in yet.</p></div>
 
-<div class="top"><b><span>Fun</span> book</b><div class="topRight"><span class="live">● LIVE</span><img id="topAvatar" src="https://i.pravatar.cc/100"><b id="topName">Emeka</b></div></div>
+<div id="app" style="display:none">
+<div class="card"><div class="row"><img id="postAvatar" class="avatar" src="https://i.pravatar.cc/100"><input id="postText" placeholder="What's on your mind?"></div><input id="postImage" placeholder="Photo link (optional)"><button class="btn" style="width:100%" onclick="addPost()">Post to Funbook</button><p class="small">Your post saves to Supabase and everyone sees it.</p></div>
+<div id="feed"></div>
 
-<div class="wrap">
-<div style="background:#fff;padding:8px 12px;border-radius:10px;margin-top:10px;display:flex;gap:8px;align-items:center"><span>👤</span><input id="myName" placeholder="Your Name e.g Emeka dollar" style="margin:0"><button onclick="login()" class="postBtn" style="width:auto">Enter</button></div>
+<div class="card"><h3 style="margin:0 0 8px">People</h3><div id="users"></div></div>
 
-<div class="tabs"><div class="active" onclick="showTab('home',this)">Home</div><div onclick="showTab('reels',this)">Reels</div><div onclick="showTab('market',this)">Market</div></div>
+<div class="card" id="chatBox" style="display:none"><h3 id="chatWith" style="margin:0">Chat</h3><div id="msgs" style="max-height:280px;overflow:auto;margin:10px 0"></div><div class="row"><input id="msgInput" placeholder="Type message..."><button class="btn" onclick="sendMsg()">Send</button></div></div>
 
-<div id="homeTab">
-<div class="stories">
-<div class="story"><img src="https://i.pravatar.cc/200"><div class="add">+</div><div class="label">Add Story</div></div>
-<div class="story"><img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=500"><div class="sName">Sarah Jenkins</div></div>
-<div class="story"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=500"><div class="sName">Fun Vibes</div></div>
+<div class="card"><h3 style="margin:0 0 8px">Edit My Profile</h3><input id="pPic" placeholder="Profile Pic Link"><input id="pCover" placeholder="Cover Pic Link"><input id="pBio" placeholder="Bio"><input id="pLoc" placeholder="Location"><input id="pWork" placeholder="Work"><input id="pRel" placeholder="Relationship"><button class="btn" style="width:100%;margin-top:8px" onclick="saveProfile()">Save Profile</button></div>
 </div>
-
-<div class="card">
-<div style="display:flex;gap:10px;align-items:center"><img id="postAvatar" src="https://i.pravatar.cc/100" style="width:42px;height:42px;border-radius:50%"><input id="postText" placeholder="What's on your mind?"></div>
-<input id="postImage" placeholder="Photo link (optional)">
-<div style="display:flex;justify-content:flex-end"><button class="postBtn" onclick="addPost()">Post</button></div>
-</div>
-
-<div style="text-align:center;color:#22c55e;font-size:13px;margin:12px">● Connected - LIVE - Real Supabase</div>
-<div id="feed"><div class="card" style="text-align:center">Loading real posts...</div></div>
-
-<div class="card"><h3>👥 People on Funbook</h3><div id="users"></div></div>
-
-<div class="card" id="chatBox" style="display:none"><h3 id="chatWith">Chat</h3><div id="msgs" style="max-height:280px;overflow:auto"></div><input id="msgInput" placeholder="Type message..."><button class="postBtn" style="width:100%" onclick="sendMsg()">Send 💬</button></div>
-
-<div class="card" id="editBox">
-<h3>Edit My Profile ✏️</h3>
-<input id="pPic" placeholder="Profile Pic Link">
-<input id="pCover" placeholder="Cover Pic Link">
-<input id="pBio" placeholder="Bio">
-<input id="pLoc" placeholder="Location">
-<input id="pWork" placeholder="Work">
-<input id="pRel" placeholder="Relationship">
-<button class="postBtn" style="width:100%" onclick="saveProfile()">Save Profile ✅</button>
-</div>
-</div>
-
-<div id="reelsTab" style="display:none"><div class="card" style="text-align:center;padding:30px"><h2>🎬 Reels</h2><p>Reels coming soon! Post for Home feed for now.</p></div></div>
-<div id="marketTab" style="display:none"><div class="card" style="text-align:center;padding:30px"><h2>🛍️ Market</h2><p>Market coming soon!</p></div></div>
-
-</div>
+</main>
 
 <script>
 const SUPABASE_URL = "https://gepadssuhmqbovorkwcx.supabase.co";
 const SUPABASE_KEY = "sb_publishable_8Q_Gt9k0rg12qcz_gbjflw_0tjqBmwb";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let me = "Emeka";
+let me = "";
 let chattingWith = "";
 let allPosts = [];
 let allComments = [];
 
-function showTab(t,el){
-  document.querySelectorAll(".tabs div").forEach(d=>d.classList.remove("active"));
-  el.classList.add("active");
-  document.getElementById("homeTab").style.display = t==="home" ? "block" : "none";
-  document.getElementById("reelsTab").style.display = t==="reels" ? "block" : "none";
-  document.getElementById("marketTab").style.display = t==="market" ? "block" : "none";
-}
+function setStatus(t){ document.getElementById("status").innerText = t; }
 
 function login(){
-  me = document.getElementById("myName").value.trim() || "Emeka";
+  me = document.getElementById("myName").value.trim();
+  if(!me){ alert("Type your Name first"); return; }
   document.getElementById("topName").innerText = me;
+  document.getElementById("app").style.display = "block";
+  setStatus("Logged in as " + me + " • Connected to Supabase");
   loadUsers(); loadFeed();
-  alert("Welcome " + me + "! 💜");
 }
 
 async function saveProfile(){
-  const data = { Name: me, Profile_Pic: document.getElementById("pPic").value, Cover_pic: document.getElementById("pCover").value, bio: document.getElementById("pBio").value, Location: document.getElementById("pLoc").value, Work: document.getElementById("pWork").value, Relationship: document.getElementById("pRel").value };
-  if(!data.Profile_Pic) delete data.Profile_Pic;
-  if(!data.Cover_pic) delete data.Cover_pic;
-  if(!data.bio) delete data.bio;
-  if(!data.Location) delete data.Location;
-  if(!data.Work) delete data.Work;
-  if(!data.Relationship) delete data.Relationship;
-  const { data: ex } = await sb.from("Profiles").select("*").eq("Name", me).maybeSingle();
-  let res = ex ? await sb.from("Profiles").update(data).eq("Name", me) : await sb.from("Profiles").insert([data]);
-  if(res.error) alert(res.error.message); else { alert("Saved! ✅"); loadUsers(); }
+  const data = { Name: me, Profile_Pic: document.getElementById("pPic").value.trim(), Cover_pic: document.getElementById("pCover").value.trim(), bio: document.getElementById("pBio").value.trim(), Location: document.getElementById("pLoc").value.trim(), Work: document.getElementById("pWork").value.trim(), Relationship: document.getElementById("pRel").value.trim() };
+  Object.keys(data).forEach(k=>{ if(k!=="Name" && !data[k]) delete data[k]; });
+  const { data: ex } = await sb.from("Profiles").select("Name").eq("Name", me).maybeSingle();
+  const res = ex ? await sb.from("Profiles").update(data).eq("Name", me) : await sb.from("Profiles").insert([data]);
+  if(res.error) alert("Profile error: " + res.error.message);
+  else { alert("Profile saved!"); loadUsers(); }
 }
 
 async function loadUsers(){
-  const { data } = await sb.from("Profiles").select("*");
-  if(!data) return;
-  let html = "";
-  data.forEach(u=>{
-    let pic = u.Profile_Pic || "https://i.pravatar.cc/100";
-    html += `<div class="userRow" onclick="openChat('${u.Name}')"><img src="${pic}"><div><b>${u.Name}</b><br><small>${u.bio||""} • ${u.Location||""}</small></div><span style="margin-left:auto">💬</span></div>`;
-  });
-  document.getElementById("users").innerHTML = html || "No users yet";
-  let mine = data.find(x=>x.Name===me);
+  const { data, error } = await sb.from("Profiles").select("*");
+  if(error){ document.getElementById("users").innerHTML = "Error: " + error.message; return; }
+  if(!data || data.length===0){ document.getElementById("users").innerHTML = "No profiles yet. Save your profile below."; return; }
+  document.getElementById("users").innerHTML = data.map(u=>{
+    const pic = u.Profile_Pic || "https://i.pravatar.cc/100";
+    const safeName = u.Name.replace(/'/g, "");
+    return `<div class="userRow" onclick="openChat('${safeName}')"><img class="avatar" src="${pic}"><div><b>${u.Name}</b><br><span class="small">${u.bio||""} • ${u.Location||""}</span></div><span style="margin-left:auto">💬</span></div>`;
+  }).join("");
+  const mine = data.find(x=>x.Name===me);
   if(mine && mine.Profile_Pic){ document.getElementById("topAvatar").src = mine.Profile_Pic; document.getElementById("postAvatar").src = mine.Profile_Pic; }
 }
 
 async function addPost(){
-  let t = document.getElementById("postText").value.trim();
-  let img = document.getElementById("postImage").value.trim();
-  if(!t && !img){ alert("Type something!"); return; }
-  let initials = me.split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2);
-  const { error } = await sb.from("posts").insert([{author_name: me, initials: initials, content: t, image: img, likes: 0}]);
-  if(error) alert("Post Error: " + error.message);
+  if(!me){ alert("Login first"); return; }
+  const text = document.getElementById("postText").value.trim();
+  const img = document.getElementById("postImage").value.trim();
+  if(!text && !img){ alert("Type something or add photo"); return; }
+  const initials = me.split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2) || "ME";
+  const { error } = await sb.from("posts").insert([{ author_name: me, initials: initials, content: text, image: img || null, likes: 0 }]);
+  if(error) alert("Post failed: " + error.message);
   else { document.getElementById("postText").value=""; document.getElementById("postImage").value=""; loadFeed(); }
 }
 
 async function loadFeed(){
+  document.getElementById("feed").innerHTML = "<div class='card'>Loading posts from Supabase...</div>";
   const { data: posts, error } = await sb.from("posts").select("*");
-  if(error){ document.getElementById("feed").innerHTML = "<div class='card'>Error: " + error.message + "</div>"; return; }
-  allPosts = (posts || []).reverse();
+  if(error){ document.getElementById("feed").innerHTML = "<div class='card'>Feed error: " + error.message + "</div>"; return; }
+  allPosts = (posts || []).sort((a,b)=>b.id - a.id);
   const { data: coms } = await sb.from("comments").select("*");
   allComments = coms || [];
   renderFeed();
 }
 
 function renderFeed(){
-  if(allPosts.length===0){ document.getElementById("feed").innerHTML = "<div class='card' style='text-align:center'>No posts yet. Be the FIRST to post! 🔥</div>"; return; }
-  let html = "";
-  allPosts.forEach(p=>{
-    let myComs = allComments.filter(c=>c.post_id===p.id);
-    let comHtml = myComs.map(c=>`<div class="comment"><b>${c.author}:</b> ${c.text}</div>`).join("");
-    html += `<div class="card">
-    <div style="display:flex;gap:10px;align-items:center"><div style="width:42px;height:42px;border-radius:50%;background:#8b2ce6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0">${p.initials||"EM"}</div><div><b style="color:#8b2ce6">${p.author_name}</b><br><small style="color:#888">Real Post • ID ${p.id}</small></div></div>
-    <p style="font-size:16px">${p.content||""}</p>
-    ${p.image ? `<img class="postImg" src="${p.image}">` : ""}
-    <div style="display:flex;justify-content:space-between;color:#888;font-size:13px;margin-top:8px"><span>❤️ ${p.likes||0} likes</span><span>💬 ${myComs.length} comments</span></div>
-    <div class="actions"><button onclick="likePost(${p.id},${p.likes||0})">❤️ Like</button><button onclick="document.getElementById('c-${p.id}').focus()">💬 Comment</button><button>↗️ Share</button></div>
-    <div>${comHtml}</div>
-    <div style="display:flex;gap:6px;margin-top:8px"><input id="c-${p.id}" placeholder="Write a comment..." style="margin:0"><button class="postBtn" style="width:auto" onclick="addComment(${p.id})">Send</button></div>
+  if(allPosts.length===0){ document.getElementById("feed").innerHTML = "<div class='card' style='text-align:center'>No posts yet.<br><span class='small'>Be the first to post — it saves to Supabase for everyone.</span></div>"; return; }
+  document.getElementById("feed").innerHTML = allPosts.map(p=>{
+    const myComs = allComments.filter(c=>c.post_id===p.id);
+    const comHtml = myComs.map(c=>`<div class="comment"><b>${c.author}:</b> ${c.text}</div>`).join("");
+    return `<div class="card">
+      <div class="row"><div style="width:44px;height:44px;border-radius:50%;background:#8b2ce6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0">${p.initials||"?"}</div><div><b style="color:#8b2ce6">${p.author_name}</b><br><span class="small">Post #${p.id} • Real from Supabase</span></div></div>
+      <p style="font-size:16px;white-space:pre-wrap">${p.content||""}</p>
+      ${p.image ? `<img class="postImg" src="${p.image}">` : ""}
+      <div style="display:flex;justify-content:space-between" class="small"><span>❤️ ${p.likes||0} likes</span><span>💬 ${myComs.length} comments</span></div>
+      <div class="actions"><button onclick="likePost(${p.id},${p.likes||0})">❤️ Like</button><button onclick="document.getElementById('c-${p.id}').focus()">💬 Comment</button></div>
+      <div>${comHtml}</div>
+      <div class="row" style="margin-top:8px"><input id="c-${p.id}" placeholder="Write a comment..."><button class="btn" onclick="addComment(${p.id})">Send</button></div>
     </div>`;
-  });
-  document.getElementById("feed").innerHTML = html;
+  }).join("");
 }
 
 async function likePost(id, cur){
-  const { error } = await sb.from("posts").update({likes: cur + 1}).eq("id", id);
+  const { error } = await sb.from("posts").update({ likes: cur + 1 }).eq("id", id);
   if(error) alert(error.message); else loadFeed();
 }
 
 async function addComment(postId){
-  let txt = document.getElementById("c-" + postId).value.trim();
+  if(!me){ alert("Login first"); return; }
+  const txt = document.getElementById("c-" + postId).value.trim();
   if(!txt) return;
-  const { error } = await sb.from("comments").insert([{post_id: postId, author: me, text: txt}]);
-  if(error) alert(error.message); else loadFeed();
+  const { error } = await sb.from("comments").insert([{ post_id: postId, author: me, text: txt }]);
+  if(error) alert("Comment failed: " + error.message); else loadFeed();
 }
 
 async function openChat(name){
@@ -196,30 +155,28 @@ async function loadMsgs(){
   let html = "";
   (data||[]).forEach(m=>{
     if((m.sender===me && m.receiver===chattingWith) || (m.sender===chattingWith && m.receiver===me)){
-      let cls = m.sender===me ? "msg me" : "msg other";
+      const cls = m.sender===me ? "msg me" : "msg other";
       html += `<div class="${cls}"><b>${m.sender}:</b> ${m.content}</div>`;
     }
   });
-  document.getElementById("msgs").innerHTML = html;
+  document.getElementById("msgs").innerHTML = html || "<p class='small'>No messages yet. Say hi!</p>";
 }
 
 async function sendMsg(){
-  let txt = document.getElementById("msgInput").value.trim();
+  const txt = document.getElementById("msgInput").value.trim();
   if(!txt || !chattingWith) return;
-  const { error } = await sb.from("messages").insert([{sender: me, receiver: chattingWith, content: txt}]);
-  if(error) alert(error.message);
-  else { document.getElementById("msgInput").value=""; loadMsgs(); }
+  const { error } = await sb.from("messages").insert([{ sender: me, receiver: chattingWith, content: txt }]);
+  if(error) alert(error.message); else { document.getElementById("msgInput").value=""; loadMsgs(); }
 }
 
-sb.channel("funbook-live")
+sb.channel("funbook-pro")
   .on("postgres_changes",{event:"*",schema:"public",table:"posts"},()=>loadFeed())
   .on("postgres_changes",{event:"*",schema:"public",table:"comments"},()=>loadFeed())
   .on("postgres_changes",{event:"*",schema:"public",table:"messages"},()=>loadMsgs())
   .on("postgres_changes",{event:"*",schema:"public",table:"Profiles"},()=>loadUsers())
   .subscribe();
 
-loadFeed();
-loadUsers();
+loadFeed(); loadUsers();
 </script>
 </body>
 </html>
