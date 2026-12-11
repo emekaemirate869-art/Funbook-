@@ -1,139 +1,206 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Funbook - Connect With Friends</title>
-  <style>
-    :root {
-      --bg: #f0f2f5; --card: #ffffff; --primary: #7c3aed; --primary-hover: #6d28d9;
-      --text: #050505; --muted: #65676b; --border: #dddfe2; --like: #e0245e;
-    }
-    body.dark { --bg: #18191a; --card: #242526; --text: #e4e6eb; --muted: #b0b3b8; --border: #3a3b3c; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding-bottom: 60px; }
-    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 20px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
-    .logo { font-size: 24px; font-weight: 900; color: var(--primary); letter-spacing: -0.5px; }
-    .logo span { color: var(--text); }
-    .header-right { display: flex; align-items: center; gap: 10px; }
-    .icon-btn { background: var(--bg); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; }
-    .user-badge { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
-    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; flex-shrink: 0; }
-    .container { max-width: 540px; margin: 20px auto; padding: 0 12px; }
-    .card { background: var(--card); border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
-    .composer-top { display: flex; gap: 12px; margin-bottom: 12px; }
-    textarea { width: 100%; border: none; resize: none; font-size: 15px; outline: none; min-height: 60px; padding-top: 6px; background: transparent; color: var(--text); }
-    .image-preview { width: 100%; max-height: 280px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; display: none; }
-    .composer-actions { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px; }
-    .file-label { color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
-    input[type="file"] { display: none; }
-    button.btn-primary { background: var(--primary); color: white; border: none; padding: 8px 18px; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; }
-    .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .post-author { display: flex; align-items: center; gap: 10px; }
-    .author-name { font-weight: 700; font-size: 15px; }
-    .post-time { font-size: 12px; color: var(--muted); }
-    .post-top-right { display: flex; gap: 8px; align-items: center; }
-    .follow-btn { background: #ede9fe; color: var(--primary); border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
-    .follow-btn.following { background: var(--bg); color: var(--text); }
-    .delete-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px 8px; }
-    .post-content { font-size: 15px; line-height: 1.45; margin-bottom: 12px; white-space: pre-wrap; word-break: break-word; }
-    .post-image { width: 100%; max-height: 360px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
-    .post-stats { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-    .post-actions { display: flex; gap: 8px; padding-top: 8px; }
-    .action-btn { flex: 1; background: transparent; border: none; padding: 8px; border-radius: 6px; font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
-    .action-btn:hover { background: var(--bg); }
-    .action-btn.liked { color: var(--like); }
-    .comments-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: none; }
-    .comments-section.open { display: block; }
-    .comment-item { background: var(--bg); padding: 8px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; }
-    .comment-author { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
-    .comment-form { display: flex; gap: 8px; margin-top: 8px; }
-    .comment-input { flex: 1; border: 1px solid var(--border); border-radius: 20px; padding: 8px 14px; font-size: 14px; outline: none; background: var(--card); color: var(--text); }
-    .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 20px; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Funbook - Connect With Friends</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root { --bg:#f0f2f5; --card:#fff; --primary:#7c3aed; --primary-hover:#6d28d9; --text:#050505; --muted:#65676b; --border:#dddfe2; --like:#e0245e; }
+  body.dark { --bg:#18191a; --card:#242526; --text:#e4e6eb; --muted:#b0b3b8; --border:#3a3b3c; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  body { background:var(--bg); color:var(--text); padding-bottom:60px; }
+  header { background:var(--card); border-bottom:1px solid var(--border); padding:12px 20px; position:sticky; top:0; z-index:100; display:flex; justify-content:space-between; align-items:center; }
+  .logo { font-size:24px; font-weight:900; color:var(--primary); } .logo span { color:var(--text); }
+  .header-right { display:flex; align-items:center; gap:10px; }
+  .icon-btn { background:var(--bg); border:none; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:16px; }
+  .user-badge { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; }
+  .avatar { width:36px; height:36px; border-radius:50%; background:var(--primary); color:white; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:14px; flex-shrink:0; }
+  .container { max-width:540px; margin:20px auto; padding:0 12px; }
+  .card { background:var(--card); border-radius:10px; padding:16px; margin-bottom:16px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .composer-top { display:flex; gap:12px; margin-bottom:12px; }
+  textarea, .login-input { width:100%; border:1px solid var(--border); border-radius:10px; font-size:15px; outline:none; padding:12px; background:var(--card); color:var(--text); }
+  textarea { border:none; min-height:60px; padding-top:6px; }
+  .image-preview { width:100%; max-height:280px; object-fit:cover; border-radius:8px; margin-bottom:12px; display:none; }
+  .composer-actions { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:12px; }
+  .file-label { color:var(--muted); font-size:14px; font-weight:600; cursor:pointer; padding:6px 10px; border-radius:6px; }
+  input[type="file"] { display:none; }
+  button.btn-primary { background:var(--primary); color:white; border:none; padding:10px 18px; border-radius:8px; font-weight:600; font-size:14px; cursor:pointer; width:100%; margin-top:10px; }
+  button.btn-primary.auto { width:auto; margin:0; }
+  .post-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .post-author { display:flex; align-items:center; gap:10px; }
+  .author-name { font-weight:700; font-size:15px; } .post-time { font-size:12px; color:var(--muted); }
+  .post-top-right { display:flex; gap:8px; align-items:center; }
+  .follow-btn { background:#ede9fe; color:var(--primary); border:none; padding:6px 12px; border-radius:6px; font-weight:600; font-size:13px; cursor:pointer; }
+  .delete-btn { background:transparent; border:none; color:var(--muted); cursor:pointer; font-size:16px; padding:4px 8px; }
+  .post-content { font-size:15px; line-height:1.45; margin-bottom:12px; white-space:pre-wrap; word-break:break-word; }
+  .post-image { width:100%; max-height:360px; object-fit:cover; border-radius:8px; margin-bottom:12px; }
+  .post-stats { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); padding-bottom:8px; border-bottom:1px solid var(--border); }
+  .post-actions { display:flex; gap:8px; padding-top:8px; }
+  .action-btn { flex:1; background:transparent; border:none; padding:8px; border-radius:6px; font-weight:600; font-size:14px; color:var(--muted); cursor:pointer; }
+  .action-btn.liked { color:var(--like); }
+  .comments-section { margin-top:12px; padding-top:12px; border-top:1px solid var(--border); display:none; }
+  .comments-section.open { display:block; }
+  .comment-item { background:var(--bg); padding:8px 12px; border-radius:12px; margin-bottom:8px; font-size:14px; }
+  .comment-author { font-weight:700; font-size:13px; }
+  .comment-form { display:flex; gap:8px; margin-top:8px; }
+  .comment-input { flex:1; border:1px solid var(--border); border-radius:20px; padding:8px 14px; font-size:14px; outline:none; background:var(--card); color:var(--text); }
+  .login-box { text-align:center; padding:30px 20px; }
+  .login-box h1 { font-size:32px; color:var(--primary); margin-bottom:6px; } .login-box p { color:var(--muted); margin-bottom:16px; }
+  .logout { font-size:12px; color:var(--muted); cursor:pointer; background:none; border:none; text-decoration:underline; }
+  .status { text-align:center; font-size:13px; color:var(--muted); margin:10px 0; }
+</style>
 </head>
 <body>
-  <header>
-    <div class="logo">Fun<span>book</span></div>
-    <div class="header-right">
-      <button class="icon-btn" onclick="toggleDark()" title="Dark Mode">🌙</button>
-      <div class="user-badge"><div class="avatar">ME</div><span>You (@dev_user)</span></div>
-    </div>
-  </header>
-  <div class="container">
-    <div class="card">
-      <div class="composer-top"><div class="avatar">ME</div><textarea id="postText" placeholder="What's on your mind? Share it on Funbook..."></textarea></div>
-      <img id="imagePreview" class="image-preview" alt="Preview" />
-      <div class="composer-actions"><label class="file-label">📷 Add Photo<input type="file" id="imageInput" accept="image/*" /></label><button class="btn-primary" id="publishBtn">Post to Funbook</button></div>
-    </div>
-    <div id="feed"></div>
+<header>
+  <div class="logo">Fun<span>book</span></div>
+  <div class="header-right">
+    <button class="icon-btn" onclick="toggleDark()">🌙</button>
+    <div class="user-badge" id="userBadge"><div class="avatar">?</div><span>Guest</span></div>
   </div>
-  <script>
-    const currentUser = { id: 'u1', name: 'You', username: 'dev_user', initials: 'ME' };
-    let selectedImageBase64 = null;
-    const defaultPosts = [
-      { id: 1, authorId: 'u2', authorName: 'Sarah Jenkins', initials: 'SJ', time: '2h ago', content: 'Just launched our new MVP prototype! Keeping the interface clean and fast before moving over to mobile. 🚀', image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80', likes: 14, isLiked: false, isFollowing: false, comments: [{ author: 'Alex Rivera', text: 'Looks super clean! Great start.' }] },
-      { id: 2, authorId: 'u3', authorName: 'Alex Rivera', initials: 'AR', time: '5h ago', content: 'Coffee + coding session this morning. What stack is everyone building with today?', image: null, likes: 8, isLiked: true, isFollowing: true, comments: [] }
-    ];
-    let posts = [];
-    try { const saved = localStorage.getItem('funbook_posts'); posts = saved ? JSON.parse(saved) : defaultPosts; } catch(e) { posts = defaultPosts; }
-    function savePosts() { localStorage.setItem('funbook_posts', JSON.stringify(posts)); }
-    function escapeHtml(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-    function toggleDark() { document.body.classList.toggle('dark'); localStorage.setItem('funbook_dark', document.body.classList.contains('dark') ? '1' : '0'); }
-    if (localStorage.getItem('funbook_dark') === '1') document.body.classList.add('dark');
-    const postText = document.getElementById('postText');
-    const imageInput = document.getElementById('imageInput');
-    const imagePreview = document.getElementById('imagePreview');
-    const publishBtn = document.getElementById('publishBtn');
-    const feedEl = document.getElementById('feed');
-    imageInput.addEventListener('change', (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => { selectedImageBase64 = reader.result; imagePreview.src = selectedImageBase64; imagePreview.style.display = 'block'; };
-      reader.readAsDataURL(file);
-    });
-    publishBtn.addEventListener('click', () => {
-      const text = postText.value.trim(); if (!text && !selectedImageBase64) return;
-      posts.unshift({ id: Date.now(), authorId: currentUser.id, authorName: currentUser.name, initials: currentUser.initials, time: 'Just now', content: text, image: selectedImageBase64, likes: 0, isLiked: false, isFollowing: false, comments: [] });
-      savePosts(); postText.value = ''; selectedImageBase64 = null; imageInput.value = ''; imagePreview.style.display = 'none'; renderFeed();
-    });
-    function toggleLike(postId) { const post = posts.find(p => p.id === postId); if (!post) return; post.isLiked = !post.isLiked; post.likes += post.isLiked ? 1 : -1; savePosts(); renderFeed(); }
-    function toggleFollow(authorId) { posts.forEach(p => { if (p.authorId === authorId) p.isFollowing = !p.isFollowing; }); savePosts(); renderFeed(); }
-    function toggleComments(postId) { const s = document.getElementById(`comments-${postId}`); if (s) s.classList.toggle('open'); }
-    function deletePost(postId) { if (!confirm('Delete this post?')) return; posts = posts.filter(p => p.id !== postId); savePosts(); renderFeed(); }
-    function sharePost(postId) {
-      const post = posts.find(p => p.id === postId); if (!post) return;
-      const text = `Funbook - ${post.authorName}: ${post.content} - Check it: ${location.href}`;
-      if (navigator.share) { navigator.share({ title: 'Funbook', text: text, url: location.href }); }
-      else { navigator.clipboard.writeText(text); alert('Link copied! Share am for WhatsApp!'); }
+</header>
+
+<div class="container">
+  <!-- LOGIN -->
+  <div id="loginCard" class="card login-box">
+    <h1>Funbook</h1>
+    <p>Connect with friends. Post, Like, Comment — for real!</p>
+    <input class="login-input" id="loginName" placeholder="Enter your name e.g Emeka" />
+    <button class="btn-primary" onclick="login()">Join Funbook →</button>
+    <div class="status" id="loginStatus">No password needed for MVP — just your name.</div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" style="display:none">
+    <div class="card">
+      <div class="composer-top"><div class="avatar" id="myAvatar">ME</div><textarea id="postText" placeholder="What's on your mind? Share it on Funbook..."></textarea></div>
+      <img id="imagePreview" class="image-preview" alt="Preview" />
+      <div class="composer-actions"><label class="file-label">📷 Add Photo<input type="file" id="imageInput" accept="image/*" /></label><button class="btn-primary auto" id="publishBtn">Post to Funbook</button></div>
+    </div>
+    <div class="status" id="dbStatus">Connecting to Supabase...</div>
+    <div id="feed"></div>
+    <div style="text-align:center"><button class="logout" onclick="logout()">Logout / Switch account</button></div>
+  </div>
+</div>
+
+<script>
+  // --- SUPABASE CONFIG (YOURS) ---
+  const SUPABASE_URL = "https://gepadssuhmqbovorkwcx.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_8Q_Gt9k0rg12qcz_gbjflw_0tjqBmwb";
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let currentUser = null;
+  try { currentUser = JSON.parse(localStorage.getItem('funbook_user')); } catch(e) {}
+  let posts = [];
+  let selectedImageBase64 = null;
+
+  function getInitials(name){ return name.trim().split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() || 'ME'; }
+  function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function toggleDark(){ document.body.classList.toggle('dark'); localStorage.setItem('funbook_dark', document.body.classList.contains('dark')?'1':'0'); }
+  if(localStorage.getItem('funbook_dark')==='1') document.body.classList.add('dark');
+
+  function showApp(){
+    document.getElementById('loginCard').style.display='none';
+    document.getElementById('app').style.display='block';
+    document.getElementById('userBadge').innerHTML = `<div class="avatar">${escapeHtml(currentUser.initials)}</div><span>${escapeHtml(currentUser.name)}</span>`;
+    document.getElementById('myAvatar').textContent = currentUser.initials;
+    loadPosts();
+  }
+  function login(){
+    const name = document.getElementById('loginName').value.trim();
+    if(!name){ alert('Enter your name first'); return; }
+    currentUser = { name: name, initials: getInitials(name) };
+    localStorage.setItem('funbook_user', JSON.stringify(currentUser));
+    showApp();
+  }
+  function logout(){ localStorage.removeItem('funbook_user'); location.reload(); }
+
+  if(currentUser) showApp();
+
+  // --- POSTS FROM SUPABASE ---
+  async function loadPosts(){
+    const el = document.getElementById('dbStatus');
+    const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending:false });
+    if(error){ el.textContent = 'Supabase error: ' + error.message + ' — Check SQL table created?'; console.log(error); posts=[]; renderFeed(); return; }
+    posts = data || [];
+    // If empty, seed 2 demo posts once
+    if(posts.length===0){
+      await supabaseClient.from('posts').insert([
+        { author_name:'Sarah Jenkins', initials:'SJ', content:'Just launched our new MVP prototype! Keeping the interface clean and fast before moving over to mobile. 🚀', image:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80', likes:14, comments:[{author:'Alex Rivera', text:'Looks super clean! Great start.'}] },
+        { author_name:'Alex Rivera', initials:'AR', content:'Coffee + coding session this morning. What stack is everyone building with today?', image:null, likes:8, comments:[] }
+      ]);
+      return loadPosts();
     }
-    function addComment(e, postId) {
-      e.preventDefault(); const input = document.getElementById(`comment-input-${postId}`); const text = input.value.trim(); if (!text) return;
-      const post = posts.find(p => p.id === postId); if (!post) return;
-      post.comments.push({ author: currentUser.name, text: text }); savePosts(); renderFeed();
-      const s = document.getElementById(`comments-${postId}`); if (s) s.classList.add('open');
-    }
-    function renderFeed() {
-      if (!posts.length) { feedEl.innerHTML = `<div class="card empty">No posts yet. Be the first to post on Funbook! 👆</div>`; return; }
-      feedEl.innerHTML = posts.map(post => `
-        <div class="card">
-          <div class="post-header"><div class="post-author"><div class="avatar">${escapeHtml(post.initials)}</div><div><div class="author-name">${escapeHtml(post.authorName)}</div><div class="post-time">${escapeHtml(post.time)}</div></div></div>
-          <div class="post-top-right">${post.authorId !== currentUser.id ? `<button class="follow-btn ${post.isFollowing ? 'following' : ''}" onclick="toggleFollow('${post.authorId}')">${post.isFollowing ? 'Following' : 'Follow'}</button>` : ''}${post.authorId === currentUser.id ? `<button class="delete-btn" onclick="deletePost(${post.id})">⋯</button>` : ''}</div></div>
-          ${post.content ? `<div class="post-content">${escapeHtml(post.content)}</div>` : ''}
-          ${post.image ? `<img src="${post.image}" class="post-image" alt="Post image" />` : ''}
-          <div class="post-stats"><span>❤️ ${post.likes} likes</span><span>${post.comments.length} comments</span></div>
-          <div class="post-actions">
-            <button class="action-btn ${post.isLiked ? 'liked' : ''}" onclick="toggleLike(${post.id})">${post.isLiked ? '❤️ Liked' : '🤍 Like'}</button>
-            <button class="action-btn" onclick="toggleComments(${post.id})">💬 Comment</button>
-            <button class="action-btn" onclick="sharePost(${post.id})">🔗 Share</button>
-          </div>
-          <div class="comments-section" id="comments-${post.id}">
-            ${post.comments.map(c => `<div class="comment-item"><div class="comment-author">${escapeHtml(c.author)}</div>${escapeHtml(c.text)}</div>`).join('')}
-            <form class="comment-form" onsubmit="addComment(event, ${post.id})"><input class="comment-input" id="comment-input-${post.id}" placeholder="Write a comment..." /><button class="btn-primary" type="submit">Send</button></form>
-          </div>
-        </div>`).join('');
-    }
+    el.textContent = '✅ Connected to Supabase — ' + posts.length + ' posts from real database';
     renderFeed();
-  </script>
+  }
+
+  const postText = document.getElementById('postText');
+  const imageInput = document.getElementById('imageInput');
+  const imagePreview = document.getElementById('imagePreview');
+  imageInput.addEventListener('change', (e)=>{
+    const file=e.target.files[0]; if(!file) return;
+    const r=new FileReader(); r.onload=()=>{ selectedImageBase64=r.result; imagePreview.src=selectedImageBase64; imagePreview.style.display='block'; }; r.readAsDataURL(file);
+  });
+
+  document.getElementById('publishBtn').addEventListener('click', async ()=>{
+    const text=postText.value.trim(); if(!text && !selectedImageBase64) return;
+    const { error } = await supabaseClient.from('posts').insert({ author_name: currentUser.name, initials: currentUser.initials, content: text, image: selectedImageBase64, likes:0, comments:[] });
+    if(error) return alert('Post failed: '+error.message);
+    postText.value=''; selectedImageBase64=null; imageInput.value=''; imagePreview.style.display='none'; loadPosts();
+  });
+
+  async function toggleLike(postId, currentLikes){
+    const { error } = await supabaseClient.from('posts').update({ likes: currentLikes+1 }).eq('id', postId);
+    if(error) alert(error.message); else loadPosts();
+  }
+  async function deletePost(postId){
+    if(!confirm('Delete this post?')) return;
+    await supabaseClient.from('posts').delete().eq('id', postId); loadPosts();
+  }
+  function toggleComments(id){ const s=document.getElementById(`comments-${id}`); if(s) s.classList.toggle('open'); }
+  function sharePost(postId){
+    const p=posts.find(x=>x.id===postId); if(!p) return;
+    const text=`Funbook - ${p.author_name}: ${p.content} - ${location.href}`;
+    if(navigator.share) navigator.share({title:'Funbook', text:text, url:location.href});
+    else { navigator.clipboard.writeText(text); alert('Link copied!'); }
+  }
+  async function addComment(e, postId){
+    e.preventDefault();
+    const input=document.getElementById(`comment-input-${postId}`); const text=input.value.trim(); if(!text) return;
+    const post=posts.find(p=>p.id===postId); const newComments=[...(post.comments||[]), { author: currentUser.name, text: text }];
+    await supabaseClient.from('posts').update({ comments: newComments }).eq('id', postId); loadPosts();
+  }
+
+  function timeAgo(dateStr){
+    try{ const d=new Date(dateStr); const diff=(Date.now()-d.getTime())/1000; if(diff<60) return 'Just now'; if(diff<3600) return Math.floor(diff/60)+'m ago'; if(diff<86400) return Math.floor(diff/3600)+'h ago'; return d.toLocaleDateString(); }catch(e){ return 'Just now'; }
+  }
+
+  function renderFeed(){
+    const feedEl=document.getElementById('feed');
+    if(!posts.length){ feedEl.innerHTML=`<div class="card" style="text-align:center;color:var(--muted)">No posts yet. Be first! 👆</div>`; return; }
+    feedEl.innerHTML = posts.map(post=>{
+      const comments = post.comments || [];
+      const isMine = currentUser && post.author_name===currentUser.name;
+      return `
+      <div class="card">
+        <div class="post-header"><div class="post-author"><div class="avatar">${escapeHtml(post.initials||'??')}</div><div><div class="author-name">${escapeHtml(post.author_name)}</div><div class="post-time">${timeAgo(post.created_at)}</div></div></div>
+        <div class="post-top-right">${isMine?`<button class="delete-btn" onclick="deletePost(${post.id})">⋯</button>`:''}</div></div>
+        ${post.content?`<div class="post-content">${escapeHtml(post.content)}</div>`:''}
+        ${post.image?`<img src="${post.image}" class="post-image" />`:''}
+        <div class="post-stats"><span>❤️ ${post.likes||0} likes</span><span>${comments.length} comments</span></div>
+        <div class="post-actions">
+          <button class="action-btn" onclick="toggleLike(${post.id}, ${post.likes||0})">❤️ Like</button>
+          <button class="action-btn" onclick="toggleComments(${post.id})">💬 Comment</button>
+          <button class="action-btn" onclick="sharePost(${post.id})">🔗 Share</button>
+        </div>
+        <div class="comments-section" id="comments-${post.id}">
+          ${comments.map(c=>`<div class="comment-item"><div class="comment-author">${escapeHtml(c.author)}</div>${escapeHtml(c.text)}</div>`).join('')}
+          <form class="comment-form" onsubmit="addComment(event, ${post.id})"><input class="comment-input" id="comment-input-${post.id}" placeholder="Write a comment..." /><button class="btn-primary auto" type="submit">Send</button></form>
+        </div>
+      </div>`;
+    }).join('');
+  }
+</script>
 </body>
 </html>
