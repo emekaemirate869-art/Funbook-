@@ -6,157 +6,102 @@
 <title>Funbook</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box} body{font-family:Arial;background:#f0f2f5;margin:0}
-.top{background:#1877f2;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.top b{font-size:22px} .top input{padding:8px;border:0;border-radius:20px;width:45%}
-.wrap{max-width:600px;margin:auto;padding:10px}
-.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.cover{width:100%;height:150px;object-fit:cover;border-radius:12px;background:#ddd}
-.avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;border:4px solid #fff;margin-top:-45px;background:#fff}
-input,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
-button{background:#1877f2;color:#fff;border:0;padding:11px;border-radius:10px;font-weight:bold;cursor:pointer;width:100%}
-.btn2{background:#e4e6eb;color:#000}
-.postImg{width:100%;border-radius:10px;margin-top:8px}
+*{box-sizing:border-box} body{font-family:Arial;background:#f8f3ff;margin:0}
+.top{background:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 1px 5px rgba(0,0,0,.08)}
+.top b{font-size:24px} .top b span{color:#8b2ce6}
+.topRight{display:flex;align-items:center;gap:8px}
+.topRight img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.tabs{background:#fff;display:flex;margin:10px;border-radius:12px;overflow:hidden}
+.tabs div{flex:1;text-align:center;padding:12px;font-weight:bold;color:#777;cursor:pointer}
+.tabs .active{color:#8b2ce6;border-bottom:3px solid #8b2ce6}
+.wrap{max-width:600px;margin:auto;padding:0 10px 20px}
+.stories{display:flex;gap:10px;overflow:auto}
+.story{width:130px;height:190px;border-radius:14px;position:relative;flex-shrink:0;overflow:hidden;background:#ddd}
+.story img{width:100%;height:100%;object-fit:cover}
+.story .add{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#8b2ce6;color:#fff;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;border:3px solid #fff}
+.story .label{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;padding:4px 8px;border-radius:8px;font-size:12px}
+.story .sName{position:absolute;bottom:8px;left:8px;color:#fff;font-weight:bold;font-size:13px;text-shadow:0 1px 3px #000}
+.card{background:#fff;border-radius:14px;padding:14px;margin-top:12px;box-shadow:0 1px 5px rgba(0,0,0,.06)}
+input,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #eee;border-radius:10px;background:#f8f8f8}
+.postBtn{background:#8b2ce6;color:#fff;border:0;padding:9px 18px;border-radius:10px;font-weight:bold;cursor:pointer}
+.chip{background:#f0f0f0;border:0;padding:8px 14px;border-radius:10px;font-weight:bold;cursor:pointer}
+.postImg{width:100%;border-radius:12px;margin-top:10px}
+.actions{display:flex;justify-content:space-around;border-top:1px solid #eee;margin-top:10px;padding-top:10px}
+.actions button{background:none;border:0;font-weight:bold;color:#666;cursor:pointer}
 .userRow{display:flex;align-items:center;gap:10px;padding:8px;cursor:pointer;border-radius:10px}
-.userRow:hover{background:#f0f2f5}
 .userRow img{width:48px;height:48px;border-radius:50%;object-fit:cover}
 .msg{padding:9px 12px;border-radius:14px;margin:6px 0;max-width:85%}
-.me{background:#1877f2;color:#fff;margin-left:auto}
-.other{background:#e4e6eb}
-.actions{display:flex;gap:8px;margin-top:10px}
-.actions button{background:#f0f2f5;color:#000}
-.likeActive{background:#1877f2!important;color:#fff!important}
+.me{background:#8b2ce6;color:#fff;margin-left:auto}
+.other{background:#eee}
 </style>
 </head>
 <body>
 
-<div class="top"><b>Funbook 💙</b><input id="myName" placeholder="Your Name e.g Emeka dollar"><button onclick="login()" style="width:auto;padding:8px 14px;background:#fff;color:#1877f2">Enter</button></div>
+<div class="top"><b><span>Fun</span> book</b><div class="topRight"><span>🌙</span><img id="topAvatar" src="https://i.pravatar.cc/100"><b id="topName">Emeka</b></div></div>
 
-<div class="wrap" id="app" style="display:none">
+<div class="wrap">
+<div style="background:#fff;padding:8px 12px;border-radius:10px;margin-top:10px;display:flex;gap:8px;align-items:center"><span>👤 Your Name:</span><input id="myName" placeholder="Emeka dollar" style="margin:0"><button onclick="login()" class="postBtn" style="width:auto">Enter</button></div>
 
-<div class="card" style="text-align:center;padding-bottom:10px">
-<img id="coverPrev" class="cover">
-<img id="picPrev" class="avatar">
-<h2 id="myNameShow" style="margin:5px 0">Your Name</h2>
-<p id="myBioShow" style="color:#666;margin:0"></p>
-<p id="myLocShow" style="color:#666;font-size:13px"></p>
-<button onclick="document.getElementById('editBox').style.display='block'">Edit Profile ✏️</button>
-</div>
+<div class="tabs"><div class="active" onclick="showTab('home',this)">Home</div><div onclick="showTab('reels',this)">Reels</div><div onclick="showTab('market',this)">Market</div></div>
 
-<div class="card" id="editBox" style="display:none">
-<h3>Edit Profile</h3>
-<input id="pPic" placeholder="Profile Pic Link (paste image link)">
-<input id="pCover" placeholder="Cover Pic Link">
-<input id="pBio" placeholder="Bio e.g I love music">
-<input id="pLoc" placeholder="Location e.g Tripoli">
-<input id="pWork" placeholder="Work e.g Student">
-<input id="pRel" placeholder="Relationship e.g Single">
-<button onclick="saveProfile()">Save Profile ✅</button>
+<div id="homeTab">
+<div class="stories">
+<div class="story"><img src="https://i.pravatar.cc/200"><div class="add">+</div><div class="label">Add Story</div></div>
+<div class="story"><img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=500"><div class="sName">Sarah Jenkins</div></div>
+<div class="story"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=500"><div class="sName">Fun Vibes</div></div>
 </div>
 
 <div class="card">
-<div style="display:flex;gap:10px;align-items:center"><img id="postAvatar" style="width:45px;height:45px;border-radius:50%;object-fit:cover" src="https://via.placeholder.com/45"><input id="postText" placeholder="What's on your mind?"></div>
+<div style="display:flex;gap:10px;align-items:center"><img id="postAvatar" src="https://i.pravatar.cc/100" style="width:42px;height:42px;border-radius:50%"><input id="postText" placeholder="What's on your mind? Share photo or video..."></div>
 <input id="postImage" placeholder="Photo link (optional)">
-<button onclick="addPost()">Post 📝</button>
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:6px"><button class="chip">Photo</button><button class="chip">Video</button></div><button class="postBtn" onclick="addPost()">Post</button></div>
 </div>
 
+<div style="text-align:center;color:#888;font-size:13px;margin:12px">Connected - Live</div>
 <div id="feed"></div>
 
-<div class="card">
-<h3>👥 People on Funbook</h3>
-<div id="users"></div>
+<div class="card"><h3>👥 People on Funbook</h3><div id="users"></div></div>
+
+<div class="card" id="chatBox" style="display:none"><h3 id="chatWith">Chat</h3><div id="msgs" style="max-height:280px;overflow:auto"></div><input id="msgInput" placeholder="Type message..."><button class="postBtn" style="width:100%" onclick="sendMsg()">Send 💬</button></div>
+
+<div class="card" id="editBox">
+<h3>Edit My Profile ✏️</h3>
+<input id="pPic" placeholder="Profile Pic Link">
+<input id="pCover" placeholder="Cover Pic Link">
+<input id="pBio" placeholder="Bio">
+<input id="pLoc" placeholder="Location">
+<input id="pWork" placeholder="Work">
+<input id="pRel" placeholder="Relationship">
+<button class="postBtn" style="width:100%" onclick="saveProfile()">Save Profile ✅</button>
+</div>
 </div>
 
-<div class="card" id="chatBox" style="display:none">
-<h3 id="chatWith">Chat</h3>
-<div id="msgs" style="max-height:280px;overflow:auto"></div>
-<input id="msgInput" placeholder="Type message...">
-<button onclick="sendMsg()">Send 💬</button>
-</div>
+<div id="reelsTab" style="display:none"><div class="card" style="text-align:center;padding:30px"><h2>🎬 Reels</h2><p>Reels coming soon! Post videos for Home feed for now.</p></div></div>
+<div id="marketTab" style="display:none"><div class="card" style="text-align:center;padding:30px"><h2>🛍️ Market</h2><p>Market coming soon! Buy & sell for Funbook.</p></div></div>
 
 </div>
-
-<div class="wrap" id="loginMsg"><div class="card" style="text-align:center;padding:30px"><h2>Welcome to Funbook 💙</h2><p>Type your Name for top blue bar and tap Enter!</p></div></div>
 
 <script>
 const SUPABASE_URL = "https://gepadssuhmqbovorkwcx.supabase.co";
 const SUPABASE_KEY = "sb_publishable_8Q_Gt9k0rg12qcz_gbjflw_0tjqBmwb";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let me = ""; let chattingWith = "";
-let posts = JSON.parse(localStorage.getItem("funbook_posts")||"[]");
+let me = "Emeka"; let chattingWith = "";
+let posts = JSON.parse(localStorage.getItem("funbook_posts")||"null") || [
+  {id:1,author:"Emeka",text:"It's a beautiful morning",image:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800",time:"Just now"},
+  {id:2,author:"Emeka",text:"Welcome to my Funbook! 🔥",image:"https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800",time:"6h ago"}
+];
 let likes = JSON.parse(localStorage.getItem("funbook_likes")||"{}");
-
-function login(){
-  me = document.getElementById("myName").value.trim();
-  if(!me){ alert("Type your Name first for top!"); return; }
-  document.getElementById("app").style.display="block";
-  document.getElementById("loginMsg").style.display="none";
-  document.getElementById("myNameShow").innerText = me;
-  loadUsers(); renderFeed();
-}
-async function saveProfile(){
-  const data={Name:me,Profile_Pic:document.getElementById("pPic").value,Cover_pic:document.getElementById("pCover").value,bio:document.getElementById("pBio").value,Location:document.getElementById("pLoc").value,Work:document.getElementById("pWork").value,Relationship:document.getElementById("pRel").value};
-  const {data:ex}=await sb.from("Profiles").select("*").eq("Name",me).maybeSingle();
-  let res = ex ? await sb.from("Profiles").update(data).eq("Name",me) : await sb.from("Profiles").insert([data]);
-  if(res.error) alert(res.error.message); else {alert("Saved! ✅"); document.getElementById("editBox").style.display="none"; loadUsers(); updateMyHeader(data);}
-}
-function updateMyHeader(d){
-  if(d.Profile_Pic){document.getElementById("picPrev").src=d.Profile_Pic; document.getElementById("postAvatar").src=d.Profile_Pic;}
-  if(d.Cover_pic) document.getElementById("coverPrev").src=d.Cover_pic;
-  if(d.bio) document.getElementById("myBioShow").innerText=d.bio;
-  if(d.Location) document.getElementById("myLocShow").innerText="📍 "+d.Location+" • "+(d.Work||"");
-}
-async function loadUsers(){
-  const {data}=await sb.from("Profiles").select("*");
-  if(!data) return;
-  let html="";
-  data.forEach(u=>{
-    let pic=u.Profile_Pic||"https://via.placeholder.com/48";
-    html+=`<div class="userRow" onclick="openChat('${u.Name}')"><img src="${pic}"><div><b>${u.Name}</b><br><small>${u.bio||""} • ${u.Location||""}</small></div><span style="margin-left:auto">💬</span></div>`;
-  });
-  document.getElementById("users").innerHTML=html||"No users yet. Save your profile!";
-  let mine=data.find(x=>x.Name===me); if(mine) updateMyHeader(mine);
-}
-function addPost(){
-  let t=document.getElementById("postText").value.trim(); let img=document.getElementById("postImage").value.trim();
-  if(!t && !img) return;
-  posts.unshift({id:Date.now(),author:me,text:t,image:img,time:new Date().toLocaleString()});
-  localStorage.setItem("funbook_posts",JSON.stringify(posts));
-  document.getElementById("postText").value=""; document.getElementById("postImage").value="";
-  renderFeed();
-}
-function renderFeed(){
-  let html="";
-  if(posts.length===0) html=`<div class="card" style="text-align:center;color:#666">No posts yet. Be the first to post! 📝</div>`;
-  posts.forEach(p=>{
-    let liked=likes[p.id]? "likeActive":"";
-    let count=likes[p.id]?1:0;
-    html+=`<div class="card"><div style="display:flex;gap:10px;align-items:center"><b>${p.author}</b><small style="color:#888">${p.time}</small></div><p>${p.text||""}</p>${p.image?`<img class="postImg" src="${p.image}">`:""}<div class="actions"><button class="${liked}" onclick="likePost(${p.id},this)">❤️ Like ${count}</button><button onclick="alert('Comment coming soon!')">💬 Comment</button><button onclick="openChat('${p.author}')">📩 Message</button></div></div>`;
-  });
-  document.getElementById("feed").innerHTML=html;
-}
-function likePost(id,btn){
-  if(likes[id]) delete likes[id]; else likes[id]=1;
-  localStorage.setItem("funbook_likes",JSON.stringify(likes)); renderFeed();
-}
-async function openChat(name){
-  chattingWith=name; document.getElementById("chatBox").style.display="block"; document.getElementById("chatWith").innerText="Chat with "+name; loadMsgs();
-}
-async function loadMsgs(){
-  if(!chattingWith) return;
-  const {data}=await sb.from("messages").select("*");
-  let html=""; (data||[]).forEach(m=>{
-    if((m.sender===me && m.receiver===chattingWith)||(m.sender===chattingWith && m.receiver===me)){
-      let cls=m.sender===me?"msg me":"msg other"; html+=`<div class="${cls}"><b>${m.sender}:</b> ${m.content}</div>`;
-    }
-  });
-  document.getElementById("msgs").innerHTML=html;
-}
-async function sendMsg(){
-  let txt=document.getElementById("msgInput").value.trim(); if(!txt||!chattingWith) return;
-  const {error}=await sb.from("messages").insert([{sender:me,receiver:chattingWith,content:txt}]);
-  if(error) alert(error.message); else {document.getElementById("msgInput").value=""; loadMsgs();}
-}
+function showTab(t,el){ document.querySelectorAll(".tabs div").forEach(d=>d.classList.remove("active")); el.classList.add("active"); document.getElementById("homeTab").style.display=t==="home"?"block":"none"; document.getElementById("reelsTab").style.display=t==="reels"?"block":"none"; document.getElementById("marketTab").style.display=t==="market"?"block":"none"; }
+function login(){ me=document.getElementById("myName").value.trim()||"Emeka"; document.getElementById("topName").innerText=me; loadUsers(); renderFeed(); alert("Welcome "+me+"! 💜"); }
+async function saveProfile(){ const data={Name:me,Profile_Pic:document.getElementById("pPic").value,Cover_pic:document.getElementById("pCover").value,bio:document.getElementById("pBio").value,Location:document.getElementById("pLoc").value,Work:document.getElementById("pWork").value,Relationship:document.getElementById("pRel").value}; if(!data.Profile_Pic) delete data.Profile_Pic; if(!data.Cover_pic) delete data.Cover_pic; const {data:ex}=await sb.from("Profiles").select("*").eq("Name",me).maybeSingle(); let res=ex?await sb.from("Profiles").update(data).eq("Name",me):await sb.from("Profiles").insert([data]); if(res.error) alert(res.error.message); else {alert("Saved! ✅"); loadUsers();} }
+async function loadUsers(){ const {data}=await sb.from("Profiles").select("*"); if(!data) return; let html=""; data.forEach(u=>{ let pic=u.Profile_Pic||"https://i.pravatar.cc/100"; html+=`<div class="userRow" onclick="openChat('${u.Name}')"><img src="${pic}"><div><b>${u.Name}</b><br><small>${u.bio||""} • ${u.Location||""}</small></div><span style="margin-left:auto">💬</span></div>`; }); document.getElementById("users").innerHTML=html||"No users yet"; let mine=data.find(x=>x.Name===me); if(mine && mine.Profile_Pic){document.getElementById("topAvatar").src=mine.Profile_Pic; document.getElementById("postAvatar").src=mine.Profile_Pic;} }
+function addPost(){ let t=document.getElementById("postText").value.trim(); let img=document.getElementById("postImage").value.trim(); if(!t && !img) return; posts.unshift({id:Date.now(),author:me,text:t,image:img,time:"Just now"}); localStorage.setItem("funbook_posts",JSON.stringify(posts)); document.getElementById("postText").value=""; document.getElementById("postImage").value=""; renderFeed(); }
+function renderFeed(){ let html=""; posts.forEach(p=>{ let c=likes[p.id]?1:0; html+=`<div class="card"><div style="display:flex;gap:10px;align-items:center"><img src="https://i.pravatar.cc/100" style="width:42px;height:42px;border-radius:50%"><div><b style="color:#8b2ce6">${p.author}</b><br><small style="color:#888">${p.time}</small></div><span style="margin-left:auto">...</span></div><p style="font-size:16px">${p.text||""}</p>${p.image?`<img class="postImg" src="${p.image}">`:""}<div style="display:flex;justify-content:space-between;color:#888;font-size:13px;margin-top:8px"><span>${c} reactions</span><span>0 comments</span></div><div class="actions"><button onclick="likePost(${p.id})">❤️ Like</button><button onclick="alert('Comment soon!')">💬 Comment</button><button>↗️ Share</button></div></div>`; }); document.getElementById("feed").innerHTML=html; }
+function likePost(id){ if(likes[id]) delete likes[id]; else likes[id]=1; localStorage.setItem("funbook_likes",JSON.stringify(likes)); renderFeed(); }
+async function openChat(name){ chattingWith=name; document.getElementById("chatBox").style.display="block"; document.getElementById("chatWith").innerText="Chat with "+name; loadMsgs(); }
+async function loadMsgs(){ if(!chattingWith) return; const {data}=await sb.from("messages").select("*"); let html=""; (data||[]).forEach(m=>{ if((m.sender===me && m.receiver===chattingWith)||(m.sender===chattingWith && m.receiver===me)){ let cls=m.sender===me?"msg me":"msg other"; html+=`<div class="${cls}"><b>${m.sender}:</b> ${m.content}</div>`; }}); document.getElementById("msgs").innerHTML=html; }
+async function sendMsg(){ let txt=document.getElementById("msgInput").value.trim(); if(!txt||!chattingWith) return; const {error}=await sb.from("messages").insert([{sender:me,receiver:chattingWith,content:txt}]); if(error) alert(error.message); else {document.getElementById("msgInput").value=""; loadMsgs();} }
+renderFeed(); loadUsers();
 setInterval(()=>{if(chattingWith) loadMsgs();},3000);
 </script>
 </body>
