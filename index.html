@@ -111,14 +111,14 @@
         <div class="profile-head">
           <div class="avatar huge" id="profileViewAvatar" style="margin:0 auto">??</div>
           <h1 id="profileViewName" style="font-size:28px;margin-top:8px">Name</h1>
-          <p id="profileViewBio" style="color:var(--muted);font-size:14px;margin:4px 0">🔥 Funbook Creator • Tripoli, Libya • Joined Funbook</p>
+          <p id="profileViewBio" style="color:var(--muted);font-size:14px;margin:4px 0"></p>
           <p id="profileViewStats" style="font-weight:700;font-size:14px">0 Posts • 0 Followers • 0 Following</p>
           <div style="display:flex;gap:8px;margin-top:12px"><button class="btn-primary" id="profileViewFollowBtn" onclick="followFromProfile()" style="flex:1;margin:0">Follow</button><button class="btn-secondary" onclick="alert('Message coming soon!')">💬 Message</button></div>
           <div class="profile-tabs"><div class="profile-tab active" id="ptab-posts" onclick="switchProfileTab('posts')">Posts</div><div class="profile-tab" id="ptab-about" onclick="switchProfileTab('about')">About</div><div class="profile-tab" id="ptab-photos" onclick="switchProfileTab('photos')">Photos</div></div>
         </div>
       </div>
       <div id="profileTabPosts"></div>
-      <div id="profileTabAbout" style="display:none"><div class="card"><h3 style="margin-bottom:10px">ℹ️ About</h3><p id="profileAboutText" style="font-size:15px;line-height:1.6;color:var(--muted)">No bio yet.</p><div style="margin-top:12px;font-size:14px;line-height:2">📍 <b>Lives in:</b> Tripoli, Libya<br/>💼 <b>Works at:</b> Creator<br/>🎓 <b>Studied at:</b> Funbook University<br/>❤️ <b>Relationship:</b> Single<br/>📅 <b>Joined:</b> 2026</div></div></div>
+      <div id="profileTabAbout" style="display:none"><div class="card"><h3 style="margin-bottom:10px">ℹ️ About</h3><p id="profileAboutText" style="font-size:15px;line-height:1.6;color:var(--muted)">No bio yet.</p><div style="margin-top:12px;font-size:14px;line-height:2">📍 <b>Lives in:</b> Tripoli, Libya<br/>💼 <b>Works at:</b> Creator<br/>📅 <b>Joined:</b> 2026</div></div></div>
       <div id="profileTabPhotos" style="display:none"><div class="card"><h3 style="margin-bottom:10px">📷 Photos</h3><div class="photo-grid" id="profilePhotosGrid"></div></div></div>
     </div>
   </div>
@@ -146,8 +146,8 @@
   function mediaHtml(url){ if(!url) return ''; if(url.startsWith('data:video') || url.endsWith('.mp4') || url.endsWith('.mov')) return `<video src="${url}" class="post-video" controls playsinline></video>`; return `<img src="${url}" class="post-image" />`; }
   function toggleDark(){ document.body.classList.toggle('dark'); localStorage.setItem('funbook_dark', document.body.classList.contains('dark')?'1':'0'); }
   if(localStorage.getItem('funbook_dark')==='1') document.body.classList.add('dark');
-  function goHome(){ document.getElementById('view-profile').style.display='none'; document.getElementById('mainViews').style.display='block'; switchTab('home'); window.scrollTo({top:0,behavior:'smooth'}); }
-  function switchTab(t){ document.getElementById('view-profile').style.display='none'; document.getElementById('mainViews').style.display='block'; ['home','reels','market'].forEach(x=>{ document.getElementById('view-'+x).style.display = x===t?'block':'none'; document.getElementById('tab-'+x).classList.toggle('active', x===t); }); if(t==='reels') renderReels(); if(t==='market') renderMarket(); }
+  function goHome(){ viewingUser=null; document.getElementById('view-profile').style.display='none'; document.getElementById('mainViews').style.display='block'; switchTab('home'); window.scrollTo({top:0,behavior:'smooth'}); }
+  function switchTab(t){ viewingUser=null; document.getElementById('view-profile').style.display='none'; document.getElementById('mainViews').style.display='block'; ['home','reels','market'].forEach(x=>{ document.getElementById('view-'+x).style.display = x===t?'block':'none'; document.getElementById('tab-'+x).classList.toggle('active', x===t); }); if(t==='reels') renderReels(); if(t==='market') renderMarket(); }
   function showApp(){ document.getElementById('loginCard').style.display='none'; document.getElementById('app').style.display='block'; updateBadge(); loadPosts(); loadFollowing(); subscribeRealtime(); renderStories(); renderReels(); renderMarket(); }
   function updateBadge(){ const pic=currentUser.profilePic||''; document.getElementById('userBadge').innerHTML = pic ? `<div class="avatar"><img src="${pic}" /></div><span>${escapeHtml(currentUser.name)}</span>` : `<div class="avatar">${escapeHtml(currentUser.initials)}</div><span>${escapeHtml(currentUser.name)}</span>`; document.getElementById('myAvatar').innerHTML = pic ? `<img src="${pic}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />` : currentUser.initials; }
   function login(){ const name=document.getElementById('loginName').value.trim(); if(!name) return alert('Enter your name'); currentUser={ name:name, initials:getInitials(name), profilePic:'' }; localStorage.setItem('funbook_user', JSON.stringify(currentUser)); showApp(); }
@@ -172,7 +172,7 @@
   function saveProfile(){ const newName=document.getElementById('profileNameInput').value.trim(); if(!newName) return alert('Enter name'); currentUser.name=newName; currentUser.initials=getInitials(newName); if(newProfilePic) currentUser.profilePic=newProfilePic; localStorage.setItem('funbook_user', JSON.stringify(currentUser)); updateBadge(); closeProfile(); renderFeed(); renderStories(); alert('Profile saved!'); }
   function viewUserProfile(name){ renderProfilePage(name); }
   function switchProfileTab(t){ currentProfileTab=t; ['posts','about','photos'].forEach(x=>{ document.getElementById('profileTab'+x.charAt(0).toUpperCase()+x.slice(1)).style.display = x===t?'block':'none'; document.getElementById('ptab-'+x).classList.toggle('active', x===t); }); }
-  function renderProfilePage(name){
+  async function renderProfilePage(name){
     viewingUser = name;
     const userPosts = posts.filter(p=>p.author_name===name);
     const pic = getUserPic(name, getInitials(name));
@@ -183,15 +183,22 @@
     document.getElementById('profileViewName').textContent = name;
     const isMine = currentUser && name===currentUser.name;
     const isFollowing = followingList.includes(name);
-    const followers = isMine ? 128 : Math.floor(20 + userPosts.length*7);
-    document.getElementById('profileViewBio').textContent = isMine ? '🔥 Funbook Creator • Tripoli, Libya • Welcome to my profile!' : `✨ ${name} on Funbook • Tripoli, Libya • Creator`;
-    document.getElementById('profileViewStats').textContent = `${userPosts.length} Posts • ${followers} Followers • ${isMine ? followingList.length : 12} Following`;
-    document.getElementById('profileAboutText').textContent = isMine ? `Hi, I am ${name}. I love creating content, sharing photos, videos and connecting with friends on Funbook! Follow me for daily vibes.` : `${name} is a creator on Funbook. Follow ${name} to see their photos, videos, reels and stories!`;
+    // REAL COUNTS FROM SUPABASE - NO FAKE NUMBERS
+    let followersCount = 0; let followingCount = 0;
+    try{
+      const { data: followersData } = await supabaseClient.from('follows').select('*').eq('following_name', name);
+      followersCount = (followersData||[]).length;
+      const { data: followingData } = await supabaseClient.from('follows').select('*').eq('follower_name', name);
+      followingCount = (followingData||[]).length;
+    }catch(e){ followersCount=0; followingCount=0; }
+    document.getElementById('profileViewBio').textContent = isMine ? 'Welcome to my Funbook profile!' : `${name} is on Funbook.`;
+    document.getElementById('profileViewStats').textContent = `${userPosts.length} Posts • ${followersCount} Followers • ${followingCount} Following`;
+    document.getElementById('profileAboutText').textContent = isMine ? `Hi, I am ${name}. Welcome to my profile!` : `${name} is on Funbook. Follow to see their posts.`;
     const btn = document.getElementById('profileViewFollowBtn');
     if(isMine){ btn.textContent='✏️ Edit Profile'; btn.onclick=()=>openProfile(); } else { btn.textContent = isFollowing ? '✓ Following' : '+ Follow'; btn.onclick=()=>followFromProfile(); }
     const coverEl = document.getElementById('profileCoverImg');
     if(coverImg){ coverEl.src=coverImg; coverEl.style.display='block'; } else { coverEl.style.display='none'; }
-    document.getElementById('profileTabPosts').innerHTML = userPosts.length ? userPosts.map(p=>{ const comments=p.comments||[]; const myReact=myReactions[p.id]; return `<div class="card"><div class="post-header"><div class="post-author">${avatarHtml(p.author_name, p.initials)}<div><div class="author-name" onclick="viewUserProfile('${escapeHtml(p.author_name)}')">${escapeHtml(p.author_name)}</div><div class="post-time">${timeAgo(p.created_at)}</div></div></div></div>${p.content?`<div class="post-content">${escapeHtml(p.content)}</div>`:''}${mediaHtml(p.image)}<div class="post-stats"><span>❤️ ${p.likes||0} reactions</span><span>${comments.length} comments</span></div><div class="post-actions"><button class="action-btn" onclick="toggleReactions(${p.id})">${myReact?myReact+' Like':'👍 Like'}</button><button class="action-btn" onclick="toggleComments(${p.id})">💬 Comment</button><button class="action-btn" onclick="sharePost(${p.id})">🔗 Share</button></div><div class="comments-section" id="comments-${p.id}">${comments.map(c=>`<div class="comment-item"><div style="display:flex;gap:8px;align-items:center">${avatarHtml(c.author, getInitials(c.author))}<div><div class="comment-author" onclick="viewUserProfile('${escapeHtml(c.author)}')">${escapeHtml(c.author)}</div>${escapeHtml(c.text)}</div></div></div>`).join('')}<form class="comment-form" onsubmit="addComment(event, ${p.id})"><input class="comment-input" id="comment-input-${p.id}" placeholder="Write a comment..." /><button class="btn-primary auto" type="submit">Send</button></form></div></div>`; }).join('') : '<div class="card" style="text-align:center;color:var(--muted)">No posts yet. Be the first to post!</div>';
+    document.getElementById('profileTabPosts').innerHTML = userPosts.length ? userPosts.map(p=>{ const comments=p.comments||[]; const myReact=myReactions[p.id]; return `<div class="card"><div class="post-header"><div class="post-author">${avatarHtml(p.author_name, p.initials)}<div><div class="author-name" onclick="viewUserProfile('${escapeHtml(p.author_name)}')">${escapeHtml(p.author_name)}</div><div class="post-time">${timeAgo(p.created_at)}</div></div></div></div>${p.content?`<div class="post-content">${escapeHtml(p.content)}</div>`:''}${mediaHtml(p.image)}<div class="post-stats"><span>❤️ ${p.likes||0} reactions</span><span>${comments.length} comments</span></div><div class="post-actions"><button class="action-btn" onclick="toggleReactions(${p.id})">${myReact?myReact+' Like':'👍 Like'}</button><button class="action-btn" onclick="toggleComments(${p.id})">💬 Comment</button><button class="action-btn" onclick="sharePost(${p.id})">🔗 Share</button></div><div class="comments-section" id="comments-${p.id}">${comments.map(c=>`<div class="comment-item"><div style="display:flex;gap:8px;align-items:center">${avatarHtml(c.author, getInitials(c.author))}<div><div class="comment-author" onclick="viewUserProfile('${escapeHtml(c.author)}')">${escapeHtml(c.author)}</div>${escapeHtml(c.text)}</div></div></div>`).join('')}<form class="comment-form" onsubmit="addComment(event, ${p.id})"><input class="comment-input" id="comment-input-${p.id}" placeholder="Write a comment..." /><button class="btn-primary auto" type="submit">Send</button></form></div></div>`; }).join('') : '<div class="card" style="text-align:center;color:var(--muted)">No posts yet.</div>';
     const photos = userPosts.filter(p=>p.image && !p.image.startsWith('data:video'));
     document.getElementById('profilePhotosGrid').innerHTML = photos.length ? photos.map(p=>`<img src="${p.image}" />`).join('') : '<p style="color:var(--muted)">No photos yet</p>';
     switchProfileTab('posts');
