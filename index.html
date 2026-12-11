@@ -25,8 +25,8 @@
   .card { background:var(--card); border-radius:12px; padding:18px; margin-bottom:18px; box-shadow:0 1px 2px rgba(0,0,0,.08); position:relative; }
   textarea, .login-input { width:100%; border:1px solid var(--border); border-radius:10px; font-size:18px; outline:none; padding:14px; background:var(--card); color:var(--text); }
   textarea { border:none; min-height:70px; padding-top:6px; }
-  .image-preview { width:100%; max-height:300px; object-fit:cover; border-radius:8px; margin-bottom:12px; display:none; }
-  .video-preview { width:100%; max-height:300px; border-radius:8px; margin-bottom:12px; display:none; background:black; }
+  .image-preview { width:100%; height:auto; max-height:600px; object-fit:contain; border-radius:8px; margin-bottom:12px; display:none; background:#000; }
+  .video-preview { width:100%; height:auto; max-height:600px; border-radius:8px; margin-bottom:12px; display:none; background:black; }
   .composer-actions { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:12px; flex-wrap:wrap; gap:8px; }
   .composer-media { display:flex; gap:6px; }
   .file-label { color:var(--muted); font-size:16px; font-weight:700; cursor:pointer; padding:9px 12px; border-radius:8px; background:var(--bg); }
@@ -52,8 +52,8 @@
   .follow-btn.following { background:var(--bg); color:var(--text); }
   .delete-btn { background:transparent; border:none; color:var(--muted); cursor:pointer; font-size:20px; }
   .post-content { font-size:19px; line-height:1.6; margin-bottom:12px; white-space:pre-wrap; }
-  .post-image { width:100%; max-height:400px; object-fit:cover; border-radius:8px; margin-bottom:12px; }
-  .post-video { width:100%; max-height:400px; border-radius:8px; margin-bottom:12px; background:black; }
+  .post-image { width:100%; height:auto; max-height:800px; object-fit:contain; border-radius:8px; margin-bottom:12px; background:#000; display:block; cursor:zoom-in; }
+  .post-video { width:100%; height:auto; max-height:800px; border-radius:8px; margin-bottom:12px; background:black; }
   .post-stats { display:flex; justify-content:space-between; font-size:15px; color:var(--muted); padding-bottom:8px; border-bottom:1px solid var(--border); }
   .post-actions { display:flex; gap:8px; padding-top:8px; position:relative; }
   .action-btn { flex:1; background:transparent; border:none; padding:10px; border-radius:6px; font-weight:700; font-size:16px; color:var(--muted); cursor:pointer; }
@@ -77,11 +77,11 @@
   .close-btn { position:absolute; right:12px; top:8px; background:none; border:none; font-size:22px; cursor:pointer; color:var(--muted); z-index:5; }
   .live-dot { width:8px; height:8px; background:#22c55e; border-radius:50%; display:inline-block; }
   .reel { background:var(--card); border-radius:12px; overflow:hidden; margin-bottom:16px; }
-  .reel img, .reel video { width:100%; height:440px; object-fit:cover; display:block; background:black; }
+  .reel img, .reel video { width:100%; height:auto; max-height:600px; object-fit:contain; display:block; background:black; }
   .reel-info { padding:14px; } .reel-actions { display:flex; gap:16px; padding:0 14px 14px; font-weight:700; font-size:16px; color:var(--muted); }
   .market-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .market-item { background:var(--card); border-radius:10px; overflow:hidden; cursor:pointer; }
-  .market-item img { width:100%; height:150px; object-fit:cover; } .market-item div { padding:10px; }
+  .market-item img { width:100%; height:180px; object-fit:contain; background:#000; } .market-item div { padding:10px; }
   .market-price { font-weight:800; font-size:18px; } .market-title { font-size:16px; color:var(--muted); }
   .profile-cover { height:210px; background:linear-gradient(135deg,#7c3aed,#ec4899,#f59e0b); border-radius:0 0 12px 12px; position:relative; }
   .profile-cover img { width:100%; height:100%; object-fit:cover; border-radius:0 0 12px 12px; }
@@ -90,10 +90,11 @@
   .profile-tab { flex:1; padding:14px; font-weight:800; font-size:17px; cursor:pointer; color:var(--muted); border-bottom:3px solid transparent; text-align:center; }
   .profile-tab.active { color:var(--primary); border-bottom-color:var(--primary); }
   .photo-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; }
-  .photo-grid img { width:100%; height:120px; object-fit:cover; border-radius:6px; }
+  .photo-grid img { width:100%; height:130px; object-fit:cover; border-radius:6px; }
   .field-label { text-align:left; font-size:15px; font-weight:700; margin:10px 0 4px; display:block; }
   .upload-row { display:flex; gap:8px; margin-top:12px; }
   .upload-row label { flex:1; text-align:center; }
+  .full-img { max-width:100%; max-height:85vh; object-fit:contain; border-radius:8px; }
 </style>
 </head>
 <body>
@@ -110,7 +111,7 @@
     <div id="view-profile" style="display:none">
       <button class="btn-secondary" onclick="goHome()" style="margin-bottom:12px">← Back to Home</button>
       <div class="card" style="padding:0;overflow:hidden">
-        <div class="profile-cover" id="profileCover"><img id="profileCoverImg" style="display:none" /><label id="coverUploadLabel" style="display:none;position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,0.6);color:white;padding:8px 12px;border-radius:20px;font-size:14px;font-weight:700;cursor:pointer">🖼️ Change Cover<input type="file" id="coverInput" accept="image/*" /></label></div>
+        <div class="profile-cover" id="profileCover"><img id="profileCoverImg" style="display:none" /><label id="coverUploadLabel" style="display:none;position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,0.6);color:white;padding:8px 12px;border-radius:20px;font-size:14px;font-weight:700;cursor:pointer">Change Cover<input type="file" id="coverInput" accept="image/*" /></label></div>
         <div class="profile-head">
           <div class="avatar huge" id="profileViewAvatar" style="margin:0 auto">??</div>
           <h1 id="profileViewName" style="font-size:32px;margin-top:8px">Name</h1>
@@ -121,7 +122,7 @@
               <label class="file-label" style="background:var(--primary);color:white">📷 Upload New Profile Picture<input type="file" id="profilePicUploadInput" accept="image/*" /></label>
               <label class="file-label" style="background:#111827;color:white">🖼️ Upload Cover Photo<input type="file" id="coverUploadInput2" accept="image/*" /></label>
             </div>
-            <button class="btn-primary" onclick="openProfile()">✏️ Edit Profile / Bio</button>
+            <button class="btn-primary" onclick="openProfile()">Edit Profile / Bio</button>
           </div>
           <div id="otherProfileActions" style="display:none"><div style="display:flex;gap:8px;margin-top:12px"><button class="btn-primary" id="profileViewFollowBtn" onclick="followFromProfile()" style="flex:1;margin:0">Follow</button><button class="btn-secondary" onclick="alert('Message coming soon!')">Message</button></div></div>
           <div class="profile-tabs"><div class="profile-tab active" id="ptab-posts" onclick="switchProfileTab('posts')">Posts</div><div class="profile-tab" id="ptab-about" onclick="switchProfileTab('about')">About</div><div class="profile-tab" id="ptab-photos" onclick="switchProfileTab('photos')">Photos</div></div>
@@ -142,6 +143,7 @@
 <label class="field-label">Profile Picture</label><label class="file-label" style="display:block;text-align:center;border:1px dashed var(--border);padding:10px;border-radius:8px">Change Profile Picture<input type="file" id="profilePicInput" accept="image/*" /></label>
 <button class="btn-primary" onclick="saveProfile()">Save My Profile</button></div></div>
 <div class="modal" id="storyModal"><div class="modal-card" style="padding:0;overflow:hidden"><button class="close-btn" onclick="closeStory()">X</button><img id="storyViewImg" style="width:100%;height:480px;object-fit:cover" /><div style="padding:14px;text-align:left"><b id="storyViewName"></b><p id="storyViewText" style="color:var(--muted);font-size:16px"></p></div></div></div>
+<div class="modal" id="fullImageModal"><div class="modal-card" style="max-width:600px;background:#000;padding:10px"><button class="close-btn" onclick="document.getElementById('fullImageModal').classList.remove('open')" style="color:white">X</button><img id="fullImageView" class="full-img" /></div></div>
 <script>
   const SUPABASE_URL = "https://gepadssuhmqbovorkwcx.supabase.co";
   const SUPABASE_KEY = "sb_publishable_8Q_Gt9k0rg12qcz_gbjflw_0tjqBmwb";
@@ -164,7 +166,8 @@
   function getUserPic(name){ if(currentUser && name===currentUser.name && currentUser.profilePic) return currentUser.profilePic; if(name==="Sarah Jenkins") return "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80"; if(name==="Alex Rivera") return "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80"; return null; }
   function getUserCover(name){ if(currentUser && name===currentUser.name && currentUser.coverPic) return currentUser.coverPic; return null; }
   function avatarHtml(name, initials){ let pic = getUserPic(name); if(pic) return '<div class="avatar" onclick="viewUserProfile(\''+escapeHtml(name)+'\')"><img src="'+pic+'" /></div>'; return '<div class="avatar" onclick="viewUserProfile(\''+escapeHtml(name)+'\')">'+escapeHtml(initials||"??")+'</div>'; }
-  function mediaHtml(url){ if(!url) return ""; if(url.indexOf("data:video")===0 || url.endsWith(".mp4") || url.endsWith(".mov")) return '<video src="'+url+'" class="post-video" controls playsinline></video>'; return '<img src="'+url+'" class="post-image" />'; }
+  function openFullImage(src){ document.getElementById("fullImageView").src=src; document.getElementById("fullImageModal").classList.add("open"); }
+  function mediaHtml(url){ if(!url) return ""; if(url.indexOf("data:video")===0 || url.endsWith(".mp4") || url.endsWith(".mov")) return '<video src="'+url+'" class="post-video" controls playsinline></video>'; return '<img src="'+url+'" class="post-image" onclick="openFullImage(\''+url+'\')" />'; }
   function toggleDark(){ document.body.classList.toggle("dark"); localStorage.setItem("funbook_dark", document.body.classList.contains("dark")?"1":"0"); }
   if(localStorage.getItem("funbook_dark")==="1") document.body.classList.add("dark");
   function forceReset(){ if(confirm("Reset login?")){ localStorage.removeItem("funbook_user"); localStorage.removeItem("funbook_reactions"); location.reload(); } }
@@ -243,7 +246,7 @@
     let photos = [];
     for(let i=0;i<userPosts.length;i++){ if(userPosts[i].image && userPosts[i].image.indexOf("data:video")!==0) photos.push(userPosts[i].image); }
     let photosHtml = "";
-    if(photos.length===0){ photosHtml='<p style="color:var(--muted)">No photos yet</p>'; } else { for(let i=0;i<photos.length;i++){ photosHtml += '<img src="'+photos[i]+'" />'; } }
+    if(photos.length===0){ photosHtml='<p style="color:var(--muted)">No photos yet</p>'; } else { for(let i=0;i<photos.length;i++){ photosHtml += '<img src="'+photos[i]+'" onclick="openFullImage(\''+photos[i]+'\')" style="cursor:zoom-in" />'; } }
     document.getElementById("profilePhotosGrid").innerHTML = photosHtml;
     switchProfileTab("posts");
     window.scrollTo({top:0, behavior:"smooth"});
@@ -255,7 +258,7 @@
   function renderStories(){ let row=document.getElementById("storiesRow"); let myPic = currentUser.profilePic || ""; let addStoryBg = myPic ? '<img src="'+myPic+'" />' : ""; let h = '<label class="story add">'+addStoryBg+'<div class="plus">+</div><span>Add Story</span><input type="file" id="storyInput" accept="image/*" style="display:none" /></label>'; for(let i=0;i<stories.length;i++){ let s=stories[i]; let sp=getUserPic(s.name); let av = sp ? '<div class="story-avatar avatar" onclick="event.stopPropagation();viewUserProfile(\''+escapeHtml(s.name)+'\')"><img src="'+sp+'" /></div>' : '<div class="story-avatar avatar" onclick="event.stopPropagation();viewUserProfile(\''+escapeHtml(s.name)+'\')">'+escapeHtml(s.initials||"??")+'</div>'; h += '<div class="story" onclick="viewStory('+i+')"><img src="'+s.img+'" />'+av+'<div class="story-name" onclick="event.stopPropagation();viewUserProfile(\''+escapeHtml(s.name)+'\')">'+escapeHtml(s.name)+'</div></div>'; } row.innerHTML=h; let inp=document.getElementById("storyInput"); if(inp) inp.addEventListener("change",function(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ stories.unshift({name:currentUser.name, initials:currentUser.initials, img:r.result, text:"My new story!"}); localStorage.setItem("funbook_stories", JSON.stringify(stories)); renderStories(); alert("Story posted!"); }; r.readAsDataURL(f); }); }
   function viewStory(i){ let s=stories[i]; document.getElementById("storyViewImg").src=s.img; document.getElementById("storyViewName").textContent=s.name; document.getElementById("storyViewText").textContent=s.text||""; document.getElementById("storyModal").classList.add("open"); }
   function closeStory(){ document.getElementById("storyModal").classList.remove("open"); }
-  function renderReels(){ let h=""; for(let i=0;i<reels.length;i++){ let r=reels[i]; let media = r.isVideo ? '<video src="'+r.img+'" controls playsinline></video>' : '<img src="'+r.img+'" />'; h += '<div class="reel">'+media+'<div class="reel-info"><div style="display:flex;gap:8px;align-items:center">'+avatarHtml(r.name, getInitials(r.name))+'<b onclick="viewUserProfile(\''+escapeHtml(r.name)+'\')" style="cursor:pointer;color:var(--primary)">'+escapeHtml(r.name)+'</b></div><p style="color:var(--muted);font-size:16px;margin-top:6px">'+escapeHtml(r.caption)+'</p></div><div class="reel-actions"><span onclick="likeReel('+i+')">Like '+r.likes+'</span><span>Comment</span><span>Share</span></div></div>'; } document.getElementById("reelsFeed").innerHTML=h; }
+  function renderReels(){ let h=""; for(let i=0;i<reels.length;i++){ let r=reels[i]; let media = r.isVideo ? '<video src="'+r.img+'" controls playsinline></video>' : '<img src="'+r.img+'" onclick="openFullImage(\''+r.img+'\')" style="cursor:zoom-in" />'; h += '<div class="reel">'+media+'<div class="reel-info"><div style="display:flex;gap:8px;align-items:center">'+avatarHtml(r.name, getInitials(r.name))+'<b onclick="viewUserProfile(\''+escapeHtml(r.name)+'\')" style="cursor:pointer;color:var(--primary)">'+escapeHtml(r.name)+'</b></div><p style="color:var(--muted);font-size:16px;margin-top:6px">'+escapeHtml(r.caption)+'</p></div><div class="reel-actions"><span onclick="likeReel('+i+')">Like '+r.likes+'</span><span>Comment</span><span>Share</span></div></div>'; } document.getElementById("reelsFeed").innerHTML=h; }
   function likeReel(i){ reels[i].likes++; localStorage.setItem("funbook_reels", JSON.stringify(reels)); renderReels(); }
   let reelTempImg=null; let reelIsVideo=false; document.getElementById("reelInput").addEventListener("change",function(e){ let f=e.target.files[0]; if(!f) return; reelIsVideo = f.type.indexOf("video/")===0; let r=new FileReader(); r.onload=function(){ reelTempImg=r.result; alert("Reel ready! Write caption and tap Post Reel"); }; r.readAsDataURL(f); });
   function addReel(){ let cap=document.getElementById("reelText").value.trim(); if(!reelTempImg && !cap) return alert("Add photo/video + caption"); reels.unshift({name:currentUser.name, caption:cap||"My new Reel", img:reelTempImg||"https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80", likes:0, isVideo:reelIsVideo}); localStorage.setItem("funbook_reels", JSON.stringify(reels)); document.getElementById("reelText").value=""; reelTempImg=null; reelIsVideo=false; renderReels(); alert("Reel posted!"); }
