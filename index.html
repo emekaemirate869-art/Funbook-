@@ -3,41 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Social MVP Prototype</title>
+  <title>Funbook - Connect With Friends</title>
   <style>
     :root {
-      --bg: #f0f2f5;
-      --card: #ffffff;
-      --primary: #1877f2;
-      --primary-hover: #166fe5;
-      --text: #050505;
-      --muted: #65676b;
-      --border: #dddfe2;
-      --like: #e0245e;
+      --bg: #f0f2f5; --card: #ffffff; --primary: #7c3aed; --primary-hover: #6d28d9;
+      --text: #050505; --muted: #65676b; --border: #dddfe2; --like: #e0245e;
     }
+    body.dark { --bg: #18191a; --card: #242526; --text: #e4e6eb; --muted: #b0b3b8; --border: #3a3b3c; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     body { background-color: var(--bg); color: var(--text); padding-bottom: 60px; }
     header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 20px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
-    .logo { font-size: 22px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+    .logo { font-size: 24px; font-weight: 900; color: var(--primary); letter-spacing: -0.5px; }
+    .logo span { color: var(--text); }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .icon-btn { background: var(--bg); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; }
     .user-badge { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
     .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; flex-shrink: 0; }
     .container { max-width: 540px; margin: 20px auto; padding: 0 12px; }
     .card { background: var(--card); border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
     .composer-top { display: flex; gap: 12px; margin-bottom: 12px; }
-    textarea { width: 100%; border: none; resize: none; font-size: 15px; outline: none; min-height: 60px; padding-top: 6px; }
+    textarea { width: 100%; border: none; resize: none; font-size: 15px; outline: none; min-height: 60px; padding-top: 6px; background: transparent; color: var(--text); }
     .image-preview { width: 100%; max-height: 280px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; display: none; }
     .composer-actions { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px; }
     .file-label { color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
-    .file-label:hover { background: var(--bg); }
     input[type="file"] { display: none; }
     button.btn-primary { background: var(--primary); color: white; border: none; padding: 8px 18px; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; }
-    button.btn-primary:hover { background: var(--primary-hover); }
     .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .post-author { display: flex; align-items: center; gap: 10px; }
     .author-name { font-weight: 700; font-size: 15px; }
     .post-time { font-size: 12px; color: var(--muted); }
     .post-top-right { display: flex; gap: 8px; align-items: center; }
-    .follow-btn { background: #e7f3ff; color: var(--primary); border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .follow-btn { background: #ede9fe; color: var(--primary); border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
     .follow-btn.following { background: var(--bg); color: var(--text); }
     .delete-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px 8px; }
     .post-content { font-size: 15px; line-height: 1.45; margin-bottom: 12px; white-space: pre-wrap; word-break: break-word; }
@@ -52,166 +48,91 @@
     .comment-item { background: var(--bg); padding: 8px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; }
     .comment-author { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
     .comment-form { display: flex; gap: 8px; margin-top: 8px; }
-    .comment-input { flex: 1; border: 1px solid var(--border); border-radius: 20px; padding: 8px 14px; font-size: 14px; outline: none; }
+    .comment-input { flex: 1; border: 1px solid var(--border); border-radius: 20px; padding: 8px 14px; font-size: 14px; outline: none; background: var(--card); color: var(--text); }
     .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 20px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="logo">socialMVP</div>
-    <div class="user-badge"><div class="avatar">ME</div><span>You (@dev_user)</span></div>
+    <div class="logo">Fun<span>book</span></div>
+    <div class="header-right">
+      <button class="icon-btn" onclick="toggleDark()" title="Dark Mode">🌙</button>
+      <div class="user-badge"><div class="avatar">ME</div><span>You (@dev_user)</span></div>
+    </div>
   </header>
-
   <div class="container">
     <div class="card">
-      <div class="composer-top">
-        <div class="avatar">ME</div>
-        <textarea id="postText" placeholder="What's on your mind?"></textarea>
-      </div>
+      <div class="composer-top"><div class="avatar">ME</div><textarea id="postText" placeholder="What's on your mind? Share it on Funbook..."></textarea></div>
       <img id="imagePreview" class="image-preview" alt="Preview" />
-      <div class="composer-actions">
-        <label class="file-label">📷 Add Photo<input type="file" id="imageInput" accept="image/*" /></label>
-        <button class="btn-primary" id="publishBtn">Post</button>
-      </div>
+      <div class="composer-actions"><label class="file-label">📷 Add Photo<input type="file" id="imageInput" accept="image/*" /></label><button class="btn-primary" id="publishBtn">Post to Funbook</button></div>
     </div>
     <div id="feed"></div>
   </div>
-
   <script>
     const currentUser = { id: 'u1', name: 'You', username: 'dev_user', initials: 'ME' };
     let selectedImageBase64 = null;
-
     const defaultPosts = [
-      {
-        id: 1, authorId: 'u2', authorName: 'Sarah Jenkins', initials: 'SJ', time: '2h ago',
-        content: 'Just launched our new MVP prototype! Keeping the interface clean and fast before moving over to mobile. 🚀',
-        image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80',
-        likes: 14, isLiked: false, isFollowing: false,
-        comments: [{ author: 'Alex Rivera', text: 'Looks super clean! Great start.' }]
-      },
-      {
-        id: 2, authorId: 'u3', authorName: 'Alex Rivera', initials: 'AR', time: '5h ago',
-        content: 'Coffee + coding session this morning. What stack is everyone building with today?',
-        image: null, likes: 8, isLiked: true, isFollowing: true, comments: []
-      }
+      { id: 1, authorId: 'u2', authorName: 'Sarah Jenkins', initials: 'SJ', time: '2h ago', content: 'Just launched our new MVP prototype! Keeping the interface clean and fast before moving over to mobile. 🚀', image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80', likes: 14, isLiked: false, isFollowing: false, comments: [{ author: 'Alex Rivera', text: 'Looks super clean! Great start.' }] },
+      { id: 2, authorId: 'u3', authorName: 'Alex Rivera', initials: 'AR', time: '5h ago', content: 'Coffee + coding session this morning. What stack is everyone building with today?', image: null, likes: 8, isLiked: true, isFollowing: true, comments: [] }
     ];
-
-    // Load from localStorage or use default
     let posts = [];
-    try {
-      const saved = localStorage.getItem('socialMVP_posts');
-      posts = saved ? JSON.parse(saved) : defaultPosts;
-    } catch(e) { posts = defaultPosts; }
-
-    function savePosts() { localStorage.setItem('socialMVP_posts', JSON.stringify(posts)); }
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-
+    try { const saved = localStorage.getItem('funbook_posts'); posts = saved ? JSON.parse(saved) : defaultPosts; } catch(e) { posts = defaultPosts; }
+    function savePosts() { localStorage.setItem('funbook_posts', JSON.stringify(posts)); }
+    function escapeHtml(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function toggleDark() { document.body.classList.toggle('dark'); localStorage.setItem('funbook_dark', document.body.classList.contains('dark') ? '1' : '0'); }
+    if (localStorage.getItem('funbook_dark') === '1') document.body.classList.add('dark');
     const postText = document.getElementById('postText');
     const imageInput = document.getElementById('imageInput');
     const imagePreview = document.getElementById('imagePreview');
     const publishBtn = document.getElementById('publishBtn');
     const feedEl = document.getElementById('feed');
-
     imageInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        selectedImageBase64 = reader.result;
-        imagePreview.src = selectedImageBase64;
-        imagePreview.style.display = 'block';
-      };
+      reader.onload = () => { selectedImageBase64 = reader.result; imagePreview.src = selectedImageBase64; imagePreview.style.display = 'block'; };
       reader.readAsDataURL(file);
     });
-
     publishBtn.addEventListener('click', () => {
-      const text = postText.value.trim();
-      if (!text && !selectedImageBase64) return;
-      const newPost = {
-        id: Date.now(), authorId: currentUser.id, authorName: currentUser.name,
-        initials: currentUser.initials, time: 'Just now', content: text,
-        image: selectedImageBase64, likes: 0, isLiked: false, isFollowing: false, comments: []
-      };
-      posts.unshift(newPost);
-      savePosts();
-      postText.value = '';
-      selectedImageBase64 = null;
-      imageInput.value = '';
-      imagePreview.style.display = 'none';
-      renderFeed();
+      const text = postText.value.trim(); if (!text && !selectedImageBase64) return;
+      posts.unshift({ id: Date.now(), authorId: currentUser.id, authorName: currentUser.name, initials: currentUser.initials, time: 'Just now', content: text, image: selectedImageBase64, likes: 0, isLiked: false, isFollowing: false, comments: [] });
+      savePosts(); postText.value = ''; selectedImageBase64 = null; imageInput.value = ''; imagePreview.style.display = 'none'; renderFeed();
     });
-
-    function toggleLike(postId) {
-      const post = posts.find(p => p.id === postId);
-      if (!post) return;
-      post.isLiked = !post.isLiked;
-      post.likes += post.isLiked ? 1 : -1;
-      savePosts(); renderFeed();
-    }
-    function toggleFollow(authorId) {
-      posts.forEach(p => { if (p.authorId === authorId) p.isFollowing = !p.isFollowing; });
-      savePosts(); renderFeed();
-    }
-    function toggleComments(postId) {
-      const section = document.getElementById(`comments-${postId}`);
-      if (section) section.classList.toggle('open');
-    }
-    function deletePost(postId) {
-      if (!confirm('Delete this post?')) return;
-      posts = posts.filter(p => p.id !== postId);
-      savePosts(); renderFeed();
+    function toggleLike(postId) { const post = posts.find(p => p.id === postId); if (!post) return; post.isLiked = !post.isLiked; post.likes += post.isLiked ? 1 : -1; savePosts(); renderFeed(); }
+    function toggleFollow(authorId) { posts.forEach(p => { if (p.authorId === authorId) p.isFollowing = !p.isFollowing; }); savePosts(); renderFeed(); }
+    function toggleComments(postId) { const s = document.getElementById(`comments-${postId}`); if (s) s.classList.toggle('open'); }
+    function deletePost(postId) { if (!confirm('Delete this post?')) return; posts = posts.filter(p => p.id !== postId); savePosts(); renderFeed(); }
+    function sharePost(postId) {
+      const post = posts.find(p => p.id === postId); if (!post) return;
+      const text = `Funbook - ${post.authorName}: ${post.content} - Check it: ${location.href}`;
+      if (navigator.share) { navigator.share({ title: 'Funbook', text: text, url: location.href }); }
+      else { navigator.clipboard.writeText(text); alert('Link copied! Share am for WhatsApp!'); }
     }
     function addComment(e, postId) {
-      e.preventDefault();
-      const input = document.getElementById(`comment-input-${postId}`);
-      const text = input.value.trim();
-      if (!text) return;
-      const post = posts.find(p => p.id === postId);
-      if (!post) return;
-      post.comments.push({ author: currentUser.name, text: text });
-      savePosts(); renderFeed();
-      // Keep comments open after render
-      const section = document.getElementById(`comments-${postId}`);
-      if (section) section.classList.add('open');
+      e.preventDefault(); const input = document.getElementById(`comment-input-${postId}`); const text = input.value.trim(); if (!text) return;
+      const post = posts.find(p => p.id === postId); if (!post) return;
+      post.comments.push({ author: currentUser.name, text: text }); savePosts(); renderFeed();
+      const s = document.getElementById(`comments-${postId}`); if (s) s.classList.add('open');
     }
-
     function renderFeed() {
-      if (!posts.length) {
-        feedEl.innerHTML = `<div class="card empty">No posts yet. Be the first to post! 👆</div>`;
-        return;
-      }
+      if (!posts.length) { feedEl.innerHTML = `<div class="card empty">No posts yet. Be the first to post on Funbook! 👆</div>`; return; }
       feedEl.innerHTML = posts.map(post => `
         <div class="card">
-          <div class="post-header">
-            <div class="post-author">
-              <div class="avatar">${escapeHtml(post.initials)}</div>
-              <div><div class="author-name">${escapeHtml(post.authorName)}</div><div class="post-time">${escapeHtml(post.time)}</div></div>
-            </div>
-            <div class="post-top-right">
-              ${post.authorId !== currentUser.id ? `<button class="follow-btn ${post.isFollowing ? 'following' : ''}" onclick="toggleFollow('${post.authorId}')">${post.isFollowing ? 'Following' : 'Follow'}</button>` : ''}
-              ${post.authorId === currentUser.id ? `<button class="delete-btn" onclick="deletePost(${post.id})" title="Delete">⋯</button>` : ''}
-            </div>
-          </div>
+          <div class="post-header"><div class="post-author"><div class="avatar">${escapeHtml(post.initials)}</div><div><div class="author-name">${escapeHtml(post.authorName)}</div><div class="post-time">${escapeHtml(post.time)}</div></div></div>
+          <div class="post-top-right">${post.authorId !== currentUser.id ? `<button class="follow-btn ${post.isFollowing ? 'following' : ''}" onclick="toggleFollow('${post.authorId}')">${post.isFollowing ? 'Following' : 'Follow'}</button>` : ''}${post.authorId === currentUser.id ? `<button class="delete-btn" onclick="deletePost(${post.id})">⋯</button>` : ''}</div></div>
           ${post.content ? `<div class="post-content">${escapeHtml(post.content)}</div>` : ''}
           ${post.image ? `<img src="${post.image}" class="post-image" alt="Post image" />` : ''}
           <div class="post-stats"><span>❤️ ${post.likes} likes</span><span>${post.comments.length} comments</span></div>
           <div class="post-actions">
             <button class="action-btn ${post.isLiked ? 'liked' : ''}" onclick="toggleLike(${post.id})">${post.isLiked ? '❤️ Liked' : '🤍 Like'}</button>
             <button class="action-btn" onclick="toggleComments(${post.id})">💬 Comment</button>
+            <button class="action-btn" onclick="sharePost(${post.id})">🔗 Share</button>
           </div>
           <div class="comments-section" id="comments-${post.id}">
             ${post.comments.map(c => `<div class="comment-item"><div class="comment-author">${escapeHtml(c.author)}</div>${escapeHtml(c.text)}</div>`).join('')}
-            <form class="comment-form" onsubmit="addComment(event, ${post.id})">
-              <input class="comment-input" id="comment-input-${post.id}" placeholder="Write a comment..." />
-              <button class="btn-primary" type="submit">Send</button>
-            </form>
+            <form class="comment-form" onsubmit="addComment(event, ${post.id})"><input class="comment-input" id="comment-input-${post.id}" placeholder="Write a comment..." /><button class="btn-primary" type="submit">Send</button></form>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
-
     renderFeed();
   </script>
 </body>
