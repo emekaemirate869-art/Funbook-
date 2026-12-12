@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Funbook - Facebook</title>
+<title>Funbook - Facebook + AI</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -12,8 +12,10 @@ header{background:#fff;padding:10px 12px;position:sticky;top:0;z-index:100;displ
 .logo{font-size:26px;font-weight:900;color:#7c3aed}.logo span{color:#050505}
 .icon-btn{background:#f0f2f5;border:none;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px;position:relative}
 .badge{position:absolute;top:-4px;right:-4px;background:red;color:#fff;font-size:10px;padding:2px 5px;border-radius:10px}
-.avatar{width:36px;height:36px;border-radius:50%;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;overflow:hidden}
+.avatar{width:38px;height:38px;border-radius:50%;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;overflow:hidden;cursor:pointer}
 .avatar img{width:100%;height:100%;object-fit:cover}
+.click-name{cursor:pointer;color:#050505}
+.click-name:hover{color:#7c3aed;text-decoration:underline}
 .container{max-width:560px;margin:14px auto;padding:0 10px}
 .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
@@ -22,26 +24,37 @@ header{background:#fff;padding:10px 12px;position:sticky;top:0;z-index:100;displ
 textarea,input{width:100%;border:1px solid #ddd;border-radius:10px;padding:11px;font-size:15px;outline:none;background:#fff}
 textarea{border:none;min-height:50px;padding:6px 0}
 .btn{background:#7c3aed;color:#fff;border:none;padding:11px;border-radius:8px;font-weight:700;width:100%;cursor:pointer;margin-top:10px}
-.btn.auto{width:auto;margin:0;padding:8px 14px}
+.btn.auto{width:auto;margin:0;padding:9px 15px}
+.btn.follow{background:#7c3aed;color:#fff;padding:7px 16px;border-radius:20px;font-size:13px;font-weight:800}
+.btn.following{background:#e4e6eb;color:#000;padding:7px 16px;border-radius:20px;font-size:13px;font-weight:800}
+.btn.ai{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border:none;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
 .post-h{display:flex;gap:10px;align-items:center;margin-bottom:10px}
 .post-h b{font-size:15px}.muted{font-size:12px;color:#65676b}
-.post-img{width:100%;max-height:380px;object-fit:cover;border-radius:10px;margin:8px 0}
+.post-img{width:100%;height:auto;max-height:none;object-fit:contain;border-radius:10px;margin:8px 0;cursor:zoom-in;background:#000}
 .actions{display:flex;gap:6px;border-top:1px solid #eee;padding-top:8px;margin-top:8px}
-.actions button{flex:1;border:none;background:#f0f2f5;padding:8px;border-radius:8px;font-weight:600;cursor:pointer}
+.actions button{flex:1;border:none;background:#f0f2f5;padding:9px;border-radius:8px;font-weight:600;cursor:pointer}
 .stories{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
 .story{min-width:110px;height:170px;border-radius:12px;background:#ddd;position:relative;overflow:hidden;cursor:pointer;flex-shrink:0}
 .story img{width:100%;height:100%;object-fit:cover}
 .story span{position:absolute;bottom:8px;left:8px;color:#fff;font-weight:700;font-size:12px;text-shadow:0 1px 4px #000}
 .story .add{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#7c3aed}
 .market-item{display:flex;gap:12px;margin-bottom:12px;border-bottom:1px solid #eee;padding-bottom:12px}
-.market-item img{width:90px;height:90px;object-fit:cover;border-radius:10px}
+.market-item img{width:90px;height:90px;object-fit:cover;border-radius:10px;cursor:zoom-in}
 .notif{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
 .reel{margin-bottom:14px}.reel video{width:100%;border-radius:12px;background:#000}
 .hidden{display:none!important}
-.chip{background:#f0f2f5;padding:6px 10px;border-radius:20px;font-size:13px;cursor:pointer;border:none}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:100}
 .bottom button{flex:1;border:none;background:none;padding:12px 4px;font-size:22px;cursor:pointer}
 .bottom button.active{color:#7c3aed}
+/* PROFILE MODAL + FULL IMAGE */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.modal img{max-width:100%;max-height:80vh;border-radius:12px;object-fit:contain}
+.modal .close{position:absolute;top:14px;right:16px;background:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}
+.profile-sheet{position:fixed;inset:0;background:#f0f2f5;z-index:998;overflow-y:auto;padding-bottom:80px}
+.profile-cover{height:160px;background:linear-gradient(135deg,#7c3aed,#ec4899);position:relative}
+.profile-cover button{position:absolute;top:12px;left:12px;background:#fff;border:none;padding:8px 14px;border-radius:20px;font-weight:700;cursor:pointer}
+.ai-box{background:#f3e8ff;border:1px solid #d8b4fe;border-radius:12px;padding:12px;margin-top:10px}
+.ai-chip{background:#fff;border:1px solid #d8b4fe;padding:7px 10px;border-radius:20px;font-size:12px;cursor:pointer;margin:4px 4px 0 0}
 </style>
 </head>
 <body>
@@ -49,21 +62,23 @@ textarea{border:none;min-height:50px;padding:6px 0}
 <div class="logo">Fun<span>book</span></div>
 <div style="display:flex;gap:8px;align-items:center">
 <button class="icon-btn" onclick="showTab('notifications')">🔔<span class="badge" id="notifBadge" style="display:none">•</span></button>
-<div class="avatar" id="topAvatar">?</div>
+<div class="avatar" id="topAvatar" onclick="openProfile(me.name)">?</div>
 </div>
 </header>
 
 <div class="container">
 <div id="loginCard" class="card" style="text-align:center;padding:28px 16px">
-<h1 style="color:#7c3aed;font-size:34px">Funbook</h1>
-<p style="color:#65676b;margin:8px 0 14px">Real Facebook - Posts, Stories, Market, Reels, Chat</p>
+<h1 style="color:#7c3aed;font-size:34px">Funbook ✨ AI</h1>
+<p style="color:#65676b;margin:8px 0 14px">Facebook + AI - Posts, Stories, Market, Reels, Chat</p>
 <input id="loginName" placeholder="Enter your name e.g Emeka" />
 <button class="btn" onclick="login()">Join Funbook →</button>
-<p class="muted" style="margin-top:10px" id="loginStatus">Just your name, no password</p>
 </div>
 
 <div id="app" class="hidden">
-<div class="tabs" id="topTabs">
+<div style="display:flex;gap:6px;margin-bottom:10px"><input id="searchInput" placeholder="🔍 Search people, posts..." oninput="aiSearch(this.value)" style="flex:1" /><button class="btn ai auto" onclick="aiSearch(document.getElementById('searchInput').value)">✨ AI Search</button></div>
+<div id="searchResults"></div>
+
+<div class="tabs">
 <button class="tab active" onclick="showTab('feed',this)">🏠 Feed</button>
 <button class="tab" onclick="showTab('friends',this)">👥 Friends</button>
 <button class="tab" onclick="showTab('marketplace',this)">🛒 Market</button>
@@ -73,17 +88,13 @@ textarea{border:none;min-height:50px;padding:6px 0}
 <button class="tab" onclick="showTab('profile',this)">👤 Profile</button>
 </div>
 
-<!-- FEED -->
 <div id="tab-feed">
+<div class="card"><div class="stories" id="storiesRow"></div></div>
 <div class="card">
-<div class="stories" id="storiesRow">
-<div class="story" onclick="addStory()"><div style="background:#7c3aed;height:100%;display:flex;align-items:center;justify-content:center"><div class="add">+</div></div><span>Create Story</span></div>
-</div>
-</div>
-<div class="card">
-<div style="display:flex;gap:10px"><div class="avatar" id="myAvatar">ME</div><textarea id="postText" placeholder="What's on your mind?"></textarea></div>
-<img id="postImgPrev" style="width:100%;border-radius:10px;display:none;margin-top:10px" />
-<div style="display:flex;justify-content:space-between;margin-top:10px">
+<div style="display:flex;gap:10px"><div class="avatar" id="myAvatar" onclick="openProfile(me.name)">ME</div><textarea id="postText" placeholder="What's on your mind?"></textarea></div>
+<div class="ai-box"><b>✨ AI Assistant</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="ai-chip" onclick="aiCaption('funny')">😂 Make it Funny</button><button class="ai-chip" onclick="aiCaption('inspirational')">💪 Inspirational</button><button class="ai-chip" onclick="aiCaption('love')">❤️ Love</button><button class="ai-chip" onclick="aiCaption('business')">💼 Business</button><button class="ai-chip" onclick="aiImprove()">✨ Improve My Post</button></div><div id="aiSuggest" style="margin-top:8px;font-size:13px;color:#6d28d9"></div></div>
+<img id="postImgPrev" style="width:100%;height:auto;border-radius:10px;display:none;margin-top:10px" onclick="openFullImage(this.src)" />
+<div style="display:flex;justify-content:space-between;margin-top:10px;align-items:center">
 <label style="cursor:pointer;font-weight:600;color:#65676b">📷 Photo<input type="file" id="postImg" accept="image/*" style="display:none" /></label>
 <button class="btn auto" onclick="publishPost()">Post</button>
 </div>
@@ -91,33 +102,15 @@ textarea{border:none;min-height:50px;padding:6px 0}
 <div id="feed"></div>
 </div>
 
-<!-- FRIENDS -->
-<div id="tab-friends" class="hidden"><div class="card"><h3>👥 People on Funbook</h3><p class="muted">Tap Follow to add friend</p><div id="peopleList" style="margin-top:12px"></div></div></div>
-
-<!-- MARKET -->
+<div id="tab-friends" class="hidden"><div class="card"><h3>👥 People on Funbook</h3><p class="muted">Tap name to see profile • Tap Follow</p><div id="peopleList" style="margin-top:12px"></div></div></div>
 <div id="tab-marketplace" class="hidden">
-<div class="card"><h3>🛒 Sell Something</h3><input id="mTitle" placeholder="Title e.g iPhone 13" style="margin:8px 0" /><input id="mPrice" placeholder="Price e.g ₦350,000" style="margin-bottom:8px" /><input id="mImg" placeholder="Image URL (paste link)" style="margin-bottom:8px" /><input id="mDesc" placeholder="Description" /><button class="btn" onclick="addMarket()">Post for Sale</button></div>
+<div class="card"><h3>🛒 Sell Something</h3><input id="mTitle" placeholder="Title e.g iPhone 13" style="margin:8px 0" /><input id="mPrice" placeholder="Price e.g ₦350,000" style="margin-bottom:8px" /><input id="mImg" placeholder="Image URL" style="margin-bottom:8px" /><input id="mDesc" placeholder="Description" /><button class="btn" onclick="addMarket()">Post for Sale</button><button class="btn ai" style="width:100%;margin-top:8px" onclick="aiMarketDesc()">✨ AI Write Description For Me</button></div>
 <div class="card"><h3>Marketplace</h3><div id="marketList" style="margin-top:10px"></div></div>
 </div>
-
-<!-- REELS -->
-<div id="tab-reels" class="hidden">
-<div class="card"><h3>🎬 Post Reel</h3><input id="rUrl" placeholder="Video URL .mp4 link" style="margin:8px 0" /><input id="rCap" placeholder="Caption" /><button class="btn" onclick="addReel()">Post Reel</button></div>
-<div id="reelsList"></div>
-</div>
-
-<!-- MESSAGES -->
-<div id="tab-messages" class="hidden">
-<div class="card"><h3>💬 Messages</h3><input id="msgTo" placeholder="To who? Enter name" style="margin:8px 0" /><input id="msgText" placeholder="Type message..." /><button class="btn" onclick="sendMsg()">Send Message</button></div>
-<div class="card"><div id="msgList"></div></div>
-</div>
-
-<!-- NOTIFICATIONS -->
+<div id="tab-reels" class="hidden"><div class="card"><h3>🎬 Post Reel</h3><input id="rUrl" placeholder="Video URL .mp4 link" style="margin:8px 0" /><input id="rCap" placeholder="Caption" /><button class="btn" onclick="addReel()">Post Reel</button></div><div id="reelsList"></div></div>
+<div id="tab-messages" class="hidden"><div class="card"><h3>💬 Messages</h3><input id="msgTo" placeholder="To who? Enter name" style="margin:8px 0" /><input id="msgText" placeholder="Type message..." /><div style="display:flex;gap:6px;margin-top:8px"><button class="btn ai auto" onclick="aiReply()">✨ AI Reply</button><button class="btn auto" onclick="sendMsg()">Send Message</button></div><div id="aiReplyBox" style="margin-top:8px;font-size:13px"></div></div><div class="card"><div id="msgList"></div></div></div>
 <div id="tab-notifications" class="hidden"><div class="card"><h3>🔔 Notifications</h3><div id="notifList"></div></div></div>
-
-<!-- PROFILE -->
-<div id="tab-profile" class="hidden"><div class="card" style="text-align:center"><div class="avatar" id="profAvatar" style="width:80px;height:80px;font-size:28px;margin:0 auto">ME</div><h2 id="profName" style="margin-top:10px">Me</h2><p class="muted" id="profStats">Funbook Member</p><button class="btn" onclick="logout()" style="background:#eee;color:#000">Logout / Switch Account</button></div><div class="card"><h3>My Posts</h3><div id="myPosts"></div></div></div>
-
+<div id="tab-profile" class="hidden"><div class="card" style="text-align:center"><div class="avatar" id="profAvatar" style="width:80px;height:80px;font-size:28px;margin:0 auto" onclick="openProfile(me.name)">ME</div><h2 id="profName" style="margin-top:10px">Me</h2><p class="muted" id="profBio">Funbook Member - Tap AI to make cool bio</p><button class="btn ai auto" onclick="aiBio()">✨ AI Make My Bio</button><p class="muted" id="profStats" style="margin-top:8px"></p><button class="btn" onclick="logout()" style="background:#eee;color:#000">Logout / Switch Account</button></div><div class="card"><h3>My Posts</h3><div id="myPosts"></div></div></div>
 </div>
 </div>
 
@@ -130,36 +123,69 @@ textarea{border:none;min-height:50px;padding:6px 0}
 <button onclick="showTab('profile',null,this)">👤</button>
 </div>
 
+<!-- FULL IMAGE VIEWER -->
+<div id="imgModal" class="modal hidden"><button class="close" onclick="closeModal()">✕</button><img id="fullImg" src="" /><p style="color:#fff;margin-top:10px">Tap ✕ to close • Pinch to zoom</p></div>
+
+<!-- PROFILE PAGE -->
+<div id="profilePage" class="profile-sheet hidden">
+<div class="profile-cover"><button onclick="closeProfile()">← Back</button></div>
+<div style="max-width:560px;margin:-50px auto 0;padding:0 12px">
+<div class="card" style="text-align:center;padding-top:20px"><div class="avatar" id="viewAvatar" style="width:90px;height:90px;font-size:30px;margin:0 auto">?</div><h2 id="viewName" style="margin-top:10px">Name</h2><p class="muted" id="viewBio">Funbook Member</p><p class="muted" id="viewStats" style="margin:8px 0"></p><div style="display:flex;gap:8px;justify-content:center"><button id="viewFollowBtn" class="btn follow" onclick="toggleFollowView()">+ Follow</button><button class="btn auto" style="background:#e4e6eb;color:#000" onclick="messageUser()">💬 Message</button><button class="btn ai auto" onclick="aiBioForView()">✨ AI Bio</button></div></div>
+<div class="card"><h3>Posts by <span id="viewName2"></span></h3><div id="viewPosts"></div></div>
+</div>
+</div>
+
 <script>
 const SUPABASE_URL="https://gepadssuhmqbovorkwcx.supabase.co";
 const SUPABASE_KEY="sb_publishable_8Q_Gt9k0rg12qcz_gbjflw_0tjqBmwb";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let me=null; try{me=JSON.parse(localStorage.getItem('funbook_user'))}catch(e){}
-let allPosts=[], allPeople=[];
+let allPosts=[], allPeople=[], followingSet=new Set(), viewUserName='';
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function init(){if(me){document.getElementById('loginCard').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('topAvatar').textContent=me.initials;document.getElementById('myAvatar').textContent=me.initials;document.getElementById('profAvatar').textContent=me.initials;document.getElementById('profName').textContent=me.name;loadAll();}}
 function login(){let n=document.getElementById('loginName').value.trim();if(!n)return alert('Enter name');me={name:n,initials:n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()};localStorage.setItem('funbook_user',JSON.stringify(me));init();}
 function logout(){localStorage.removeItem('funbook_user');location.reload()}
-function showTab(name,el,btn){document.querySelectorAll('[id^="tab-"]').forEach(d=>d.classList.add('hidden'));document.getElementById('tab-'+name).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(name==='feed')loadAll();}
-async function loadAll(){loadPosts();loadStories();loadPeople();loadMarket();loadReels();loadMsgs();loadNotifs();}
-async function loadPosts(){let {data}=await sb.from('posts').select('*').order('created_at',{ascending:false});allPosts=data||[];document.getElementById('feed').innerHTML=allPosts.map(p=>`<div class="card"><div class="post-h"><div class="avatar">${esc(p.initials||p.author_name?.slice(0,2)||'??')}</div><div><b>${esc(p.author_name)}</b><div class="muted">${new Date(p.created_at).toLocaleString()}</div></div></div>${p.content?`<div>${esc(p.content)}</div>`:''}${p.image?`<img src="${p.image}" class="post-img" />`:''}<div class="muted">❤️ ${p.likes||0} likes • ${(p.comments||[]).length} comments</div><div class="actions"><button onclick="likePost(${p.id},${p.likes||0})">❤️ Like</button><button onclick="commentPost(${p.id})">💬 Comment</button><button onclick="followUser('${esc(p.author_name)}')">➕ Follow</button></div></div>`).join('')||'<div class="card">No posts yet. Be first!</div>';document.getElementById('myPosts').innerHTML=allPosts.filter(p=>p.author_name===me.name).map(p=>`<div style="padding:8px 0;border-bottom:1px solid #eee">${esc(p.content||'Photo post')} - ❤️ ${p.likes||0}</div>`).join('')||'No posts yet';}
+function showTab(name,el,btn){document.querySelectorAll('[id^="tab-"]').forEach(d=>d.classList.add('hidden'));document.getElementById('tab-'+name).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+async function loadFollowing(){let {data}=await sb.from('follows').select('*').eq('follower',me.name);followingSet=new Set((data||[]).map(f=>f.following));}
+function followBtnHTML(name){if(name===me.name)return `<span class="muted">You</span>`;let isF=followingSet.has(name);return `<button class="${isF?'btn following':'btn follow'}" onclick="event.stopPropagation();toggleFollow('${esc(name)}',this)">${isF?'✓ Following':'＋ Follow'}</button>`;}
+async function toggleFollow(name,btn){if(followingSet.has(name)){await sb.from('follows').delete().eq('follower',me.name).eq('following',name);followingSet.delete(name);if(btn){btn.textContent='＋ Follow';btn.className='btn follow';}alert('Unfollowed '+name);}else{await sb.from('follows').insert({follower:me.name,following:name});followingSet.add(name);if(btn){btn.textContent='✓ Following';btn.className='btn following';}await sb.from('notifications').insert({for_user:name,from_user:me.name,message:me.name+' started following you',type:'follow',is_read:false});}loadAll();}
+async function toggleFollowView(){let btn=document.getElementById('viewFollowBtn');await toggleFollow(viewUserName,btn);updateViewFollowBtn();}
+function updateViewFollowBtn(){let b=document.getElementById('viewFollowBtn');if(viewUserName===me.name){b.style.display='none';return;}b.style.display='inline-block';let f=followingSet.has(viewUserName);b.textContent=f?'✓ Following':'＋ Follow';b.className=f?'btn following':'btn follow';}
+async function loadAll(){await loadFollowing();loadPosts();loadStories();loadPeople();loadMarket();loadReels();loadMsgs();loadNotifs();}
+async function loadPosts(){let {data}=await sb.from('posts').select('*').order('created_at',{ascending:false});allPosts=data||[];document.getElementById('feed').innerHTML=allPosts.map(p=>`<div class="card"><div class="post-h"><div class="avatar" onclick="openProfile('${esc(p.author_name)}')">${esc(p.initials||p.author_name?.slice(0,2)||'??')}</div><div style="flex:1"><b class="click-name" onclick="openProfile('${esc(p.author_name)}')">${esc(p.author_name)}</b><div class="muted">${new Date(p.created_at).toLocaleString()}</div></div>${followBtnHTML(p.author_name)}</div>${p.content?`<div>${esc(p.content)}</div>`:''}${p.image?`<img src="${p.image}" class="post-img" onclick="openFullImage('${p.image}')" />`:''}<div class="muted">❤️ ${p.likes||0} likes • ${(p.comments||[]).length} comments</div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn ai" onclick="aiCommentSuggest(${p.id})">✨ AI Comment Ideas</button><span id="ai-c-${p.id}" style="font-size:12px;color:#6d28d9"></span></div><div class="actions"><button onclick="likePost(${p.id},${p.likes||0})">❤️ Like</button><button onclick="commentPost(${p.id})">💬 Comment</button><button onclick="openProfile('${esc(p.author_name)}')">👤 Profile</button></div></div>`).join('')||'<div class="card">No posts yet. Be first!</div>';document.getElementById('myPosts').innerHTML=allPosts.filter(p=>p.author_name===me.name).map(p=>`<div style="padding:8px 0;border-bottom:1px solid #eee">${esc(p.content||'Photo post')} - ❤️ ${p.likes||0}</div>`).join('')||'No posts yet';document.getElementById('profStats').textContent=allPosts.filter(p=>p.author_name===me.name).length+' posts • '+followingSet.size+' following';}
 async function publishPost(){let t=document.getElementById('postText').value.trim();if(!t&&!window._img)return alert('Write something');let {error}=await sb.from('posts').insert({author_name:me.name,initials:me.initials,content:t,image:window._img||null,likes:0,comments:[]});if(error)return alert(error.message);document.getElementById('postText').value='';window._img=null;document.getElementById('postImgPrev').style.display='none';loadPosts();}
 document.getElementById('postImg')?.addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{window._img=r.result;let im=document.getElementById('postImgPrev');im.src=window._img;im.style.display='block'};r.readAsDataURL(f)});
 async function likePost(id,likes){await sb.from('posts').update({likes:likes+1}).eq('id',id);loadPosts();}
 async function commentPost(id){let t=prompt('Write comment:');if(!t)return;let p=allPosts.find(x=>x.id===id);let nc=[...(p.comments||[]),{author:me.name,text:t}];await sb.from('posts').update({comments:nc}).eq('id',id);await sb.from('notifications').insert({for_user:p.author_name,from_user:me.name,message:me.name+' commented: '+t,type:'comment',is_read:false});loadPosts();}
-async function loadStories(){let {data}=await sb.from('stories').select('*').order('created_at',{ascending:false});let html=(data||[]).map(s=>`<div class="story"><img src="${s.image||'https://picsum.photos/300/400'}" /><span>${esc(s.author)}<br>${esc(s.text||'')}</span></div>`).join('');document.getElementById('storiesRow').innerHTML=`<div class="story" onclick="addStory()"><div style="background:#7c3aed;height:100%;display:flex;align-items:center;justify-content:center"><div class="add">+</div></div><span>Create Story</span></div>`+html;}
+function openFullImage(src){document.getElementById('fullImg').src=src;document.getElementById('imgModal').classList.remove('hidden');}
+function closeModal(){document.getElementById('imgModal').classList.add('hidden');}
+async function openProfile(name){viewUserName=name;document.getElementById('profilePage').classList.remove('hidden');document.getElementById('viewName').textContent=name;document.getElementById('viewName2').textContent=name;document.getElementById('viewAvatar').textContent=name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();document.getElementById('viewBio').textContent='Funbook Member • '+name+' is sharing moments on Funbook';let myPosts=allPosts.filter(p=>p.author_name===name);document.getElementById('viewStats').textContent=myPosts.length+' posts • Funbook Star';document.getElementById('viewPosts').innerHTML=myPosts.map(p=>`<div style="padding:10px 0;border-bottom:1px solid #eee"><div style="font-size:13px;color:#65676b">${new Date(p.created_at).toLocaleString()}</div><div>${esc(p.content||'')}</div>${p.image?`<img src="${p.image}" style="width:100%;height:auto;border-radius:10px;margin-top:8px;cursor:zoom-in" onclick="openFullImage('${p.image}')" />`:''}<div class="muted">❤️ ${p.likes||0} • ${(p.comments||[]).length} comments</div></div>`).join('')||'<p class="muted">No posts yet from '+esc(name)+'</p>';updateViewFollowBtn();window.scrollTo(0,0);}
+function closeProfile(){document.getElementById('profilePage').classList.add('hidden');}
+function messageUser(){closeProfile();document.getElementById('msgTo').value=viewUserName;showTab('messages');}
+async function loadStories(){let {data}=await sb.from('stories').select('*').order('created_at',{ascending:false});let html=(data||[]).map(s=>`<div class="story" onclick="openProfile('${esc(s.author)}')"><img src="${s.image||'https://picsum.photos/300/400'}" /><span>${esc(s.author)}<br>${esc(s.text||'')}</span></div>`).join('');document.getElementById('storiesRow').innerHTML=`<div class="story" onclick="addStory()"><div style="background:#7c3aed;height:100%;display:flex;align-items:center;justify-content:center"><div class="add">+</div></div><span>Create Story</span></div>`+html;}
 async function addStory(){let txt=prompt('Story text:');let img=prompt('Story image URL (or leave empty):');await sb.from('stories').insert({author:me.name,image:img||'https://picsum.photos/300/400?'+Date.now(),text:txt||''});loadStories();}
-async function loadPeople(){let {data}=await sb.from('Profiles').select('*');allPeople=data||[];if(!allPeople.find(p=>p.name===me.name)){await sb.from('Profiles').insert({name:me.name});let r=await sb.from('Profiles').select('*');allPeople=r.data||[];}document.getElementById('peopleList').innerHTML=allPeople.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${esc((p.name||'?').slice(0,2).toUpperCase())}</div><b>${esc(p.name)}</b></div><button class="btn auto" onclick="followUser('${esc(p.name)}')">Follow</button></div>`).join('');}
-async function followUser(name){if(name===me.name)return alert('Na you be this');await sb.from('follows').insert({follower:me.name,following:name});await sb.from('notifications').insert({for_user:name,from_user:me.name,message:me.name+' started following you',type:'follow',is_read:false});alert('You follow '+name);}
-async function loadMarket(){let {data}=await sb.from('marketplace').select('*').order('created_at',{ascending:false});document.getElementById('marketList').innerHTML=(data||[]).map(m=>`<div class="market-item"><img src="${m.image||'https://picsum.photos/200'}" /><div><b>${esc(m.title)}</b><div style="color:#7c3aed;font-weight:800">${esc(m.price)}</div><div class="muted">${esc(m.description||'')} - Seller: ${esc(m.seller)}</div><button class="btn auto" style="margin-top:6px" onclick="buyItem('${esc(m.seller)}','${esc(m.title)}')">Chat Seller</button></div></div>`).join('')||'No items yet';}
+async function loadPeople(){let {data}=await sb.from('Profiles').select('*');allPeople=data||[];if(!allPeople.find(p=>p.name===me.name)){await sb.from('Profiles').insert({name:me.name});let r=await sb.from('Profiles').select('*');allPeople=r.data||[];}document.getElementById('peopleList').innerHTML=allPeople.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><div style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="openProfile('${esc(p.name)}')"><div class="avatar">${esc((p.name||'?').slice(0,2).toUpperCase())}</div><div><b class="click-name">${esc(p.name)}</b><div class="muted">Tap to view profile</div></div></div>${followBtnHTML(p.name)}</div>`).join('');}
+async function followUser(name){await toggleFollow(name,null);}
+async function loadMarket(){let {data}=await sb.from('marketplace').select('*').order('created_at',{ascending:false});document.getElementById('marketList').innerHTML=(data||[]).map(m=>`<div class="market-item"><img src="${m.image||'https://picsum.photos/200'}" onclick="openFullImage('${m.image||''}')" /><div><b class="click-name" onclick="openProfile('${esc(m.seller)}')">${esc(m.title)}</b><div style="color:#7c3aed;font-weight:800">${esc(m.price)}</div><div class="muted">${esc(m.description||'')} - Seller: <span class="click-name" onclick="openProfile('${esc(m.seller)}')">${esc(m.seller)}</span></div><button class="btn auto" style="margin-top:6px" onclick="buyItem('${esc(m.seller)}','${esc(m.title)}')">Chat Seller</button></div></div>`).join('')||'No items yet';}
 async function addMarket(){let t=document.getElementById('mTitle').value,v=document.getElementById('mPrice').value,im=document.getElementById('mImg').value,d=document.getElementById('mDesc').value;if(!t)return alert('Title needed');await sb.from('marketplace').insert({seller:me.name,title:t,price:v,image:im||'https://picsum.photos/300',description:d});loadMarket();alert('Posted!');}
 function buyItem(seller,title){document.getElementById('msgTo').value=seller;document.getElementById('msgText').value='Hi, I want '+title;showTab('messages');}
-async function loadReels(){let {data}=await sb.from('reels').select('*').order('created_at',{ascending:false});document.getElementById('reelsList').innerHTML=(data||[]).map(r=>`<div class="card reel"><div class="post-h"><div class="avatar">${esc(r.author?.slice(0,2)||'??')}</div><b>${esc(r.author)}</b></div><video src="${r.video_url}" controls playsinline></video><div style="margin-top:8px">${esc(r.caption||'')}</div><div class="muted">❤️ ${r.likes||0}</div><button class="btn auto" style="margin-top:8px" onclick="likeReel(${r.id},${r.likes||0})">❤️ Like Reel</button></div>`).join('')||'<div class="card">No reels yet</div>';}
-async function addReel(){let u=document.getElementById('rUrl').value,c=document.getElementById('rCap').value;if(!u)return alert('Video URL needed - use .mp4 link');await sb.from('reels').insert({author:me.name,video_url:u,caption:c,likes:0});loadReels();}
+async function loadReels(){let {data}=await sb.from('reels').select('*').order('created_at',{ascending:false});document.getElementById('reelsList').innerHTML=(data||[]).map(r=>`<div class="card reel"><div class="post-h"><div class="avatar" onclick="openProfile('${esc(r.author)}')">${esc(r.author?.slice(0,2)||'??')}</div><b class="click-name" onclick="openProfile('${esc(r.author)}')">${esc(r.author)}</b><div style="flex:1"></div>${followBtnHTML(r.author)}</div><video src="${r.video_url}" controls playsinline></video><div style="margin-top:8px">${esc(r.caption||'')}</div><div class="muted">❤️ ${r.likes||0}</div><button class="btn auto" style="margin-top:8px" onclick="likeReel(${r.id},${r.likes||0})">❤️ Like Reel</button></div>`).join('')||'<div class="card">No reels yet</div>';}
+async function addReel(){let u=document.getElementById('rUrl').value,c=document.getElementById('rCap').value;if(!u)return alert('Video URL needed');await sb.from('reels').insert({author:me.name,video_url:u,caption:c,likes:0});loadReels();}
 async function likeReel(id,l){await sb.from('reels').update({likes:l+1}).eq('id',id);loadReels();}
-async function loadMsgs(){let {data}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(50);document.getElementById('msgList').innerHTML=(data||[]).filter(m=>m.sender===me.name||m.receiver===me.name||m.to_user===me.name||m.from_user===me.name).map(m=>`<div style="padding:8px 0;border-bottom:1px solid #eee"><b>${esc(m.sender||m.from_user||'?')} → ${esc(m.receiver||m.to_user||'?')}:</b> ${esc(m.message||m.content||m.text||'')}</div>`).join('')||'No messages yet';}
+async function loadMsgs(){let {data}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(50);document.getElementById('msgList').innerHTML=(data||[]).filter(m=>m.sender===me.name||m.receiver===me.name||m.to_user===me.name||m.from_user===me.name).map(m=>`<div style="padding:8px 0;border-bottom:1px solid #eee"><b class="click-name" onclick="openProfile('${esc(m.sender||m.from_user)}')">${esc(m.sender||m.from_user||'?')}</b> → ${esc(m.receiver||m.to_user||'?')}: ${esc(m.message||m.content||m.text||'')}</div>`).join('')||'No messages yet';}
 async function sendMsg(){let to=document.getElementById('msgTo').value.trim(),tx=document.getElementById('msgText').value.trim();if(!to||!tx)return alert('Fill To + Message');let {error}=await sb.from('messages').insert({sender:me.name,receiver:to,message:tx});if(error){let e2=await sb.from('messages').insert({from_user:me.name,to_user:to,content:tx});if(e2.error)return alert(e2.error.message);}await sb.from('notifications').insert({for_user:to,from_user:me.name,message:me.name+' sent you a message: '+tx,type:'message',is_read:false});document.getElementById('msgText').value='';loadMsgs();alert('Sent!');}
-async function loadNotifs(){let {data}=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(30);let mine=(data||[]).filter(n=>n.for_user===me.name);document.getElementById('notifList').innerHTML=mine.map(n=>`<div class="notif"><div class="avatar">${esc(n.from_user?.slice(0,2)||'?')}</div><div><b>${esc(n.from_user)}</b> ${esc(n.message)}<div class="muted">${new Date(n.created_at).toLocaleString()}</div></div></div>`).join('')||'No notifications yet';let unread=mine.filter(n=>!n.is_read).length;let b=document.getElementById('notifBadge');if(unread>0){b.style.display='block';b.textContent=unread}else b.style.display='none';}
+async function loadNotifs(){let {data}=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(30);let mine=(data||[]).filter(n=>n.for_user===me.name);document.getElementById('notifList').innerHTML=mine.map(n=>`<div class="notif"><div class="avatar" onclick="openProfile('${esc(n.from_user)}')">${esc(n.from_user?.slice(0,2)||'?')}</div><div><b class="click-name" onclick="openProfile('${esc(n.from_user)}')">${esc(n.from_user)}</b> ${esc(n.message)}<div class="muted">${new Date(n.created_at).toLocaleString()}</div></div></div>`).join('')||'No notifications yet';let unread=mine.filter(n=>!n.is_read).length;let b=document.getElementById('notifBadge');if(unread>0){b.style.display='block';b.textContent=unread}else b.style.display='none';}
+// --- AI FEATURES ---
+function aiCaption(mood){let t=document.getElementById('postText').value.trim()||'my day';let ideas={funny:[`POV: ${t} and I am still surviving 😂`,`Nobody told me ${t} would be this funny! Who else? 😂`,`Day in my life: ${t} - Part 1, like for Part 2!`],inspirational:[`Every day is a new chance. Today: ${t} 💪 Never give up!`,`From small beginnings to big dreams. ${t} is just the start ✨`,`Your story matters. ${t} - keep pushing, your time is coming!`],love:[`Grateful for moments like ${t} ❤️ Who makes your heart happy?`,`Some moments stay in the heart forever: ${t} ❤️`,`Love is in the little things: ${t} - tag someone special!`],business:[`New update: ${t} 💼 DM me for details!`,`I am building something big: ${t}. Follow for more!`,`Lesson learned: ${t} - Save this for later!`]};
+document.getElementById('aiSuggest').innerHTML='✨ AI Ideas:<br>'+ideas[mood].map(x=>`<button class="ai-chip" onclick="document.getElementById('postText').value=\`${x.replace(/`/g,'')}\`">${x}</button>`).join('');}
+function aiImprove(){let t=document.getElementById('postText').value.trim();if(!t)return alert('Write something first');let improved=t.charAt(0).toUpperCase()+t.slice(1)+' ✨ What do you think? Drop ❤️ if you agree! Tag a friend who needs to see this!';document.getElementById('postText').value=improved;document.getElementById('aiSuggest').innerHTML='✨ AI Improved your post!';}
+function aiCommentSuggest(id){let ideas=['This is so good! 🔥','Love this! Keep it up ❤️','Wow, amazing! 😍','Facts! 💯','You always inspire me ✨'];document.getElementById('ai-c-'+id).innerHTML=ideas.map(x=>`<button class="ai-chip" onclick="quickComment(${id},'${x}')"> ${x}</button>`).join('');}
+async function quickComment(id,text){let p=allPosts.find(x=>x.id===id);let nc=[...(p.comments||[]),{author:me.name,text:text}];await sb.from('posts').update({comments:nc}).eq('id',id);loadPosts();}
+function aiBio(){let bios=[`✨ Dreamer | Creator | Living life one post at a time`,`🔥 Funbook Star | Spreading good vibes only`,`💪 Building my dreams | Follow my journey`,`❤️ Love, Laugh, Live | Tripoli | Funbook Family`];let b=bios[Math.floor(Math.random()*bios.length)];document.getElementById('profBio').textContent=b;alert('AI Bio: '+b);}
+function aiBioForView(){alert('✨ AI Bio for '+viewUserName+': '+viewUserName+' is a Funbook star, spreading good vibes and amazing moments! Follow for more! ✨');}
+function aiMarketDesc(){let t=document.getElementById('mTitle').value||'This item';let d=`🔥 For Sale: ${t} - Very clean, barely used, first come first served! DM me now, price negotiable! Don't miss this deal!`;document.getElementById('mDesc').value=d;}
+function aiReply(){let to=document.getElementById('msgTo').value||'friend';let replies=[`Hey ${to}! Thanks for messaging me, how are you? 😊`,`Hi! I saw your message, let’s talk! ✨`,`Hello! Sorry for late reply, I was busy. What's up?`];document.getElementById('aiReplyBox').innerHTML='✨ AI Reply Ideas:<br>'+replies.map(r=>`<button class="ai-chip" onclick="document.getElementById('msgText').value=\`${r}\`">${r}</button>`).join('');}
+function aiSearch(q){if(!q||q.length<2){document.getElementById('searchResults').innerHTML='';return;}let low=q.toLowerCase();let people=allPeople.filter(p=>p.name.toLowerCase().includes(low));let posts=allPosts.filter(p=>(p.content||'').toLowerCase().includes(low)||p.author_name.toLowerCase().includes(low));document.getElementById('searchResults').innerHTML=`<div class="card"><b>✨ AI Search for "${esc(q)}"</b><div style="margin-top:8px">${people.map(p=>`<div style="padding:6px 0;cursor:pointer" onclick="openProfile('${esc(p.name)}')">👤 <b>${esc(p.name)}</b> - Tap to view profile</div>`).join('')}${posts.map(p=>`<div style="padding:6px 0">📝 <b>${esc(p.author_name)}:</b> ${esc((p.content||'').slice(0,80))}</div>`).join('')||'<p class="muted">No results - try another name</p>'}</div></div>`;}
 init();
 sb.channel('all').on('postgres_changes',{event:'*',schema:'public',table:'posts'},()=>loadPosts()).on('postgres_changes',{event:'*',schema:'public',table:'messages'},()=>loadMsgs()).on('postgres_changes',{event:'*',schema:'public',table:'notifications'},()=>loadNotifs()).on('postgres_changes',{event:'*',schema:'public',table:'stories'},()=>loadStories()).subscribe();
 </script>
