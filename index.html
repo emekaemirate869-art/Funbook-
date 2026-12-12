@@ -74,6 +74,19 @@ textarea{border:none;min-height:50px;padding:6px 0}
 .float-emoji{position:absolute;left:50%;bottom:50px;font-size:36px;animation:floatUp .9s forwards;pointer-events:none;z-index:60}
 .sound-toggle{font-size:12px;background:#e4e6eb;border:none;padding:6px 10px;border-radius:20px;cursor:pointer}
 .reel-preview{width:100%;border-radius:12px;display:none;margin-top:10px;background:#000}
+/* AUTH */
+.auth-tabs{display:flex;background:#f0f2f5;border-radius:25px;padding:4px;margin-bottom:16px}
+.auth-tabs button{flex:1;border:none;padding:11px;border-radius:20px;font-weight:800;cursor:pointer;background:transparent;font-size:14px}
+.auth-tabs button.active{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15);color:#7c3aed}
+.field-label{font-size:13px;font-weight:700;text-align:left;display:block;margin:12px 0 6px}
+.pass-wrap{position:relative;display:flex;align-items:center}
+.pass-wrap input{padding-right:44px}
+.eye-btn{position:absolute;right:6px;background:#f0f2f5;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.strength-bar{height:6px;background:#e4e6eb;border-radius:10px;margin-top:6px;overflow:hidden}
+.strength-fill{height:100%;width:0%;transition:width .3s;border-radius:10px}
+.check-list{font-size:12px;text-align:left;margin-top:8px;line-height:1.6;color:#65676b}
+.check-list span.ok{color:#16a34a;font-weight:700}
+.suggest-box{background:#f3e8ff;border:1px dashed #a78bfa;border-radius:10px;padding:10px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -82,7 +95,7 @@ textarea{border:none;min-height:50px;padding:6px 0}
 <div style="display:flex;gap:8px;align-items:center">
 <button class="sound-toggle" id="soundBtn" onclick="toggleSound()">🔊 Sound ON</button>
 <button class="icon-btn" onclick="showTab('notifications')">🔔<span class="badge" id="notifBadge" style="display:none">•</span></button>
-<div class="avatar" id="topAvatar" onclick="openProfile(me.name)">?</div>
+<div class="avatar" id="topAvatar" onclick="openProfile(me?me.name:'')">?</div>
 </div>
 </header>
 <input type="file" id="galleryPic" accept="image/*" style="display:none" />
@@ -92,12 +105,47 @@ textarea{border:none;min-height:50px;padding:6px 0}
 <input type="file" id="galleryReel" accept="video/*" style="display:none" />
 
 <div class="container">
-<div id="loginCard" class="card" style="text-align:center;padding:28px 16px">
-<h1 style="color:#7c3aed;font-size:34px">Funbook ✨ AI</h1>
-<p style="color:#65676b;margin:8px 0 14px">Facebook + AI - Posts, Stories, Market, Reels, Chat</p>
-<input id="loginName" placeholder="Enter your name e.g Emeka" />
-<button class="btn" onclick="login()">Join Funbook →</button>
+<!-- NEW LOGIN / REGISTER -->
+<div id="loginCard" class="card" style="text-align:center;padding:22px 16px">
+<h1 style="color:#7c3aed;font-size:34px">Funbook ✨</h1>
+<p style="color:#65676b;margin:8px 0 16px">Connect with friends. Post, Like, Chat — for real!</p>
+<div class="auth-tabs"><button id="tabLoginBtn" class="active" onclick="switchAuth('login')">Login</button><button id="tabRegBtn" onclick="switchAuth('register')">Create Account</button></div>
+
+<!-- LOGIN FORM -->
+<div id="loginForm">
+<label class="field-label">📧 Email Address</label>
+<input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email" />
+<label class="field-label">🔒 Password</label>
+<div class="pass-wrap"><input id="loginPass" type="password" placeholder="Enter your password" autocomplete="current-password" /><button type="button" class="eye-btn" onclick="toggleEye('loginPass',this)">👁️</button></div>
+<p style="text-align:right;margin-top:8px"><a href="#" onclick="forgotPass();return false" style="color:#7c3aed;font-size:13px;font-weight:700">Forgot Password?</a></p>
+<button class="btn" onclick="doLogin()">Login →</button>
+<p class="muted" style="margin-top:10px">New to Funbook? <a href="#" onclick="switchAuth('register');return false" style="color:#7c3aed;font-weight:700">Create Account</a></p>
+<div id="loginMsg" style="margin-top:10px;font-size:13px;color:#dc2626"></div>
+<div id="savedAccounts" style="margin-top:12px"></div>
 </div>
+
+<!-- REGISTER FORM -->
+<div id="registerForm" class="hidden">
+<label class="field-label">👤 Full Name</label>
+<input id="regName" placeholder="e.g Emeka Dolla" autocomplete="name" />
+<label class="field-label">📧 Email Address</label>
+<input id="regEmail" type="email" placeholder="you@example.com" autocomplete="email" />
+<label class="field-label">🔒 Create Password</label>
+<div class="pass-wrap"><input id="regPass" type="password" placeholder="Create strong password" oninput="checkStrength(this.value)" autocomplete="new-password" /><button type="button" class="eye-btn" onclick="toggleEye('regPass',this)">👁️</button></div>
+<div class="strength-bar"><div id="strengthFill" class="strength-fill"></div></div>
+<div id="strengthText" style="font-size:12px;margin-top:4px;text-align:left;color:#65676b">Password strength: -</div>
+<div class="check-list" id="passChecks"><span id="cLen">○ At least 8 characters</span><br><span id="cUpper">○ One UPPERCASE letter</span><br><span id="cNum">○ One number</span><br><span id="cSym">○ One symbol (! @ # $)</span></div>
+<button type="button" class="btn ai" style="width:100%" onclick="suggestStrong()">✨ Suggest Strong Password For Me</button>
+<div id="suggestBox" class="suggest-box hidden"><span id="suggestPassText" style="font-weight:800;font-size:14px"></span><button class="btn auto" onclick="useSuggested()">Use This →</button></div>
+<label class="field-label">🔒 Confirm Password</label>
+<div class="pass-wrap"><input id="regPass2" type="password" placeholder="Type password again" autocomplete="new-password" /><button type="button" class="eye-btn" onclick="toggleEye('regPass2',this)">👁️</button></div>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;text-align:left;margin-top:12px"><input type="checkbox" id="agreeTerms" style="width:18px;height:18px;margin-top:2px" /> I agree to Funbook Terms & Privacy</label>
+<button class="btn" onclick="doRegister()">Create Account →</button>
+<p class="muted" style="margin-top:10px">Already have account? <a href="#" onclick="switchAuth('login');return false" style="color:#7c3aed;font-weight:700">Login</a></p>
+<div id="regMsg" style="margin-top:10px;font-size:13px"></div>
+</div>
+</div>
+
 <div id="app" class="hidden">
 <div style="display:flex;gap:6px;margin-bottom:10px"><input id="searchInput" placeholder="🔍 Search people, posts..." oninput="aiSearch(this.value)" style="flex:1" /><button class="btn ai auto" onclick="aiSearch(document.getElementById('searchInput').value)">✨ AI Search</button></div>
 <div id="searchResults"></div>
@@ -113,7 +161,7 @@ textarea{border:none;min-height:50px;padding:6px 0}
 <div id="tab-feed">
 <div class="card stories-wrap"><div class="stories-head"><b>📖 Stories</b><span class="muted" style="font-size:11px">Disappear in 24h ⏳ • Tap + for gallery</span></div><div class="stories" id="storiesRow"></div></div>
 <div class="card">
-<div style="display:flex;gap:10px"><div class="avatar" id="myAvatar" onclick="openProfile(me.name)">ME</div><textarea id="postText" placeholder="What's on your mind?"></textarea></div>
+<div style="display:flex;gap:10px"><div class="avatar" id="myAvatar" onclick="openProfile(me?me.name:'')">ME</div><textarea id="postText" placeholder="What's on your mind?"></textarea></div>
 <div class="ai-box"><b>✨ AI Assistant</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="ai-chip" onclick="aiCaption('funny')">😂 Funny</button><button class="ai-chip" onclick="aiCaption('inspirational')">💪 Inspirational</button><button class="ai-chip" onclick="aiCaption('love')">❤️ Love</button><button class="ai-chip" onclick="aiCaption('business')">💼 Business</button><button class="ai-chip" onclick="aiImprove()">✨ Improve My Post</button></div><div id="aiSuggest" style="margin-top:8px;font-size:13px;color:#6d28d9"></div></div>
 <img id="postImgPrev" style="width:100%;height:auto;border-radius:10px;display:none;margin-top:10px" onclick="openFullImage(this.src)" />
 <div style="display:flex;justify-content:space-between;margin-top:10px;align-items:center"><label style="cursor:pointer;font-weight:600;color:#65676b">📷 Photo<input type="file" id="postImg" accept="image/*" style="display:none" /></label><button class="btn auto" onclick="publishPost()">Post</button></div>
@@ -128,7 +176,7 @@ textarea{border:none;min-height:50px;padding:6px 0}
 </div>
 <div id="tab-messages" class="hidden"><div class="card"><h3>💬 Messages</h3><input id="msgTo" placeholder="To who? Enter name" style="margin:8px 0" /><input id="msgText" placeholder="Type message..." /><div style="display:flex;gap:6px;margin-top:8px"><button class="btn ai auto" onclick="aiReply()">✨ AI Reply</button><button class="btn auto" onclick="sendMsg()">Send Message</button></div><div id="aiReplyBox" style="margin-top:8px;font-size:13px"></div></div><div class="card"><div id="msgList"></div></div></div>
 <div id="tab-notifications" class="hidden"><div class="card"><h3>🔔 Notifications</h3><div id="notifList"></div></div></div>
-<div id="tab-profile" class="hidden"><div class="card" style="text-align:center"><div class="avatar" id="profAvatar" style="width:80px;height:80px;font-size:28px;margin:0 auto" onclick="openProfile(me.name)">ME</div><h2 id="profName" style="margin-top:10px">Me</h2><p class="muted" id="profBio">Funbook Member</p><button class="btn ai auto" onclick="aiBio()">✨ AI Make My Bio</button><p class="muted" id="profStats" style="margin-top:8px"></p><button class="btn" onclick="openProfile(me.name)" style="background:#e4e6eb;color:#000">View Full Profile Dashboard →</button><button class="btn" onclick="logout()" style="background:#eee;color:#000">Logout</button></div><div class="card"><h3>My Posts</h3><div id="myPosts"></div></div></div>
+<div id="tab-profile" class="hidden"><div class="card" style="text-align:center"><div class="avatar" id="profAvatar" style="width:80px;height:80px;font-size:28px;margin:0 auto" onclick="openProfile(me?me.name:'')">ME</div><h2 id="profName" style="margin-top:10px">Me</h2><p class="muted" id="profBio">Funbook Member</p><p class="muted" id="profEmail" style="font-size:12px"></p><button class="btn ai auto" onclick="aiBio()">✨ AI Make My Bio</button><p class="muted" id="profStats" style="margin-top:8px"></p><button class="btn" onclick="openProfile(me.name)" style="background:#e4e6eb;color:#000">View Full Profile Dashboard →</button><button class="btn" onclick="logout()" style="background:#eee;color:#000">Logout</button></div><div class="card"><h3>My Posts</h3><div id="myPosts"></div></div></div>
 </div>
 </div>
 <div class="bottom"><button class="active" onclick="showTab('feed',null,this)">🏠</button><button onclick="showTab('friends',null,this)">👥</button><button onclick="showTab('marketplace',null,this)">🛒</button><button onclick="showTab('reels',null,this)">🎬</button><button onclick="showTab('messages',null,this)">💬</button><button onclick="showTab('profile',null,this)">👤</button></div>
@@ -158,31 +206,42 @@ const SUPABASE_URL="https://gepadssuhmqbovorkwcx.supabase.co";
 const SUPABASE_KEY="sb_publishable_8Q_Gt9k0rg12qcz_gbjflw_0tjqBmwb";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let me=null; try{me=JSON.parse(localStorage.getItem('funbook_user'))}catch(e){}
-let allPosts=[], allPeople=[], followingSet=new Set(), viewUserName='', profileExtra={}, soundOn=true, myReactions={}, pendingReelVideo=null;
+let allPosts=[], allPeople=[], followingSet=new Set(), viewUserName='', profileExtra={}, soundOn=true, myReactions={}, pendingReelVideo=null, suggestedPass='';
 try{profileExtra=JSON.parse(localStorage.getItem('funbook_profiles')||'{}')}catch(e){profileExtra={}}
 try{myReactions=JSON.parse(localStorage.getItem('funbook_reacts')||'{}')}catch(e){myReactions={}}
+function getAccounts(){try{return JSON.parse(localStorage.getItem('funbook_accounts')||'[]')}catch(e){return []}}
+function saveAccounts(a){localStorage.setItem('funbook_accounts',JSON.stringify(a))}
 function saveExtra(){localStorage.setItem('funbook_profiles',JSON.stringify(profileExtra))}
 function getExtra(name){return profileExtra[name]||{bio:'Funbook Member • '+name+' is sharing moments on Funbook',location:'📍 Tripoli, Libya',work:'💼 Funbook Creator',relation:'❤️ Single',cover:'',pic:''}}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function isVideo(u){return (u||'').toLowerCase().includes('.mp4')||(u||'').toLowerCase().includes('.mov')||(u||'').toLowerCase().includes('video')||(u||'').startsWith('data:video')}
 function hoursLeft(c){let d=(Date.now()-new Date(c).getTime())/1000/3600;return Math.max(0,24-d)}
-// FIX: AVATAR WITH REAL PIC EVERYWHERE
+// AUTH - NEW
+function switchAuth(mode){document.getElementById('tabLoginBtn').classList.toggle('active',mode==='login');document.getElementById('tabRegBtn').classList.toggle('active',mode==='register');document.getElementById('loginForm').classList.toggle('hidden',mode!=='login');document.getElementById('registerForm').classList.toggle('hidden',mode!=='register');document.getElementById('loginMsg').textContent='';document.getElementById('regMsg').textContent='';renderSaved();}
+function toggleEye(inputId,btn){let inp=document.getElementById(inputId);if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}else{inp.type='password';btn.textContent='👁️';}}
+function checkStrength(pw){let score=0;let hasLen=pw.length>=8,hasUp=/[A-Z]/.test(pw),hasNum=/[0-9]/.test(pw),hasSym=/[^A-Za-z0-9]/.test(pw);if(hasLen)score++;if(hasUp)score++;if(hasNum)score++;if(hasSym)score++;if(pw.length>=12)score++;let fill=document.getElementById('strengthFill');let txt=document.getElementById('strengthText');let w=score*20;fill.style.width=w+'%';fill.style.background=score<=2?'#dc2626':score===3?'#f59e0b':score===4?'#22c55e':'#16a34a';txt.textContent='Password strength: '+(score<=2?'Weak 🔴':score===3?'Good 🟡':score===4?'Strong 🟢':'Very Strong 💪')+' ('+score+'/5)';let set=(id,ok)=>{let el=document.getElementById(id);el.textContent=(ok?'✓ ':'○ ')+el.textContent.replace(/^✓ |^○ /,'');el.className=ok?'ok':'';};set('cLen',hasLen);set('cUpper',hasUp);set('cNum',hasNum);set('cSym',hasSym);return score;}
+function suggestStrong(){let names=['Emeka','Fun','Star','King','Queen','Naija','Tripoli','Boss'];let n=names[Math.floor(Math.random()*names.length)];let syms=['!','@','#','$','%','&','*'];let s=syms[Math.floor(Math.random()*syms.length)];let num=Math.floor(100+Math.random()*900);let year=2026;let upper=n.charAt(0).toUpperCase()+n.slice(1);suggestedPass=upper+s+num+'@'+year;document.getElementById('suggestPassText').textContent=suggestedPass;document.getElementById('suggestBox').classList.remove('hidden');checkStrength(suggestedPass);}
+function useSuggested(){document.getElementById('regPass').value=suggestedPass;document.getElementById('regPass2').value=suggestedPass;checkStrength(suggestedPass);document.getElementById('suggestBox').classList.add('hidden');alert('Strong password applied! ✅ Tap 👁️ to see it');}
+async function doRegister(){let name=document.getElementById('regName').value.trim();let email=document.getElementById('regEmail').value.trim().toLowerCase();let pw=document.getElementById('regPass').value;let pw2=document.getElementById('regPass2').value;let msg=document.getElementById('regMsg');msg.style.color='#dc2626';if(!name)return msg.textContent='❌ Enter your full name';if(name.length<3)return msg.textContent='❌ Name too short';if(!email||!email.includes('@')||!email.includes('.'))return msg.textContent='❌ Enter valid email e.g you@gmail.com';if(pw.length<8)return msg.textContent='❌ Password must be at least 8 characters';if(pw!==pw2)return msg.textContent='❌ Passwords do not match';if(!document.getElementById('agreeTerms').checked)return msg.textContent='❌ Please agree to Terms';let accs=getAccounts();if(accs.find(a=>a.email===email))return msg.textContent='❌ This email already registered! Tap Login';let initials=name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();let newAcc={name:name,email:email,password:pw,initials:initials,created:new Date().toISOString()};accs.push(newAcc);saveAccounts(accs);try{await sb.from('Profiles').insert({name:name});}catch(e){}me={name:name,email:email,initials:initials};localStorage.setItem('funbook_user',JSON.stringify(me));msg.style.color='#16a34a';msg.textContent='✅ Account created! Welcome '+name+'!';setTimeout(()=>{initApp();},800);}
+async function doLogin(){let email=document.getElementById('loginEmail').value.trim().toLowerCase();let pw=document.getElementById('loginPass').value;let msg=document.getElementById('loginMsg');if(!email||!pw)return msg.textContent='❌ Enter email + password';let accs=getAccounts();let found=accs.find(a=>a.email===email&&a.password===pw);if(!found){let byEmail=accs.find(a=>a.email===email);if(byEmail)msg.textContent='❌ Wrong password! Tap Forgot Password';else msg.textContent='❌ No account with this email. Tap Create Account';return;}me={name:found.name,email:found.email,initials:found.initials};localStorage.setItem('funbook_user',JSON.stringify(me));msg.style.color='#16a34a';msg.textContent='✅ Welcome back '+found.name+'!';setTimeout(()=>initApp(),500);}
+function forgotPass(){let email=prompt('Enter your email to reset password:');if(!email)return;let accs=getAccounts();let f=accs.find(a=>a.email===email.trim().toLowerCase());if(!f)return alert('No account with this email');let np=prompt('Enter NEW password (min 8 chars):');if(!np||np.length<8)return alert('Password too short');f.password=np;saveAccounts(accs);alert('✅ Password reset! Now login with new password');switchAuth('login');document.getElementById('loginEmail').value=email;}
+function renderSaved(){let accs=getAccounts();let el=document.getElementById('savedAccounts');if(!accs.length){el.innerHTML='';return;}el.innerHTML='<p class="muted" style="font-size:12px;margin-bottom:6px">Quick login - tap your account:</p>'+accs.map(a=>`<div onclick="quickLogin('${a.email}')" style="display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #eee;border-radius:10px;margin-bottom:6px;cursor:pointer;text-align:left"><div class="avatar" style="width:32px;height:32px;font-size:11px">${a.initials}</div><div style="flex:1"><b style="font-size:13px">${esc(a.name)}</b><div class="muted">${esc(a.email)}</div></div><span style="color:#7c3aed;font-weight:700;font-size:13px">Login →</span></div>`).join('');}
+function quickLogin(email){document.getElementById('loginEmail').value=email;document.getElementById('loginPass').focus();alert('Now enter password for '+email+' and tap Login');}
 function avatarHTML(name, sizeStyle){let ex=getExtra(name);let initials=name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();if(ex.pic)return `<div class="avatar has-pic" style="${sizeStyle||''}" onclick="openProfile('${esc(name)}')"><img src="${ex.pic}" /></div>`;return `<div class="avatar" style="${sizeStyle||''}" onclick="openProfile('${esc(name)}')">${initials}</div>`;}
-function refreshMyAvatars(){let myPic=getExtra(me.name).pic;let setAv=(id)=>{let el=document.getElementById(id);if(!el)return;if(myPic){el.innerHTML=`<img src="${myPic}" />`;el.classList.add('has-pic');}else{el.textContent=me.initials;el.classList.remove('has-pic');}};setAv('topAvatar');setAv('myAvatar');setAv('profAvatar');}
+function refreshMyAvatars(){if(!me)return;let myPic=getExtra(me.name).pic;let setAv=(id)=>{let el=document.getElementById(id);if(!el)return;if(myPic){el.innerHTML=`<img src="${myPic}" />`;el.classList.add('has-pic');}else{el.textContent=me.initials;el.classList.remove('has-pic');}};setAv('topAvatar');setAv('myAvatar');setAv('profAvatar');}
 function playPop(emoji){if(!soundOn)return;try{let ctx=new (window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';let freq=emoji==='❤️'?880:emoji==='😂'?700:emoji==='😮'?600:emoji==='😢'?400:emoji==='😡'?250:750;o.frequency.setValueAtTime(freq,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(freq*1.8,ctx.currentTime+0.12);g.gain.setValueAtTime(0.25,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.25);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.25);if(navigator.vibrate)navigator.vibrate(30);}catch(e){}}
 function toggleSound(){soundOn=!soundOn;document.getElementById('soundBtn').textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF';if(soundOn)playPop('❤️');}
-function init(){if(me){document.getElementById('loginCard').classList.add('hidden');document.getElementById('app').classList.remove('hidden');refreshMyAvatars();document.getElementById('profName').textContent=me.name;loadAll();}}
-function login(){let n=document.getElementById('loginName').value.trim();if(!n)return alert('Enter name');me={name:n,initials:n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()};localStorage.setItem('funbook_user',JSON.stringify(me));init();}
+function initApp(){if(!me)return;document.getElementById('loginCard').classList.add('hidden');document.getElementById('app').classList.remove('hidden');refreshMyAvatars();document.getElementById('profName').textContent=me.name;document.getElementById('profEmail').textContent=me.email||'';loadAll();}
+function init(){if(me){initApp();}else{renderSaved();}}
 function logout(){localStorage.removeItem('funbook_user');location.reload()}
 function showTab(name,el,btn){document.querySelectorAll('[id^="tab-"]').forEach(d=>d.classList.add('hidden'));document.getElementById('tab-'+name).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
 function openGalleryPic(){document.getElementById('galleryPic').click();}
 function openGalleryCover(){document.getElementById('galleryCover').click();}
 function openGalleryStory(){document.getElementById('galleryStory').click();}
-document.getElementById('galleryPic').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let ex=getExtra(me.name);ex.pic=r.result;profileExtra[me.name]=ex;saveExtra();refreshMyAvatars();openProfile(me.name);loadPosts();alert('Profile pic updated! ✅ Now e go show for feed too!');};r.readAsDataURL(f);e.target.value='';});
+document.getElementById('galleryPic').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let ex=getExtra(me.name);ex.pic=r.result;profileExtra[me.name]=ex;saveExtra();refreshMyAvatars();openProfile(me.name);loadPosts();alert('Profile pic updated! ✅');};r.readAsDataURL(f);e.target.value='';});
 document.getElementById('galleryCover').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let ex=getExtra(me.name);ex.cover=r.result;profileExtra[me.name]=ex;saveExtra();openProfile(me.name);alert('Cover updated! ✅');};r.readAsDataURL(f);e.target.value='';});
 document.getElementById('galleryStory').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;let txt=prompt('Story text (optional):','');let r=new FileReader();r.onload=async ()=>{await sb.from('stories').insert({author:me.name,image:r.result,text:txt||''});loadStories();alert('Story posted from gallery! ⏳ 24h');};r.readAsDataURL(f);e.target.value='';});
 document.getElementById('galleryMarket').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{document.getElementById('mImg').value=r.result;alert('Photo picked! Now tap Post for Sale');};r.readAsDataURL(f);e.target.value='';});
-// REELS GALLERY UPLOAD
 document.getElementById('galleryReel').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{pendingReelVideo=r.result;let v=document.getElementById('reelPreview');v.src=pendingReelVideo;v.style.display='block';document.getElementById('reelStatus').textContent='✅ Video picked from gallery! Add caption and tap Post Reel';document.getElementById('rUrl').value='';};r.readAsDataURL(f);e.target.value='';});
 async function loadFollowing(){let {data}=await sb.from('follows').select('*').eq('follower',me.name);followingSet=new Set((data||[]).map(f=>f.following));}
 function followBtnHTML(name){if(name===me.name)return `<span class="muted">You</span>`;let isF=followingSet.has(name);return `<button class="${isF?'btn following':'btn follow'}" onclick="event.stopPropagation();toggleFollow('${esc(name)}',this)">${isF?'✓ Following':'＋ Follow'}</button>`;}
@@ -207,9 +266,9 @@ function switchProfileTab(t){['posts','photos','about','friends'].forEach(x=>{do
 function editProfile(){if(viewUserName!==me.name)return alert('You can only edit your own profile');let ex=getExtra(me.name);let bio=prompt('Your Bio:',ex.bio);if(bio!==null)ex.bio=bio;let loc=prompt('Location:',ex.location);if(loc!==null)ex.location=loc;let work=prompt('Work:',ex.work);if(work!==null)ex.work=work;let rel=prompt('Relationship:',ex.relation);if(rel!==null)ex.relation=rel;profileExtra[me.name]=ex;saveExtra();openProfile(me.name);alert('Profile updated! ✅');}
 function messageUser(){closeProfile();document.getElementById('msgTo').value=viewUserName;showTab('messages');}
 function shareProfile(){let txt='Check '+viewUserName+' on Funbook! '+location.href;if(navigator.share)navigator.share({title:'Funbook',text:txt});else{navigator.clipboard.writeText(txt);alert('Profile link copied!');}}
-async function loadStories(){let {data}=await sb.from('stories').select('*').order('created_at',{ascending:false});let now=Date.now();let valid=(data||[]).filter(s=>(now-new Date(s.created_at).getTime())/1000/3600<24);let expired=(data||[]).filter(s=>(now-new Date(s.created_at).getTime())/1000/3600>=24);for(let s of expired){await sb.from('stories').delete().eq('id',s.id);}let html=valid.map(s=>{let left=hoursLeft(s.created_at);let leftTxt=left>=1?Math.floor(left)+'h left':Math.floor(left*60)+'m left';let media=s.image||'';let inner=isVideo(media)?`<video src="${media}" muted playsinline></video>`:`<img src="${media}" />`;let ex=getExtra(s.author);let picHtml=ex.pic?`<div class="story-pic"><img src="${ex.pic}" /></div>`:`<div class="story-pic">${esc(s.author.slice(0,2).toUpperCase())}</div>`;return `<div class="story" onclick="viewStory('${esc(s.author)}','${media}','${esc((s.text||'').replace(/'/g,''))}','${leftTxt}')">${inner}${picHtml}<div class="time">⏳ ${leftTxt}</div><span>${esc(s.author)}<br>${esc(s.text||'')}</span></div>`}).join('');let myPic=getExtra(me.name).pic;let myPicHtml=myPic?`<img src="${myPic}" style="width:100%;height:100%;object-fit:cover" />`:`<div class="create-story-bg"></div>`;document.getElementById('storiesRow').innerHTML=`<div class="story" onclick="openGalleryStory()">${myPicHtml}<div class="add">+</div><span>＋ Create Story<br>Gallery • Photo/Video • 24h</span></div>`+html;}
+async function loadStories(){let {data}=await sb.from('stories').select('*').order('created_at',{ascending:false});let now=Date.now();let valid=(data||[]).filter(s=>(now-new Date(s.created_at).getTime())/1000/3600<24);let expired=(data||[]).filter(s=>(now-new Date(s.created_at).getTime())/1000/3600>=24);for(let s of expired){await sb.from('stories').delete().eq('id',s.id);}let html=valid.map(s=>{let left=hoursLeft(s.created_at);let leftTxt=left>=1?Math.floor(left)+'h left':Math.floor(left*60)+'m left';let media=s.image||'';let inner=isVideo(media)?`<video src="${media}" muted playsinline></video>`:`<img src="${media}" />`;let ex=getExtra(s.author);let picHtml=ex.pic?`<div class="story-pic"><img src="${ex.pic}" /></div>`:`<div class="story-pic">${esc(s.author.slice(0,2).toUpperCase())}</div>`;return `<div class="story" onclick="viewStory('${esc(s.author)}','${media}','${esc((s.text||'').replace(/'/g,''))}','${leftTxt}')">${inner}${picHtml}<div class="time">⏳ ${leftTxt}</div><span>${esc(s.author)}<br>${esc(s.text||'')}</span></div>`}).join('');let myPic=getExtra(me?me.name:'').pic;let myPicHtml=myPic?`<img src="${myPic}" style="width:100%;height:100%;object-fit:cover" />`:`<div class="create-story-bg"></div>`;document.getElementById('storiesRow').innerHTML=`<div class="story" onclick="openGalleryStory()">${myPicHtml}<div class="add">+</div><span>＋ Create Story<br>Gallery • Photo/Video • 24h</span></div>`+html;}
 async function addStory(){openGalleryStory();}
-async function loadPeople(){let {data}=await sb.from('Profiles').select('*');allPeople=data||[];if(!allPeople.find(p=>p.name===me.name)){await sb.from('Profiles').insert({name:me.name});let r=await sb.from('Profiles').select('*');allPeople=r.data||[];}document.getElementById('peopleList').innerHTML=allPeople.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><div style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="openProfile('${esc(p.name)}')">${avatarHTML(p.name)}<div><b class="click-name">${esc(p.name)}</b><div class="muted">Tap to view profile</div></div></div>${followBtnHTML(p.name)}</div>`).join('');}
+async function loadPeople(){let {data}=await sb.from('Profiles').select('*');allPeople=data||[];if(me&&!allPeople.find(p=>p.name===me.name)){await sb.from('Profiles').insert({name:me.name});let r=await sb.from('Profiles').select('*');allPeople=r.data||[];}document.getElementById('peopleList').innerHTML=allPeople.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><div style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="openProfile('${esc(p.name)}')">${avatarHTML(p.name)}<div><b class="click-name">${esc(p.name)}</b><div class="muted">Tap to view profile</div></div></div>${followBtnHTML(p.name)}</div>`).join('');}
 async function followUser(name){await toggleFollow(name,null);}
 async function loadMarket(){let {data}=await sb.from('marketplace').select('*').order('created_at',{ascending:false});document.getElementById('marketList').innerHTML=(data||[]).map(m=>`<div class="market-item"><img src="${m.image||'https://picsum.photos/200'}" onclick="openFullImage('${m.image||''}')" /><div><b class="click-name" onclick="openProfile('${esc(m.seller)}')">${esc(m.title)}</b><div style="color:#7c3aed;font-weight:800">${esc(m.price)}</div><div class="muted">${esc(m.description||'')} - Seller: <span class="click-name" onclick="openProfile('${esc(m.seller)}')">${esc(m.seller)}</span></div><button class="btn auto" style="margin-top:6px" onclick="buyItem('${esc(m.seller)}','${esc(m.title)}')">Chat Seller</button></div></div>`).join('')||'No items yet';}
 async function addMarket(){let t=document.getElementById('mTitle').value,v=document.getElementById('mPrice').value,im=document.getElementById('mImg').value,d=document.getElementById('mDesc').value;if(!t)return alert('Title needed');await sb.from('marketplace').insert({seller:me.name,title:t,price:v,image:im||'https://picsum.photos/300',description:d});loadMarket();alert('Posted!');}
