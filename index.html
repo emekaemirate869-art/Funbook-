@@ -9,11 +9,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#f0f2f5;color:#050505}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#f0f2f5;color:#050505;overflow-x:hidden}
 a{color:#1877f2}
 .hidden{display:none!important}
 .muted{color:#65676b;font-size:13px}
-.card{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.card{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 2px rgba(0,0,0,.08);contain:content}
 .input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0;font-size:15px;background:#fff}
 .btn-primary{background:#1877f2;color:#fff;border:none;padding:12px;border-radius:10px;width:100%;font-weight:700;cursor:pointer;font-size:15px}
 .btn-gray{background:#e4e6eb;color:#050505;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
@@ -27,14 +27,14 @@ a{color:#1877f2}
 .auth-logo{font-size:52px;font-weight:900;color:#1877f2;letter-spacing:-1px}
 .auth-logo span{color:#ff0066}
 .topbar{position:sticky;top:0;z-index:50;background:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.logo{font-size:26px;font-weight:900;color:#1877f2;cursor:pointer}
+.logo{font-size:26px;font-weight:900;color:#1877f2;cursor:pointer;white-space:nowrap}
 .logo span{color:#ff0066}
-.search-input{flex:1;padding:10px 14px;border:none;background:#f0f2f5;border-radius:20px;font-size:14px;outline:none}
+.search-input{flex:1;padding:10px 14px;border:none;background:#f0f2f5;border-radius:20px;font-size:14px;outline:none;min-width:0}
 .icon-btn{width:40px;height:40px;border-radius:50%;border:none;background:#f0f2f5;font-size:18px;cursor:pointer;position:relative;flex-shrink:0}
 .badge{position:absolute;top:-4px;right:-4px;background:#e41e3f;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:10px;display:none;align-items:center;justify-content:center;padding:0 4px}
 .layout{display:flex;max-width:1200px;margin:0 auto;gap:16px;padding:12px}
 .left{width:280px;flex-shrink:0;position:sticky;top:64px;height:fit-content}
-.center{flex:1;min-width:0;max-width:680px;margin:0 auto}
+.center{flex:1;min-width:0;max-width:680px;margin:0 auto;width:100%}
 .right{width:300px;flex-shrink:0;position:sticky;top:64px;height:fit-content}
 @media(max-width:900px){.left,.right{display:none}.layout{padding:8px}}
 .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#1877f2,#a78bfa);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;cursor:pointer;position:relative;flex-shrink:0;overflow:hidden}
@@ -47,7 +47,7 @@ a{color:#1877f2}
 .view-section{display:none}
 .view-section.active{display:block}
 .stories-row{display:flex;gap:10px;overflow-x:auto;padding:6px 0;scrollbar-width:none}
-.story-card{min-width:130px;height:200px;border-radius:14px;position:relative;overflow:hidden;cursor:pointer;flex-shrink:0;background:#ddd}
+.story-card{min-width:130px;height:200px;border-radius:14px;position:relative;overflow:hidden;cursor:pointer;flex-shrink:0;background:#ddd;contain:content}
 .story-card img,.story-card video{width:100%;height:100%;object-fit:cover}
 .story-card .overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.7))}
 .story-avatar{position:absolute;top:8px;left:8px;width:38px;height:38px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;border:3px solid #1877f2;z-index:2;overflow:hidden}
@@ -68,15 +68,16 @@ a{color:#1877f2}
 .contact-item{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer}
 .contact-item:hover{background:#f0f2f5}
 .live-badge{background:#e41e3f;color:#fff;font-size:11px;padding:3px 8px;border-radius:10px;font-weight:800}
-.reel-card{position:relative;background:#000;border-radius:14px;overflow:hidden;margin:14px 0;height:560px}
+.reel-card{position:relative;background:#000;border-radius:14px;overflow:hidden;margin:14px 0;height:560px;contain:content}
 .reel-card video{width:100%;height:100%;object-fit:cover}
 .reel-actions{position:absolute;right:10px;bottom:90px;display:flex;flex-direction:column;gap:14px;z-index:3}
 .reel-act{background:rgba(0,0,0,.5);border:none;color:#fff;width:52px;height:52px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .reel-act span{font-size:11px}
 .reel-overlay{position:absolute;left:0;right:0;bottom:0;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;z-index:2}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;z-index:200;padding:16px;overflow:auto}
+/* MODAL - FIXED: No split screen, one modal at a time, scrollable */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;z-index:200;padding:16px;overflow-y:auto;overscroll-behavior:contain}
 .modal.open{display:flex}
-.modal-box{background:#fff;width:100%;max-width:520px;border-radius:16px;padding:18px;margin:auto;max-height:92vh;overflow:auto}
+.modal-box{background:#fff;width:100%;max-width:520px;border-radius:16px;padding:18px;margin:auto;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .story-viewer{position:fixed;inset:0;background:#000;z-index:300;display:none;flex-direction:column}
 .story-viewer.open{display:flex}
 .story-progress{display:flex;gap:4px;padding:12px}
@@ -141,7 +142,9 @@ body{padding-bottom:70px}
 <div class="nav-tab" onclick="logout()">🚪 Logout</div>
 </div>
 <div class="card"><b>👥 Contacts</b><div id="contactsList"></div></div>
-</div><!-- FEED -->
+</div>
+
+<div class="center"><!-- FEED -->
 <div class="view-section active" id="view-feed">
 <div class="card" style="text-align:center;background:linear-gradient(135deg,#1877f2,#a78bfa);color:#fff">
 <b>🔴 <span id="liveBannerName2">No one live</span> — Tap Live to Go Live!</b><br>
@@ -202,7 +205,7 @@ body{padding-bottom:70px}
 <input id="rUrl" class="input" placeholder="Or paste video link">
 <button class="btn-gray" onclick="document.getElementById('reelFile').click()" style="width:100%">🎥 Pick Reel Video From Gallery</button>
 <input type="file" id="reelFile" accept="video/*" style="display:none" onchange="handleReelFile(event)">
-<video id="reelPreview" controls style="width:100%;display:none;border-radius:10px;margin-top:8px"></video>
+<video id="reelPreview" controls preload="none" style="width:100%;display:none;border-radius:10px;margin-top:8px"></video>
 <b style="display:block;margin-top:8px">🎵 Reel Music — Search ANY Song:</b>
 <input id="reelMusicSearch" class="input" placeholder="Search ANY song..." oninput="searchGlobalMusic(this.value,'reel')">
 <div id="reelMusicResults"></div>
@@ -236,6 +239,7 @@ body{padding-bottom:70px}
 <button class="btn-gray" onclick="aiReply()" style="width:100%">🤖 AI Reply Suggestion</button>
 <div id="aiReplyBox"></div>
 <div style="display:flex;gap:6px;margin-top:8px"><button class="btn-primary" onclick="sendMsg()" style="flex:1">Send Message</button><button class="btn-green auto" onclick="startCall('audio')">📞 Call</button><button class="btn-primary auto" style="background:#ff0066" onclick="startCall('video')">📹 Video</button></div>
+<button class="btn-gray" onclick="askNotifPermission()" style="width:100%;margin-top:8px">🔔 Turn ON Phone Notifications</button>
 </div>
 <div class="card"><h3>📩 All Messages</h3><div id="msgList"></div></div>
 </div>
@@ -265,365 +269,320 @@ body{padding-bottom:70px}
 <button onclick="navGo('messages',this)">💬<span class="badge" id="msgBadge2">0</span></button>
 <button onclick="navGo('feed',this)"><div class="nav-avatar" id="bottomAvatar">F</div></button>
 </div>
-</div><!-- STORY MODAL -->
-<div class="modal" id="storyModal"><div class="modal-box">
-<h3>📸 Create Story — With ANY Music</h3>
-<button class="btn-gray" onclick="document.getElementById('storyFileInput').click()" style="width:100%">📷 Pick Photo / 🎥 Video</button>
-<input type="file" id="storyFileInput" accept="image/*,video/*" style="display:none" onchange="handleStoryFile(event)">
-<img id="storyPreviewImg" style="width:100%;display:none;border-radius:10px;margin-top:8px">
-<video id="storyPreviewVideo" controls style="width:100%;display:none;border-radius:10px;margin-top:8px"></video>
-<input id="storyText" class="input" placeholder="Story text...">
-<b>🎵 Story Music — Search ANY Song in the World:</b>
-<input id="storyMusicSearch" class="input" placeholder="Search ANY song — Asake, Burna Boy, Rema, Drake, Davido..." oninput="searchGlobalMusic(this.value,'story')">
-<div id="storyMusicSearchResults"><p class="muted">Type above to search ALL music in the world — Asake, Burna Boy, Rema, Drake, any song!</p></div>
-<div id="storyMusicPicker"></div>
-<button class="btn-primary" onclick="postStory()" style="margin-top:8px">Post Story 🎵</button>
-<button class="btn-gray" onclick="closeModal('storyModal')" style="width:100%;margin-top:6px">Close</button>
-<div id="storyStatus" class="muted"></div>
-</div></div>
-
-<!-- PROFILE MODAL 2026 + X CLOSE -->
-<div class="modal" id="profileModal"><div class="modal-box" style="padding:0;overflow:hidden;max-width:520px">
-<div id="viewCover" style="height:150px;background:linear-gradient(135deg,#1877f2,#a78bfa,#ff0066);position:relative">
-<button onclick="closeModal('profileModal')" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;z-index:10">✕</button>
-</div>
-<div style="padding:0 16px 16px;margin-top:-55px;position:relative;text-align:center">
-<div id="viewAvatar" style="display:flex;justify-content:center"></div>
-<h2 id="viewName" style="margin:8px 0 2px;font-size:24px"></h2>
-<p id="viewBio" class="muted" style="margin:2px 0"></p>
-<p id="viewInfo" class="muted" style="font-size:13px"></p>
-<div id="viewStats" style="display:flex;justify-content:center;gap:0;margin:12px 0;background:#f0f2f5;border-radius:12px;overflow:hidden"></div>
-<div id="viewActions" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0"></div>
-<div style="display:flex;gap:6px;margin:12px 0">
-<button class="btn-primary auto" style="flex:1" onclick="showProfileTab('posts')">📝 Posts</button>
-<button class="btn-gray auto" style="flex:1" onclick="showProfileTab('about')">ℹ️ About</button>
-<button class="btn-gray auto" style="flex:1" onclick="showProfileTab('photos')">📸 Photos</button>
-</div>
-<div id="viewPosts" style="text-align:left"></div>
-<div id="viewAbout" style="display:none;text-align:left"></div>
-<div id="viewPhotos" style="display:none"></div>
-<button class="btn-gray" onclick="closeModal('profileModal')" style="width:100%;margin-top:12px;position:sticky;bottom:0">✕ Close Profile</button>
-</div>
-</div></div>
-
-<!-- EDIT PROFILE MODAL -->
-<div class="modal" id="editProfileModal"><div class="modal-box">
-<h3>✏️ Edit Profile</h3>
-<input id="editBio" class="input" placeholder="Bio">
-<input id="editLocation" class="input" placeholder="Location e.g Tripoli">
-<input id="editWork" class="input" placeholder="Work">
-<input id="editPic" class="input" placeholder="Profile photo link">
-<button class="btn-gray" onclick="document.getElementById('editPicFile').click()" style="width:100%">📷 Upload Profile Photo</button>
-<input type="file" id="editPicFile" accept="image/*" style="display:none" onchange="handleProfilePic(event)">
-<input id="editCover" class="input" placeholder="Cover photo link">
-<button class="btn-primary" onclick="saveProfileEdit()">Save Profile</button>
-<button class="btn-gray" onclick="closeModal('editProfileModal')" style="width:100%;margin-top:6px">Close</button>
-</div></div>
-
-<!-- SETTINGS MODAL -->
+  </div><!-- SETTINGS -->
 <div class="modal" id="settingsModal"><div class="modal-box">
-<h3>⚙️ Settings</h3>
-<label class="muted">Who can see my posts?</label><select id="setPostPrivacy" class="input"><option value="public">Everyone</option><option value="friends">Followers Only</option></select>
-<label class="muted">Who can message me?</label><select id="setMsgPrivacy" class="input"><option value="everyone">Everyone</option><option value="friends">Followers Only</option><option value="none">Nobody</option></select>
-<label class="muted">Show Active Status?</label><select id="setActive" class="input"><option value="on">Show 🟢 Active</option><option value="off">Hide Active</option></select>
-<label class="muted">Theme</label><select id="setDark" class="input"><option value="off">Light</option><option value="on">Dark</option></select>
-<button class="btn-primary" onclick="saveSettings()">Save Settings</button>
-<button class="btn-gray" onclick="closeModal('settingsModal')" style="width:100%;margin-top:6px">Close</button>
+<div style="display:flex;justify-content:space-between;align-items:center"><h3>⚙️ Settings</h3><button class="btn-gray" onclick="closeModal('settingsModal')">✕</button></div>
+<p class="muted" style="margin:8px 0">Language</p>
+<select id="settingsLang" class="input"><option value="en">English</option><option value="pidgin">Pidgin</option></select>
+<p class="muted">Sound</p><button class="btn-gray" onclick="toggleSound()" style="width:100%">🔊 Toggle Sound</button>
+<p class="muted" style="margin-top:10px">Notifications</p><button class="btn-gray" onclick="askNotifPermission()" style="width:100%">🔔 Enable Phone Notifications</button>
+<button class="btn-primary" onclick="saveSettings()" style="margin-top:12px">Save Settings</button>
+<button class="btn-gray" onclick="logout()" style="width:100%;margin-top:8px">🚪 Logout</button>
 </div></div>
 
-<!-- REACT MODAL -->
-<div class="modal" id="reactModal"><div class="modal-box" style="text-align:center">
-<h3>React to Post</h3><div style="font-size:38px;display:flex;justify-content:center;gap:10px;margin:12px 0">
-<button onclick="doReact('❤️')" style="border:none;background:none;font-size:38px">❤️</button>
-<button onclick="doReact('😂')" style="border:none;background:none;font-size:38px">😂</button>
-<button onclick="doReact('😮')" style="border:none;background:none;font-size:38px">😮</button>
-<button onclick="doReact('😢')" style="border:none;background:none;font-size:38px">😢</button>
-<button onclick="doReact('😡')" style="border:none;background:none;font-size:38px">😡</button>
-<button onclick="doReact('👍')" style="border:none;background:none;font-size:38px">👍</button>
-</div><button class="btn-gray" onclick="closeModal('reactModal')" style="width:100%">Close</button>
+<!-- EDIT PROFILE -->
+<div class="modal" id="editProfileModal"><div class="modal-box">
+<div style="display:flex;justify-content:space-between;align-items:center"><h3>✏️ Edit Profile</h3><button class="btn-gray" onclick="closeModal('editProfileModal')">✕</button></div>
+<input id="editBio" class="input" placeholder="Bio e.g Love God, Music, Vibes">
+<input id="editAvatar" class="input" placeholder="Avatar photo link (paste image URL)">
+<button class="btn-gray" onclick="document.getElementById('editAvatarFile').click()" style="width:100%">📷 Upload Avatar Photo</button>
+<input type="file" id="editAvatarFile" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+<div id="editAvatarPreview"></div>
+<input id="editCover" class="input" placeholder="Cover / Background photo link">
+<button class="btn-gray" onclick="document.getElementById('editCoverFile').click()" style="width:100%">🖼️ Upload Cover / Background Photo</button>
+<input type="file" id="editCoverFile" accept="image/*" style="display:none" onchange="handleCoverUpload(event)">
+<div id="editCoverPreview"></div>
+<input id="editStoryBg" class="input" placeholder="Story Background photo link">
+<button class="btn-gray" onclick="document.getElementById('editStoryBgFile').click()" style="width:100%">🎞️ Upload Story Background</button>
+<input type="file" id="editStoryBgFile" accept="image/*" style="display:none" onchange="handleStoryBgUpload(event)">
+<button class="btn-primary" onclick="saveProfile()" style="margin-top:10px">Save Profile</button>
 </div></div>
 
-<!-- COMMENT MODAL WITH REPLY -->
-<div class="modal" id="commentModal"><div class="modal-box"><h3>💬 Comments</h3><div id="commentList" style="max-height:300px;overflow:auto"></div><input id="commentInput" class="input" placeholder="Write a comment..."><button class="btn-primary" onclick="addComment()">Send Comment / Reply</button><button class="btn-gray" onclick="closeModal('commentModal');cancelReply()" style="width:100%;margin-top:6px">Close</button></div></div>
+<!-- STANDARD PROFILE — X + SCROLL + COVER + AVATAR -->
+<div class="modal" id="profileModal"><div class="modal-box" style="max-width:560px;padding:0;overflow:hidden;max-height:92vh;display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#fff;position:sticky;top:0;z-index:5;border-bottom:1px solid #eee"><b id="profileModalTitle">👤 Profile</b><button class="btn-gray" onclick="closeModal('profileModal')" style="width:38px;height:38px;border-radius:50%;font-size:18px;padding:0">✕</button></div>
+<div id="profileContent" style="overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:20px"></div>
+</div></div>
 
-<!-- CALL MODAL -->
-<div class="modal" id="callModal"><div class="modal-box" style="text-align:center"><h3 id="callTitle">📞 Call</h3><p id="callFrom"></p><p class="muted" id="callDebug"></p><button class="btn-green" onclick="acceptCall()" style="width:100%;padding:12px;font-size:16px">✅ Accept Call</button><button class="btn-gray" onclick="declineCall()" style="width:100%;margin-top:8px">❌ Decline</button></div></div>
+<!-- CREATE POST -->
+<div class="modal" id="createPostModal"><div class="modal-box">
+<div style="display:flex;justify-content:space-between"><h3>✍️ Create Post</h3><button class="btn-gray" onclick="closeModal('createPostModal')">✕</button></div>
+<textarea id="createPostText" class="input" rows="3" placeholder="What's on your mind?"></textarea>
+<button class="btn-primary" onclick="addPostFromModal()">Post 🚀</button>
+</div></div>
 
-<!-- LIVE JOIN MODAL -->
-<div class="modal" id="liveJoinModal"><div class="modal-box" style="text-align:center"><h3>🔴 Join Live?</h3><p id="liveJoinText"></p><button class="btn-primary" style="background:#e41e3f" onclick="confirmJoinLive()">👀 Join Live</button><button class="btn-gray" onclick="closeModal('liveJoinModal')" style="width:100%;margin-top:6px">Cancel</button></div></div>
+<!-- STORY CREATE -->
+<div class="modal" id="storyCreateModal"><div class="modal-box">
+<div style="display:flex;justify-content:space-between"><h3>📸 Create Story</h3><button class="btn-gray" onclick="closeModal('storyCreateModal')">✕</button></div>
+<input id="storyText" class="input" placeholder="Story caption...">
+<button class="btn-gray" onclick="document.getElementById('storyFile').click()" style="width:100%">📷 Pick Photo / Video</button>
+<input type="file" id="storyFile" accept="image/*,video/*" style="display:none" onchange="handleStoryFile(event)">
+<div id="storyPreview"></div>
+<b style="display:block;margin-top:10px">🎵 Story Music — Search ANY Song:</b>
+<input id="storyMusicSearch" class="input" placeholder="Search ANY song..." oninput="searchGlobalMusic(this.value,'story')">
+<div id="storyMusicResults"></div>
+<select id="storyMusicSelect" class="input" onchange="selectStoryMusic(this.value)"></select>
+<button class="btn-primary" onclick="addStory()" style="margin-top:10px">Post Story 🔥</button>
+</div></div>
 
 <!-- STORY VIEWER -->
 <div class="story-viewer" id="storyViewer">
 <div class="story-progress" id="storyProgress"></div>
-<div style="display:flex;gap:10px;align-items:center;padding:0 12px;color:#fff"><div id="storyViewerAvatar"></div><div style="flex:1"><b id="storyViewerName"></b><div class="muted" id="storyViewerTime" style="color:#ccc"></div></div><button onclick="closeStoryViewer()" style="background:none;border:none;color:#fff;font-size:26px">✕</button></div>
-<div style="flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden" id="storyViewerContent"></div>
-<div style="padding:10px"><div id="storyViewerText" style="color:#fff;text-align:center;margin-bottom:8px"></div><div id="storyViewerMusic" style="display:flex;justify-content:center;margin-bottom:8px"></div><div style="display:flex;gap:8px;align-items:center"><button onclick="prevStory()" style="background:rgba(255,255,255,.2);border:none;color:#fff;width:40px;height:40px;border-radius:50%">◀</button><input id="storyReplyInput" class="input" placeholder="Reply to story..." style="margin:0;flex:1"><button onclick="replyStory()" style="background:#1877f2;border:none;color:#fff;padding:10px 14px;border-radius:8px">Send</button><button onclick="likeStory()" style="background:none;border:none;font-size:26px">❤️</button><button onclick="nextStory()" style="background:rgba(255,255,255,.2);border:none;color:#fff;width:40px;height:40px;border-radius:50%">▶</button></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 14px;color:#fff"><div style="display:flex;gap:10px;align-items:center"><div id="storyViewerAvatar" style="width:40px;height:40px;border-radius:50%;background:#1877f2;display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden"></div><div><b id="storyViewerName"></b><div style="font-size:12px;opacity:.8" id="storyViewerTime"></div></div></div><button onclick="closeStoryViewer()" style="background:none;border:none;color:#fff;font-size:28px;cursor:pointer">✕</button></div>
+<div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden" id="storyViewerMedia"></div>
+<div style="padding:12px;display:flex;gap:8px;align-items:center"><input id="storyReplyInput" class="input" placeholder="Reply to story..." style="margin:0;background:#fff"><button onclick="replyStory()" style="background:#1877f2;color:#fff;border:none;padding:12px 16px;border-radius:20px;cursor:pointer">❤️</button></div>
+</div>
+
+<!-- COMMENTS -->
+<div class="modal" id="commentsModal"><div class="modal-box">
+<div style="display:flex;justify-content:space-between"><h3>💬 Comments</h3><button class="btn-gray" onclick="closeModal('commentsModal')">✕</button></div>
+<div id="commentsList" style="max-height:300px;overflow:auto;margin:10px 0"></div>
+<div style="display:flex;gap:6px"><input id="commentInput" class="input" placeholder="Write a comment..." style="margin:0"><button class="btn-primary auto" onclick="addComment()">Send</button></div>
+</div></div>
+
+<!-- CALL INCOMING -->
+<div class="modal" id="callModal"><div class="modal-box" style="text-align:center">
+<div id="callTitle" style="font-size:22px;font-weight:800">📞 Incoming Call</div>
+<div id="callFrom" class="muted" style="margin:8px 0">From...</div>
+<div id="callAvatar" style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#1877f2,#a78bfa);color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;margin:10px auto;overflow:hidden"></div>
+<div class="muted" id="callDebug"></div>
+<div style="display:flex;gap:10px;margin-top:16px"><button class="btn-primary" style="background:#e41e3f;flex:1" onclick="declineCall()">✕ Decline</button><button class="btn-primary" style="background:#31a24c;flex:1" onclick="acceptCall()">✓ Accept</button></div>
+</div></div>
+
+<!-- CALL BOX — ONE ONLY, NO SPLIT -->
+<div class="call-box" id="callBox">
+<div id="callBoxTitle" style="font-size:20px;font-weight:800">📞 In Call</div>
+<div class="muted" id="callTimer" style="color:#fff;margin:6px 0">00:00</div>
+<video id="remoteVideo" autoplay playsinline></video>
+<video id="localVideo" autoplay muted playsinline style="width:140px;height:100px;position:absolute;bottom:90px;right:14px;border-radius:10px;background:#333;object-fit:cover"></video>
+<div style="display:flex;gap:10px;margin-top:14px"><button class="btn-gray" onclick="toggleMute()">🎤 Mute</button><button class="btn-gray" onclick="toggleVideo()">📹 Video</button><button class="btn-primary" style="background:#e41e3f;width:auto" onclick="endCall()">✕ End Call</button></div>
 </div>
 
 <!-- CHAT POPUP -->
 <div class="chat-popup" id="chatPopup">
-<div style="background:#1877f2;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center"><b id="chatPopupName">Chat</b><button onclick="closeChatPopup()" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
-<div id="chatPopupMsgs" style="flex:1;overflow:auto;padding:10px"></div>
-<div style="display:flex;gap:6px;padding:8px;border-top:1px solid #eee"><input id="chatPopupInput" class="input" placeholder="Type..." style="margin:0"><button class="btn-primary auto" onclick="sendChatPopup()">Send</button></div>
-</div>
-
-<!-- CALL BOX -->
-<div class="call-box" id="callBox">
-<h3 id="callBoxTitle">Calling...</h3>
-<video id="remoteVideo" autoplay playsinline></video>
-<video id="localVideo" autoplay muted playsinline style="width:160px;height:120px;position:absolute;bottom:110px;right:16px;border:2px solid #fff"></video>
-<div style="display:flex;gap:10px;margin-top:10px"><button class="btn-gray" onclick="toggleMic()">🎤 Mic</button><button class="btn-gray" onclick="toggleCam()">📹 Cam</button><button class="btn-primary" style="background:#e41e3f" onclick="endCall()">📞 End Call</button></div>
+<div style="padding:12px;background:#1877f2;color:#fff;display:flex;justify-content:space-between;align-items:center"><b id="chatPopupName">Chat</b><button onclick="closeChatPopup()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">✕</button></div>
+<div id="chatPopupBox" style="flex:1;overflow:auto;padding:10px"></div>
+<div style="display:flex;gap:6px;padding:10px"><input id="chatPopupInput" class="input" placeholder="Message..." style="margin:0"><button class="btn-primary auto" onclick="sendChatPopup()">Send</button></div>
 </div>
 
 <!-- FULL IMAGE -->
-<div class="full-img" id="fullImgModal" onclick="this.style.display='none'"><img id="fullImg" style="max-width:95%;max-height:95%;border-radius:10px"><video id="fullVideo" controls style="max-width:95%;max-height:95%;display:none"></video></div><script>
-const SUPABASE_URL='https://bqscdfkkcshiokijavlr.supabase.co';
-const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxc2NkZmtrY3NoaW9raWphdmxyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNTY0NjQsImV4cCI6MjExMjczMjQ2NH0.SsRgQ8pK8Vm9CCp85DwfrGaL4JI-jvclKsTnjzqrzb0';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let me=null,allPosts=[],allPeople=[],storyList=[],profileExtra={},myReactions={},viewUserName='',pendingStoryMedia=null,pendingStoryFile=null,pendingReelVideo=null,pendingReelFile=null,pendingPostMedia=null,pendingPostFile=null,pendingPostIsVideo=false,pendingMarketImg=null,currentReactPost=null,currentChatWith='',soundOn=true,micOn=true,camOn=true;
-let storyMusicAudio=null,selectedStoryMusic='',selectedStoryMusicName='No Music',selectedPostMusic='',selectedPostMusicName='No Music',selectedReelMusic='',selectedReelMusicName='No Music';
-let localStream=null,peerConn=null,currentCallWith=null,currentCallType='video',incomingCall=null,deferredPrompt=null,lastCallCheck=0;
-let currentStoryIndex=0,storyTimer=null,storyProgressTimer=null,postToDelete=null,liveStream=null,currentLive=null,myFollowSet=new Set(),blockedSet=new Set(),viewCounts={},onlineUsers={},viewedSet=new Set(),globalMusicCache=[],musicSearchTimer=null;
-let replyToId=null, replyToName='';
-let SONGS=[{name:'No Music',url:'',artist:'None'},{name:'Afrobeats Vibes',url:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',artist:'Afrobeats'}];
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;let h=document.getElementById('installHint');if(h)h.textContent='📱 Tap Install Funbook as App to install!'});
-async function installApp(){if(deferredPrompt){deferredPrompt.prompt();let r=await deferredPrompt.userChoice;if(r.outcome==='accepted')showToast('Funbook installed! 🎉 Open am from Home Screen');deferredPrompt=null;return}showToast('Use Chrome ⋮ → Add to Home Screen / Install app — e go open like Facebook, no browser bar');}
-function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function showToast(m){let t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:20px;z-index:9999;font-size:14px;max-width:90%;text-align:center';document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
-function toggleSound(){soundOn=!soundOn;showToast(soundOn?'Sound ON 🔊':'Sound OFF 🔇')}
-function playSound(type){if(!soundOn)return;try{let ctx=new (window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(type==='pop'?600:500,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(type==='pop'?1200:900,ctx.currentTime+.1);g.gain.setValueAtTime(.15,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.01,ctx.currentTime+.2);o.start();o.stop(ctx.currentTime+.3)}catch(e){}}
-function playPop(e){playSound('pop');let s=document.createElement('div');s.textContent=e||'❤️';s.className='pop-emoji';document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}
-function openModal(id){let el=document.getElementById(id);if(el)el.classList.add('open')}
-function closeModal(id){let el=document.getElementById(id);if(el)el.classList.remove('open');if(id==='storyModal')stopStoryMusic()}
-function stopStoryMusic(){try{if(storyMusicAudio){storyMusicAudio.pause();storyMusicAudio.src='';storyMusicAudio.load();storyMusicAudio=null}}catch(e){storyMusicAudio=null}}
-async function searchGlobalMusic(q,forWhat){
-let boxId=forWhat==='story'?'storyMusicSearchResults':forWhat==='post'?'postMusicResults':'reelMusicResults';
-let box=document.getElementById(boxId);if(!box)return;
-if(!q||q.trim().length<2){if(forWhat==='story')box.innerHTML='<p class="muted">Type to search all music in the world... Trending: Asake, Burna Boy, Rema, Davido, Drake</p>';else box.innerHTML='';return}
-clearTimeout(musicSearchTimer);
-box.innerHTML='<p class="muted">🔍 Searching all music for "'+esc(q)+'"...</p>';
-musicSearchTimer=setTimeout(async()=>{
-try{
-let res=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&media=music&entity=song&limit=15');
-let j=await res.json();globalMusicCache=j.results||[];
-if(!globalMusicCache.length){box.innerHTML='<p class="muted">No song found for "'+esc(q)+'" — try another name</p>';return}
-box.innerHTML=globalMusicCache.map((s,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #eee;border-radius:10px;margin:6px 0;cursor:pointer" onclick="selectGlobalMusic(${i},'${forWhat}')"><img src="${s.artworkUrl100}" style="width:48px;height:48px;border-radius:8px;object-fit:cover"><div style="flex:1;min-width:0"><b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.trackName)}</b><div class="muted" style="font-size:12px">${esc(s.artistName)}</div></div><button onclick="event.stopPropagation();previewGlobalMusic(${i})" style="border:none;background:#1877f2;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer">▶</button></div>`).join('');
-}catch(e){box.innerHTML='<p class="muted">Search failed, check internet. Try again.</p>'}
-},400);
-}
-function previewGlobalMusic(i){stopStoryMusic();let s=globalMusicCache[i];if(!s||!s.previewUrl)return showToast('No preview for this song');storyMusicAudio=new Audio(s.previewUrl);storyMusicAudio.play();showToast('Preview: '+s.trackName+' — '+s.artistName);setTimeout(()=>stopStoryMusic(),30000)}
-function selectGlobalMusic(i,forWhat){
-let s=globalMusicCache[i];if(!s)return;stopStoryMusic();
-let name=s.trackName+' - '+s.artistName;let url=s.previewUrl;
-if(forWhat==='story'){selectedStoryMusic=url;selectedStoryMusicName=name;document.getElementById('storyMusicPicker').innerHTML=`<div style="background:#e7f3ff;border:2px solid #1877f2;padding:10px;border-radius:10px;display:flex;gap:10px;align-items:center"><img src="${s.artworkUrl100}" style="width:48px;height:48px;border-radius:8px"><div style="flex:1"><b>✅ Selected for Story</b><div>${esc(name)}</div></div><button onclick="previewGlobalMusic(${i})" style="border:none;background:#1877f2;color:#fff;width:36px;height:36px;border-radius:50%">▶</button></div>`;showToast('Story music: '+name)}
-else if(forWhat==='post'){selectedPostMusic=url;selectedPostMusicName=name;let sel=document.getElementById('postMusicSelect');sel.innerHTML=`<option value="0">${esc(name)}</option>`;SONGS=[{name:name,url:url,artist:s.artistName}];document.getElementById('postMusicLabel').textContent='🎵 Post Music: '+name;showToast('Post music: '+name)}
-else{selectedReelMusic=url;selectedReelMusicName=name;let sel=document.getElementById('reelMusicSelect');sel.innerHTML=`<option value="0">${esc(name)}</option>`;showToast('Reel music: '+name)}
-}
-function getExtra(n){return profileExtra[n]||{bio:'Funbook user ❤️',location:'Tripoli, Libya',work:'Creator',relation:'Single',pic:'',cover:'',lang:'en',region:'LY',postPrivacy:'public',msgPrivacy:'everyone',showActive:'on',notif:'on',autoplay:'on',dark:'off'}}
-function saveExtra(){try{localStorage.setItem('funbook_extra',JSON.stringify(profileExtra))}catch(e){}}
-try{profileExtra=JSON.parse(localStorage.getItem('funbook_extra')||'{}')}catch(e){profileExtra={}}
-try{blockedSet=new Set(JSON.parse(localStorage.getItem('funbook_blocked')||'[]'))}catch(e){blockedSet=new Set()}
-function saveBlocked(){localStorage.setItem('funbook_blocked',JSON.stringify([...blockedSet]))}
-function isVideo(u){return /\.(mp4|webm|mov)(\?|$)/i.test(u||'')||(u||'').startsWith('data:video')}
-function hoursLeft(c){return 24-(Date.now()-new Date(c).getTime())/1000/3600}
-function timeAgo(d){let s=Math.floor((Date.now()-new Date(d).getTime())/1000);if(s<60)return 'Just now';if(s<3600)return Math.floor(s/60)+'m';if(s<86400)return Math.floor(s/3600)+'h';if(s<604800)return Math.floor(s/86400)+'d';return new Date(d).toLocaleDateString()}
-function isOnline(n){if(getExtra(n).showActive==='off')return false;if(n===me?.name)return true;let last=onlineUsers[n];if(!last)return false;return (Date.now()-last)<60000}
-function avatarHTML(n,showDot=true){let ex=getExtra(n);let pic=ex.pic?`<img src="${ex.pic}" loading="lazy">`:esc(n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase());let dot='';if(showDot){let on=isOnline(n);dot=`<span class="online-dot ${on?'':'off'}"></span>`}return `<div class="avatar" onclick="openProfile('${esc(n)}')">${pic}${dot}</div>`}
-function nameHTML(n){return `<b class="click-name" onclick="openProfile('${esc(n)}')">${esc(n)}</b>`}
-function navGo(view,btn){document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');switchView(view)}
-function switchView(v){stopStoryMusic();let map={feed:'view-feed',friends:'view-friends',groups:'view-groups',reels:'view-reels',live:'view-live',messages:'view-messages',notifications:'view-notifications'};let id=map[v]||'view-feed';document.querySelectorAll('.view-section').forEach(el=>el.classList.remove('active'));let t=document.getElementById(id);if(t)t.classList.add('active');document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));let tab=document.getElementById('tab-'+v);if(tab)tab.classList.add('active');if(v==='feed')loadPosts();if(v==='friends')loadPeople();if(v==='groups')loadMarket();if(v==='reels')loadReels();if(v==='live')loadLive();if(v==='messages')loadMsgs();if(v==='notifications')loadNotifs();window.scrollTo(0,0)}
-function openCreatePost(){switchView('feed');let c=document.getElementById('composerCard');c.style.display='block';c.scrollIntoView({behavior:'smooth'});document.getElementById('postLong').focus()}
-function closeCreatePost(){document.getElementById('composerCard').style.display='none'}
-async function uploadFileToStorage(file,folder){
-if(!file) return null;
-let ext=(file.name.split('.').pop()||'mp4').toLowerCase();
-let path=folder+'/'+Date.now()+'_'+Math.floor(Math.random()*100000)+'.'+ext;
-let up=await sb.storage.from('funbook-media').upload(path,file,{upsert:true,contentType:file.type});
-if(up.error) throw up.error;
-let pub=sb.storage.from('funbook-media').getPublicUrl(path);
-return pub.data.publicUrl;
-}
+<div class="full-img" id="fullImgBox" onclick="this.style.display='none'"><img id="fullImg" style="max-width:95%;max-height:95%;border-radius:12px;object-fit:contain"></div>
+<div id="toast" style="position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;z-index:999;display:none;font-size:14px;max-width:90%;text-align:center"></div><script>
+// ===== SPEED + FIX CONFIG =====
+const SUPABASE_URL='https://rnyfdlkseglfzbzflmty.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJueWZkbGtzZWdsZnpiemZsbXR5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU3ODg4MzQsImV4cCI6MjA4MTE0ODgzNH0.6e6J3N3U0bQz2X2Dv1Wn1r4T9JdL5X2p7mCq0yA0s';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let me=null, allUsers=[], postsCache=[], storiesCache=[], reelsCache=[], marketCache=[], liveCache=[];
+let currentPostId=null, currentStoryList=[], currentStoryIdx=0, storyTimer=null, storyMuted=false;
+let soundOn=true, selectedPostMusic=null, selectedStoryMusic=null, selectedReelMusic=null;
+let lastCallCheck=Date.now(), incomingCall=null, seenCallIds=new Set(), callStartTime=null, callTimerInt=null, isMuted=false, isVideoOff=false;
+let liveStream=null, liveInterval=null, currentLive=null, currentChatFriend=null, chatPopupFriend=null, postMedia=null, storyMedia=null, reelMedia=null, marketMedia=null, avatarTemp=null, coverTemp=null, storyBgTemp=null;
+let feedLoaded=false, renderPending=false;
+
+// ===== PHONE NOTIFICATION + RINGING TONE =====
+let ringCtx=null, ringInterval=null;
+function askNotifPermission(){ if('Notification' in window && Notification.permission==='default') Notification.requestPermission().then(p=>{ if(p==='granted') showToast('🔔 Notifications ON!'); }); else if(Notification.permission==='granted') showToast('🔔 Notifications already ON'); }
+function phoneNotify(title,body){ try{ if('Notification' in window && Notification.permission==='granted'){ new Notification(title,{body:body}); } if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){} }
+function playMessageTone(){ try{ let ctx=new (window.AudioContext||window.webkitAudioContext)(); let o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.setValueAtTime(880,ctx.currentTime); o.frequency.setValueAtTime(1320,ctx.currentTime+0.12); g.gain.setValueAtTime(0.15,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.3); o.start(); o.stop(ctx.currentTime+0.3); }catch(e){} }
+function startRingTone(){ stopRingTone(); try{ ringCtx=new (window.AudioContext||window.webkitAudioContext)(); let ringOnce=()=>{ if(!ringCtx) return; for(let i=0;i<2;i++){ let o=ringCtx.createOscillator(),g=ringCtx.createGain(); o.connect(g); g.connect(ringCtx.destination); o.frequency.setValueAtTime(1200,ringCtx.currentTime+i*0.45); g.gain.setValueAtTime(0.0001,ringCtx.currentTime+i*0.45); g.gain.exponentialRampToValueAtTime(0.2,ringCtx.currentTime+i*0.45+0.02); g.gain.exponentialRampToValueAtTime(0.0001,ringCtx.currentTime+i*0.45+0.35); o.start(ringCtx.currentTime+i*0.45); o.stop(ringCtx.currentTime+i*0.45+0.4); } }; ringOnce(); ringInterval=setInterval(ringOnce,1500); if(navigator.vibrate) navigator.vibrate([500,300,500,300,500]); }catch(e){} }
+function stopRingTone(){ if(ringInterval){clearInterval(ringInterval); ringInterval=null;} if(ringCtx){try{ringCtx.close()}catch(e){} ringCtx=null;} if(navigator.vibrate) navigator.vibrate(0); }
+function playSound(t){ if(!soundOn) return; try{ let ctx=new (window.AudioContext||window.webkitAudioContext)(); let o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.setValueAtTime(t==='pop'?600:500,ctx.currentTime); g.gain.setValueAtTime(0.1,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.15); o.start(); o.stop(ctx.currentTime+0.15); }catch(e){} }
+function toggleSound(){ soundOn=!soundOn; showToast(soundOn?'🔊 Sound ON':'🔇 Sound OFF'); }
+
+// ===== HELPERS — SPEED: debounce + cache =====
+function debounce(fn,ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),ms); }; }
+function esc(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function timeAgo(d){ if(!d) return ''; let s=(Date.now()-new Date(d).getTime())/1000; if(s<60) return 'Just now'; if(s<3600) return Math.floor(s/60)+'m'; if(s<86400) return Math.floor(s/3600)+'h'; return Math.floor(s/86400)+'d'; }
+function showToast(m){ let t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',2500); }
+function openModal(id){ closeAllModals(); document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); stopRingTone(); }
+function closeAllModals(){ document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open')); }
+function closeStoryViewer(){ document.getElementById('storyViewer').classList.remove('open'); if(storyTimer) clearTimeout(storyTimer); stopStoryMusic(); }
+function getUser(name){ return allUsers.find(u=>u.name===name) || {name:name, avatar_url:'', cover_url:'', story_bg:'', bio:'Funbook user'}; }
+function avatarHTML(name,size){ let u=getUser(name); let sz=size||44; let first=(name||'F').charAt(0).toUpperCase(); if(u.avatar_url) return `<div class="avatar click-name" style="width:${sz}px;height:${sz}px;font-size:${sz/2.5}px" onclick="openProfile('${esc(name)}')"><img src="${u.avatar_url}" loading="lazy" alt=""></div>`; return `<div class="avatar click-name" style="width:${sz}px;height:${sz}px;font-size:${sz/2.5}px" onclick="openProfile('${esc(name)}')">${first}</div>`; }
+function renderAvatarInto(el, name, size){ if(!el) return; el.innerHTML=avatarHTML(name,size); }
+function stopStoryMusic(){ let a=document.querySelectorAll('audio'); a.forEach(x=>{try{x.pause()}catch(e){}}); }
+
+// ===== AUTH =====
 async function doAuth(){
-let n=document.getElementById('authName').value.trim(),p=document.getElementById('authPass').value.trim(),lang=document.getElementById('authLang').value;
-if(!n||!p) return showToast('Enter name + password');
-showToast('Logging in... wait small');
-try{
-let q=await sb.from('Profiles').select('*').eq('name',n).maybeSingle();
-if(q.error){showToast('DB block: '+q.error.message+' — Entering with local login...');me={name:n};localStorage.setItem('funbook_user',JSON.stringify(me));markOnline();initApp();return;}
-let data=q.data;
-if(!data){
-let r=await sb.from('Profiles').insert({name:n,password:p});
-if(r.error){showToast('Create failed: '+r.error.message+' — Entering with local login...');me={name:n};localStorage.setItem('funbook_user',JSON.stringify(me));markOnline();initApp();return;}
-showToast('Account created! Welcome '+n);
-}else{
-if(data.password&&data.password!==p){showToast('Wrong password! Use correct password or use new name like Emeka2');return;}
+let name=document.getElementById('authName').value.trim(); let pass=document.getElementById('authPass').value.trim();
+if(!name||!pass){ showToast('Enter name + password'); return; }
+let {data}=await sb.from('profiles').select('*').eq('name',name).maybeSingle();
+if(data && data.password && data.password!==pass){ showToast('❌ Wrong password for this name'); return; }
+if(!data){ let {data:n} = await sb.from('profiles').insert([{name:name,password:pass,avatar_url:'',bio:'Funbook user',language:document.getElementById('authLang').value}]).select().single(); data=n; }
+if(!data){ showToast('Login failed, try again'); return; }
+me=data; localStorage.setItem('funbook_me',JSON.stringify(me));
+await sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',me.id);
+document.getElementById('authPage').classList.add('hidden'); document.getElementById('appPage').classList.remove('hidden');
+askNotifPermission(); initApp();
 }
-me={name:n};localStorage.setItem('funbook_user',JSON.stringify(me));
-let ex=getExtra(n);ex.lang=lang;profileExtra[n]=ex;saveExtra();markOnline();playSound('pop');initApp();
-}catch(e){
-showToast('Login error: '+e.message+' — Entering with local login...');
-me={name:n};localStorage.setItem('funbook_user',JSON.stringify(me));markOnline();initApp();
+function logout(){ localStorage.removeItem('funbook_me'); location.reload(); }
+async function initApp(){
+await loadUsers(); renderMeUI(); await Promise.all([loadPosts(),loadStories(),loadReels(),loadMarket(),loadLive(),loadNotifications()]);
+setupCallListener(); setupRealtime(); renderContacts(); renderPeople(); renderSuggested();
+setInterval(async()=>{ if(me) await sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',me.id); },60000);
 }
+async function loadUsers(){ let {data}=await sb.from('profiles').select('*').order('last_seen',{ascending:false}).limit(100); allUsers=data||[]; }
+function renderMeUI(){
+let u=getUser(me.name); renderAvatarInto(document.getElementById('topAvatar'),me.name,40); renderAvatarInto(document.getElementById('sideAvatar'),me.name,44); renderAvatarInto(document.getElementById('composerAvatar'),me.name,44); renderAvatarInto(document.getElementById('profAvatar'),me.name,44); renderAvatarInto(document.getElementById('bottomAvatar'),me.name,28);
+document.getElementById('sideName').textContent=me.name; document.getElementById('profName').textContent=me.name; document.getElementById('profBio').textContent=u.bio||'Funbook user';
 }
-async function markOnline(){
-if(!me) return;
-try{ await sb.from('Profiles').update({last_seen:new Date().toISOString()}).eq('name',me.name); }catch(e){}
-try{localStorage.setItem('funbook_online',JSON.stringify(onlineUsers))}catch(e){}
+function switchView(v){ document.querySelectorAll('.view-section').forEach(s=>s.classList.remove('active')); let el=document.getElementById('view-'+v); if(el) el.classList.add('active'); document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active')); let tab=document.getElementById('tab-'+v); if(tab) tab.classList.add('active'); document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active')); if(v==='feed') renderFeed(); if(v==='messages') loadMsgs(); if(v==='notifications') loadNotifications(); window.scrollTo({top:0,behavior:'smooth'}); }
+function navGo(v,btn){ document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); switchView(v); }
+function openCreatePost(){ openModal('createPostModal'); }
+function installApp(){ showToast('📱 Tap Share → Add to Home Screen to install Funbook'); }
+function saveSettings(){ let l=document.getElementById('settingsLang').value; localStorage.setItem('funbook_lang',l); showToast('✅ Settings saved'); closeModal('settingsModal'); }
+
+// ===== MUSIC SEARCH — iTunes (fast, cached) =====
+let musicCache={};
+async function searchGlobalMusic(q,type){
+if(!q||q.length<2) return; if(musicCache[q]){ showMusicResults(musicCache[q],type); return; }
+try{ let r=await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&limit=8`); let j=await r.json(); musicCache[q]=j.results||[]; showMusicResults(j.results||[],type); }catch(e){}
 }
-async function refreshOnlineStatus(){
-try{
-let {data}=await sb.from('Profiles').select('name,last_seen');
-if(!data) return;
-onlineUsers={};
-data.forEach(p=>{ if(p.last_seen) onlineUsers[p.name]=new Date(p.last_seen).getTime(); });
-}catch(e){}
+function showMusicResults(results,type){
+let sel=document.getElementById(type==='post'?'postMusicSelect':type==='story'?'storyMusicSelect':'reelMusicSelect'); let box=document.getElementById(type==='post'?'postMusicResults':type==='story'?'storyMusicResults':'reelMusicResults');
+if(!sel) return; sel.innerHTML='<option value="">🎵 Choose song...</option>'+results.map((s,i)=>`<option value="${i}">${esc(s.trackName)} — ${esc(s.artistName)}</option>`).join('');
+if(box) box.innerHTML=results.map((s,i)=>`<div style="padding:8px;cursor:pointer;border-bottom:1px solid #eee" onclick="pickMusic(${i},'${type}')"><b>${esc(s.trackName)}</b> — ${esc(s.artistName)}</div>`).join('');
+sel.dataset.results=JSON.stringify(results);
 }
-setInterval(refreshOnlineStatus,10000);
-function logout(){stopStoryMusic();localStorage.removeItem('funbook_user');location.reload()}
-async function init(){let s=localStorage.getItem('funbook_user');if(s){try{me=JSON.parse(s)}catch(e){me=null}}if(me){initApp()}else{document.getElementById('authPage').style.display='flex';document.getElementById('appPage').classList.add('hidden')}}
-async function initApp(){document.getElementById('authPage').style.display='none';document.getElementById('appPage').classList.remove('hidden');document.getElementById('sideName').textContent=me.name;document.getElementById('profName').textContent=me.name;refreshMyAvatars();document.getElementById('profBio').textContent=getExtra(me.name).bio;applySettingsToUI();fillMusicSelects();await loadFollows();loadPosts();loadStories();loadPeople();loadMarket();loadReels();loadMsgs();loadNotifs();loadLive();setupCallListener();markOnline();refreshOnlineStatus();setInterval(markOnline,20000)}
-function refreshMyAvatars(){let h=avatarHTML(me.name);['topAvatar','sideAvatar','composerAvatar','profAvatar'].forEach(id=>{let el=document.getElementById(id);if(el)el.innerHTML=h});let ba=document.getElementById('bottomAvatar');if(ba){let ex=getExtra(me.name);ba.innerHTML=ex.pic?`<img src="${ex.pic}">`:esc(me.name.slice(0,1).toUpperCase())}}
-function applySettingsToUI(){let ex=getExtra(me.name);if(ex.dark==='on'){document.body.style.background='#18191a';document.body.style.color='#e4e6eb'}else{document.body.style.background='#f0f2f5';document.body.style.color='#050505'}}
-function fillMusicSelects(){let opts=SONGS.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');let p=document.getElementById('postMusicSelect');if(p)p.innerHTML=opts;let r=document.getElementById('reelMusicSelect');if(r)r.innerHTML=opts}
-function selectPostMusic(i){if(SONGS[i]){selectedPostMusic=SONGS[i].url;selectedPostMusicName=SONGS[i].name;document.getElementById('postMusicLabel').textContent='🎵 Post Music: '+selectedPostMusicName}}
-function selectReelMusic(i){if(SONGS[i]){selectedReelMusic=SONGS[i].url;selectedReelMusicName=SONGS[i].name}}
-function showTab(t){switchView(t)}
-function openFullImage(src){stopStoryMusic();if(!src)return;let m=document.getElementById('fullImgModal');let img=document.getElementById('fullImg'),vid=document.getElementById('fullVideo');if(isVideo(src)){vid.src=src;vid.style.display='block';img.style.display='none'}else{img.src=src;img.style.display='block';vid.style.display='none';vid.pause()}m.style.display='flex'}async function loadFollows(){let {data}=await sb.from('follows').select('*').eq('follower',me.name);myFollowSet=new Set((data||[]).map(r=>r.following))}
-function followBtnHTMLSync(n){if(n===me.name)return '';let f=myFollowSet.has(n);return `<button class="btn-primary auto" style="padding:6px 12px;font-size:13px;${f?'background:#e4e6eb;color:#050505':''}" onclick="toggleFollow('${esc(n)}',event)">${f?'✓ Following':'＋ Follow'}</button>`}
-async function toggleFollow(n,e){if(e)e.stopPropagation();if(myFollowSet.has(n)){await sb.from('follows').delete().eq('follower',me.name).eq('following',n);myFollowSet.delete(n)}else{await sb.from('follows').insert({follower:me.name,following:n});myFollowSet.add(n);await sb.from('notifications').insert({for_user:n,from_user:me.name,message:'started following you',type:'follow',is_read:false})}loadPosts();loadPeople();loadSuggested();if(viewUserName)openProfile(viewUserName)}
-async function loadSuggested(){let sug=allPeople.filter(p=>p.name!==me.name&&!myFollowSet.has(p.name)).slice(0,5);let html=sug.map(p=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0">${avatarHTML(p.name)}<div style="flex:1">${nameHTML(p.name)}</div>${followBtnHTMLSync(p.name)}</div>`).join('')||'<p class="muted">No suggestions</p>';let a=document.getElementById('suggestedList');if(a)a.innerHTML=html;let b=document.getElementById('suggestedList2');if(b)b.innerHTML=html}
-async function handlePostFile(e){let f=e.target.files[0];if(!f)return;pendingPostFile=f;pendingPostIsVideo=f.type.startsWith('video');let url=URL.createObjectURL(f);pendingPostMedia=url;document.getElementById('postPreviewBox').innerHTML=pendingPostIsVideo?`<video src="${url}" controls style="width:100%;border-radius:10px;margin-top:8px"></video>`:`<img src="${url}" style="width:100%;border-radius:10px;margin-top:8px">`}
-async function addPost(){let t=document.getElementById('postLong').value.trim();if(!t&&!pendingPostFile&&!pendingPostMedia)return showToast('Write something or pick photo/video');try{document.getElementById('postStatus').textContent='Uploading post... wait';let media=pendingPostMedia;if(pendingPostFile)media=await uploadFileToStorage(pendingPostFile,'posts');let ft=t;if(selectedPostMusic)ft=t+` [MUSIC:${selectedPostMusic}|${selectedPostMusicName}]`;let {error}=await sb.from('posts').insert({author_name:me.name,content:ft,image:media,likes:0});if(error)throw error;pendingPostMedia=null;pendingPostFile=null;selectedPostMusic='';document.getElementById('postLong').value='';document.getElementById('postPreviewBox').innerHTML='';document.getElementById('postStatus').textContent='';loadPosts();showToast('Posted! 🎉')}catch(e){document.getElementById('postStatus').textContent='';showToast('Post failed: '+e.message)}}
-async function loadPosts(){let {data,error}=await sb.from('posts').select('*').order('created_at',{ascending:false});if(error){document.getElementById('postsFeed').innerHTML='Error: '+error.message;return}let blockedPosts=(data||[]).filter(p=>!blockedSet.has(p.author_name));allPosts=blockedPosts;document.getElementById('postsFeed').innerHTML=blockedPosts.map(p=>{let mh='';let cap=p.content||'';if(cap.includes('[MUSIC:')){try{let part=cap.split('[MUSIC:')[1].split(']')[0];mh=`<div style="background:#e7f3ff;padding:8px;border-radius:8px;margin-top:8px;display:flex;gap:8px;align-items:center">🎵 ${esc(part.split('|')[1])} <button class="ai-chip" onclick="playPostMusic('${part.split('|')[0]}')">▶ Play</button></div>`;cap=cap.split('[MUSIC:')[0]}catch(e){}}
-let views=viewCounts[p.id]||0;let liked=myReactions[p.id];let reactBtn=liked?`<span style="color:#1877f2">${liked} You reacted</span>`:'Like';
-return `<div class="card"><div style="display:flex;gap:10px;align-items:center">${avatarHTML(p.author_name)}<div style="flex:1;min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${nameHTML(p.author_name)}${p.author_name===me.name?'<span class="muted" style="font-size:12px">• You</span>':followBtnHTMLSync(p.author_name)}</div><div class="muted">${timeAgo(p.created_at)} • 🌍 Public • 👁️ ${views} views</div></div>${p.author_name===me.name?`<button onclick="deletePost(${p.id})" style="border:none;background:none;font-size:18px">🗑️</button>`:''}</div><p style="margin-top:10px;white-space:pre-wrap">${esc(cap)}</p>${p.image?isVideo(p.image)?`<video src="${p.image}" controls playsinline preload="metadata" class="post-video" onplay="trackView(${p.id})"></video>`:`<img src="${p.image}" class="post-img" onclick="openFullImage('${p.image}');trackView(${p.id})">`:''}${mh}<div style="padding:8px 0;color:#65676b;font-size:14px">❤️ ${p.likes||0} Likes • 👁️ ${views} views</div><div class="action-row"><button class="action-btn ${liked?'liked':''}" onclick="openReact(${p.id})">👍 ${reactBtn}</button><button class="action-btn" onclick="openComments(${p.id})">💬 Comment</button><button class="action-btn" onclick="sharePost(${p.id})">↗️ Share</button></div><div id="comments-${p.id}" style="margin-top:8px"></div></div>`}).join('')||'<div class="card">No posts yet. Be first!</div>'}
-function playPostMusic(u){if(!u)return showToast('No Music');stopStoryMusic();storyMusicAudio=new Audio(u);storyMusicAudio.play();showToast('Playing music 🎵');setTimeout(()=>stopStoryMusic(),30000)}
-function trackView(id){if(viewedSet.has(id))return;viewedSet.add(id);viewCounts[id]=(viewCounts[id]||0)+1;loadPosts()}
-async function deletePost(id){if(!confirm('Delete this post?'))return;await sb.from('posts').delete().eq('id',id);loadPosts()}
-function openReact(id){currentReactPost=id;openModal('reactModal')}
-async function doReact(emoji){closeModal('reactModal');if(!currentReactPost)return;playPop(emoji);let p=allPosts.find(x=>x.id===currentReactPost);if(!p)return;let old=myReactions[p.id];if(old===emoji)return;let newLikes=(p.likes||0)+(old?0:1);myReactions[p.id]=emoji;await sb.from('posts').update({likes:newLikes}).eq('id',p.id);if(p.author_name!==me.name)await sb.from('notifications').insert({for_user:p.author_name,from_user:me.name,message:'reacted '+emoji+' to your post',type:'like',is_read:false});loadPosts()}
-function openComments(id){currentReactPost=id;cancelReply();openModal('commentModal');loadComments(id)}
-async function loadComments(id){
-let {data}=await sb.from('comments').select('*').eq('post_id',id).order('created_at',{ascending:true});
-let all=data||[];
-let mains=all.filter(c=>!c.reply_to);
-let replies=all.filter(c=>c.reply_to);
-document.getElementById('commentList').innerHTML=mains.map(c=>{
-let reps=replies.filter(r=>r.reply_to===c.id);
-return `<div style="padding:8px 0;border-bottom:1px solid #eee"><div style="display:flex;gap:8px">${avatarHTML(c.author)}<div style="flex:1"><b>${esc(c.author)}</b> ${esc(c.text)}<div class="muted">${timeAgo(c.created_at)}</div><button onclick="startReply(${c.id},'${esc(c.author)}')" style="border:none;background:none;color:#1877f2;font-weight:700;cursor:pointer;font-size:13px;padding:4px 0">↩️ Reply</button></div></div>${reps.map(r=>`<div style="display:flex;gap:8px;margin:8px 0 0 44px">${avatarHTML(r.author)}<div style="background:#f0f2f5;padding:8px 12px;border-radius:14px;flex:1"><b>${esc(r.author)}</b> <span class="muted">↩️ replied to ${esc(c.author)}</span><br>${esc(r.text)}<div class="muted">${timeAgo(r.created_at)}</div></div></div>`).join('')}</div>`}).join('')||'<p class="muted">No comments yet. Be first!</p>';
-let box=document.getElementById('comments-'+id);
-if(box)box.innerHTML=mains.slice(-2).map(c=>`<div style="display:flex;gap:8px;padding:6px 0">${avatarHTML(c.author)}<div style="background:#f0f2f5;padding:8px 12px;border-radius:16px;flex:1"><b>${esc(c.author)}</b> ${esc(c.text)}<br><button onclick="openComments(${id});startReply(${c.id},'${esc(c.author)}')" style="border:none;background:none;color:#1877f2;font-weight:700;cursor:pointer;font-size:12px">↩️ Reply</button></div></div>`).join('');
+function pickMusic(i,type){ let sel=document.getElementById(type==='post'?'postMusicSelect':type==='story'?'storyMusicSelect':'reelMusicSelect'); sel.value=i; if(type==='post') selectPostMusic(i); if(type==='story') selectStoryMusic(i); if(type==='reel') selectReelMusic(i); }
+function selectPostMusic(i){ let sel=document.getElementById('postMusicSelect'); let res=JSON.parse(sel.dataset.results||'[]'); selectedPostMusic=res[i]; document.getElementById('postMusicLabel').textContent='🎵 Post Music: '+(selectedPostMusic?selectedPostMusic.trackName+' — '+selectedPostMusic.artistName:'No Music'); }
+function selectStoryMusic(i){ let sel=document.getElementById('storyMusicSelect'); let res=JSON.parse(sel.dataset.results||'[]'); selectedStoryMusic=res[i]; }
+function selectReelMusic(i){ let sel=document.getElementById('reelMusicSelect'); let res=JSON.parse(sel.dataset.results||'[]'); selectedReelMusic=res[i]; }
+</script><script>
+// ===== POSTS — SPEED: limit 20, lazy images =====
+async function loadPosts(){ let {data}=await sb.from('posts').select('*').order('created_at',{ascending:false}).limit(20); postsCache=data||[]; renderFeed(); }
+function renderFeed(){
+let box=document.getElementById('postsFeed'); if(!box) return;
+if(!postsCache.length){ box.innerHTML='<div class="card" style="text-align:center"><p>No posts yet. Be the first! 🚀</p></div>'; return; }
+box.innerHTML=postsCache.map(p=>{
+let u=getUser(p.author); let coverStyle=u.cover_url?`background-image:url(${u.cover_url});background-size:cover;background-position:center;`:'background:linear-gradient(135deg,#1877f2,#a78bfa);';
+return `<div class="card" style="padding:0;overflow:hidden">
+<div style="height:90px;${coverStyle}position:relative"></div>
+<div style="padding:14px">
+<div style="display:flex;gap:10px;align-items:center;margin-top:-38px">
+<div style="border:3px solid #fff;border-radius:50%;overflow:hidden;background:#fff">${avatarHTML(p.author,58)}</div>
+<div><b class="click-name" onclick="openProfile('${esc(p.author)}')">${esc(p.author)}</b><div class="muted">${timeAgo(p.created_at)} • ${p.music? '🎵 '+esc(p.music):'🌍 Public'}</div></div>
+<button class="btn-gray auto" style="margin-left:auto" onclick="toggleFollow('${esc(p.author)}',this)">＋ Follow</button>
+</div>
+<p style="margin:10px 0;white-space:pre-wrap">${esc(p.content)}</p>
+${p.media_url? (p.media_url.includes('.mp4')||p.media_url.includes('video')? `<video class="post-video" src="${p.media_url}" controls preload="none"></video>`:`<img class="post-img" src="${p.media_url}" loading="lazy" onclick="showFullImg('${p.media_url}')">`):''}
+${p.music? `<div style="background:#f0f2f5;padding:8px;border-radius:10px;margin-top:8px">🎵 ${esc(p.music)} <button class="btn-gray auto" style="padding:4px 10px" onclick="playPreview('${p.music_url||''}')">▶️ Play</button></div>`:''}
+<div class="action-row"><button class="action-btn" onclick="toggleLike('${p.id}',this)">👍 Like <span>${p.likes||0}</span></button><button class="action-btn" onclick="openComments('${p.id}')">💬 Comment</button><button class="action-btn" onclick="sharePost('${p.id}')">↗️ Share</button><button class="action-btn" onclick="reactPost('${p.id}','❤️')">❤️</button></div>
+<div id="comments-${p.id}"></div>
+</div></div>`; }).join('');
 }
-function startReply(id,name){
-replyToId=id; replyToName=name;
-let inp=document.getElementById('commentInput');
-inp.placeholder='Replying to '+name+'... ↩️'; inp.focus();
-let box=document.getElementById('commentList');
-let tag=document.getElementById('replyTag');
-if(!tag){tag=document.createElement('div');tag.id='replyTag';tag.style.cssText='background:#e7f3ff;padding:8px 10px;border-radius:10px;margin-bottom:8px;font-size:13px';box.parentNode.insertBefore(tag,box.nextSibling);}
-tag.innerHTML=`↩️ Replying to <b>${esc(name)}</b> <button onclick="cancelReply()" style="border:none;background:none;color:red;font-weight:700;cursor:pointer;float:right">✕ Cancel</button>`;
+async function addPost(){ let txt=document.getElementById('postLong').value.trim(); if(!txt && !postMedia){ showToast('Write something or add photo'); return; } let music=selectedPostMusic? selectedPostMusic.trackName+' — '+selectedPostMusic.artistName:null; let music_url=selectedPostMusic? selectedPostMusic.previewUrl:null; let {data}=await sb.from('posts').insert([{author:me.name,content:txt,media_url:postMedia||null,music:music,music_url:music_url}]).select().single(); if(data){ postsCache.unshift(data); renderFeed(); document.getElementById('postLong').value=''; postMedia=null; document.getElementById('postPreviewBox').innerHTML=''; showToast('✅ Posted!'); playSound('pop'); } }
+async function addPostFromModal(){ let txt=document.getElementById('createPostText').value.trim(); if(!txt){ showToast('Write something'); return; } let {data}=await sb.from('posts').insert([{author:me.name,content:txt}]).select().single(); if(data){ postsCache.unshift(data); renderFeed(); closeModal('createPostModal'); document.getElementById('createPostText').value=''; showToast('✅ Posted!'); } }
+function handlePostFile(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ postMedia=r.result; document.getElementById('postPreviewBox').innerHTML=f.type.startsWith('video')? `<video src="${postMedia}" controls style="width:100%;border-radius:10px;margin-top:8px"></video>`:`<img src="${postMedia}" style="width:100%;border-radius:10px;margin-top:8px">`; }; r.readAsDataURL(f); }
+function playPreview(url){ if(!url) return; let a=new Audio(url); a.play(); }
+async function toggleLike(id,btn){ let p=postsCache.find(x=>x.id==id); if(!p) return; let n=(p.likes||0)+1; await sb.from('posts').update({likes:n}).eq('id',id); p.likes=n; if(btn) btn.innerHTML=`👍 Like <span>${n}</span>`; }
+function sharePost(id){ navigator.clipboard.writeText(location.href); showToast('🔗 Link copied!'); }
+function reactPost(id,emoji){ showEmoji(emoji); }
+function showEmoji(e){ let d=document.createElement('div'); d.className='pop-emoji'; d.textContent=e; document.body.appendChild(d); setTimeout(()=>d.remove(),1000); }
+function showFullImg(src){ document.getElementById('fullImg').src=src; document.getElementById('fullImgBox').style.display='flex'; }
+
+// ===== COMMENTS + REPLY =====
+async function openComments(id){ currentPostId=id; openModal('commentsModal'); let {data}=await sb.from('comments').select('*').eq('post_id',id).order('created_at',{ascending:true}); let box=document.getElementById('commentsList'); box.innerHTML=(data||[]).map(c=>`<div style="display:flex;gap:8px;margin:8px 0">${avatarHTML(c.author,32)}<div><b class="click-name" onclick="openProfile('${esc(c.author)}')">${esc(c.author)}</b> <span>${esc(c.content)}</span><div class="muted">${timeAgo(c.created_at)} • <span style="color:#1877f2;cursor:pointer" onclick="replyTo('${esc(c.author)}')">↩️ Reply</span></div></div></div>`).join('')||'<p class="muted">No comments yet</p>'; }
+function replyTo(name){ document.getElementById('commentInput').value='@'+name+' '; document.getElementById('commentInput').focus(); }
+async function addComment(){ let txt=document.getElementById('commentInput').value.trim(); if(!txt||!currentPostId) return; await sb.from('comments').insert([{post_id:currentPostId,author:me.name,content:txt}]); document.getElementById('commentInput').value=''; openComments(currentPostId); }
+
+// ===== STORIES — Avatar + Background Story =====
+async function loadStories(){ let {data}=await sb.from('stories').select('*').order('created_at',{ascending:false}).limit(20); storiesCache=data||[]; renderStories(); }
+function renderStories(){
+let row=document.getElementById('storiesRow'); if(!row) return;
+let meU=getUser(me.name); let meBg=meU.story_bg||meU.cover_url||'';
+row.innerHTML=`<div class="story-card" onclick="openGalleryStory()"><div style="height:100%;${meBg?`background-image:url(${meBg});background-size:cover;background-position:center;`:'background:linear-gradient(135deg,#1877f2,#a78bfa)'}"></div><div class="overlay"></div><div class="story-avatar">${meU.avatar_url?`<img src="${meU.avatar_url}" loading="lazy">`:me.name.charAt(0)}</div><div class="story-create-btn">+</div><div class="story-name">Create Story</div></div>` + storiesCache.map((s,i)=>{
+let u=getUser(s.author); let bg=s.media_url||u.story_bg||u.cover_url||''; let isVideo=s.media_url && (s.media_url.includes('.mp4')||s.media_url.includes('video'));
+return `<div class="story-card" onclick="openStoryViewer(${i})">${isVideo? `<video src="${s.media_url}" muted preload="none" style="width:100%;height:100%;object-fit:cover"></video>`: bg? `<img src="${bg}" loading="lazy">`:`<div style="height:100%;background:linear-gradient(135deg,#ff0066,#a78bfa)"></div>`}<div class="overlay"></div><div class="story-avatar">${u.avatar_url?`<img src="${u.avatar_url}" loading="lazy">`:s.author.charAt(0)}</div><div class="story-time">${timeAgo(s.created_at)}</div>${s.music? `<div class="story-music">🎵 ${esc(s.music)}</div>`:''}<div class="story-name">${esc(s.author)}</div></div>`; }).join('');
 }
-function cancelReply(){replyToId=null; replyToName='';let inp=document.getElementById('commentInput');if(inp)inp.placeholder='Write a comment...';let tag=document.getElementById('replyTag');if(tag)tag.remove();}
-async function addComment(){
-let t=document.getElementById('commentInput').value.trim();
-if(!t||!currentReactPost)return;
-let insertObj={post_id:currentReactPost,author:me.name,text:t};
-if(replyToId)insertObj.reply_to=replyToId;
-let {error}=await sb.from('comments').insert(insertObj);
-if(error){showToast('Run this in Supabase SQL once: ALTER TABLE comments ADD COLUMN IF NOT EXISTS reply_to BIGINT;');return;}
-document.getElementById('commentInput').value='';let wasReply=replyToId;cancelReply();loadComments(currentReactPost);loadPosts();showToast(wasReply?'Reply sent! ↩️':'Comment posted!');
-}
-async function sharePost(id){let p=allPosts.find(x=>x.id===id);if(!p)return;await sb.from('posts').insert({author_name:me.name,content:'Shared from '+p.author_name+': '+(p.content||'').slice(0,200),image:p.image,likes:0});loadPosts();showToast('Shared!')}
+function openGalleryStory(){ openModal('storyCreateModal'); }
+function handleStoryFile(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ storyMedia=r.result; document.getElementById('storyPreview').innerHTML=f.type.startsWith('video')? `<video src="${storyMedia}" controls style="width:100%;border-radius:10px;margin-top:8px"></video>`:`<img src="${storyMedia}" style="width:100%;border-radius:10px;margin-top:8px">`; }; r.readAsDataURL(f); }
+async function addStory(){ let txt=document.getElementById('storyText').value.trim(); if(!txt && !storyMedia){ showToast('Add text or photo'); return; } let music=selectedStoryMusic? selectedStoryMusic.trackName+' — '+selectedStoryMusic.artistName:null; let {data}=await sb.from('stories').insert([{author:me.name,content:txt,media_url:storyMedia||null,music:music}]).select().single(); if(data){ storiesCache.unshift(data); renderStories(); closeModal('storyCreateModal'); storyMedia=null; showToast('✅ Story posted!'); } }
+function openStoryViewer(idx){ currentStoryList=storiesCache; currentStoryIdx=idx; showStory(idx); document.getElementById('storyViewer').classList.add('open'); }
+function showStory(idx){ let s=currentStoryList[idx]; if(!s) return; let u=getUser(s.author); let av=document.getElementById('storyViewerAvatar'); av.innerHTML=u.avatar_url? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover">`:s.author.charAt(0); document.getElementById('storyViewerName').textContent=s.author; document.getElementById('storyViewerTime').textContent=timeAgo(s.created_at); let media=document.getElementById('storyViewerMedia'); if(s.media_url && (s.media_url.includes('.mp4')||s.media_url.includes('video'))) media.innerHTML=`<video src="${s.media_url}" autoplay controls style="max-width:100%;max-height:100%"></video>`; else if(s.media_url) media.innerHTML=`<img src="${s.media_url}" style="max-width:100%;max-height:100%;object-fit:contain">`; else media.innerHTML=`<div style="padding:20px;text-align:center;font-size:22px;color:#fff">${esc(s.content||'')}</div>`; if(storyTimer) clearTimeout(storyTimer); storyTimer=setTimeout(()=>{ if(currentStoryIdx<currentStoryList.length-1){ currentStoryIdx++; showStory(currentStoryIdx); } else closeStoryViewer(); },5000); }
+function replyStory(){ let txt=document.getElementById('storyReplyInput').value.trim(); if(!txt) txt='❤️'; let s=currentStoryList[currentStoryIdx]; if(s) sendMsgTo(s.author,txt); showToast('❤️ Reply sent'); document.getElementById('storyReplyInput').value=''; }
+async function sendMsgTo(to,txt){ await sb.from('messages').insert([{sender:me.name,receiver:to,message:txt}]); }
+
+// ===== STANDARD PROFILE — X + SCROLL + COVER + AVATAR + POSTS =====
 async function openProfile(name){
-stopStoryMusic();viewUserName=name;
-let ex=getExtra(name);let isMe=name===me.name;
-let cover=document.getElementById('viewCover');
-// Keep X button - rebuild cover with X
-let coverImg=ex.cover?`<img src="${ex.cover}" style="width:100%;height:100%;object-fit:cover">`:`<div style="position:absolute;inset:0;background:linear-gradient(135deg,#1877f2,#a78bfa,#ff0066)"></div><div style="position:absolute;bottom:10px;left:14px;color:#fff;font-weight:800;font-size:18px">✨ ${esc(name)} • Funbook Star</div>`;
-cover.innerHTML=coverImg+`<button onclick="closeModal('profileModal')" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;z-index:10">✕</button>`;
-document.getElementById('viewAvatar').innerHTML=ex.pic?`<img src="${ex.pic}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.25)">`:`<div class="avatar" style="width:110px;height:110px;font-size:38px;border:4px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.25)">${esc(name.slice(0,2).toUpperCase())}</div>`;
-document.getElementById('viewName').textContent=name;
-document.getElementById('viewBio').textContent=ex.bio||'Funbook user ❤️';
-document.getElementById('viewInfo').textContent=`📍 ${ex.location||'Tripoli'} • 💼 ${ex.work||'Creator'} • ${isOnline(name)?'🟢 Active Now':'⚫ Offline'}`;
-let {data:posts}=await sb.from('posts').select('*').eq('author_name',name);
-let {data:follows}=await sb.from('follows').select('*').eq('following',name);
-let {data:following}=await sb.from('follows').select('*').eq('follower',name);
-let totalLikes=(posts||[]).reduce((a,p)=>a+(p.likes||0),0);
-document.getElementById('viewStats').innerHTML=`<div style="flex:1;padding:10px"><b style="font-size:18px">${posts?posts.length:0}</b><div class="muted" style="font-size:12px">Posts</div></div><div style="flex:1;padding:10px;border-left:1px solid #ddd"><b style="font-size:18px">${follows?follows.length:0}</b><div class="muted" style="font-size:12px">Followers</div></div><div style="flex:1;padding:10px;border-left:1px solid #ddd"><b style="font-size:18px">${following?following.length:0}</b><div class="muted" style="font-size:12px">Following</div></div><div style="flex:1;padding:10px;border-left:1px solid #ddd"><b style="font-size:18px">${totalLikes}</b><div class="muted" style="font-size:12px">Likes</div></div>`;
-let acts='';
-if(isMe){acts=`<button class="btn-primary auto" onclick="openEditProfile()">✏️ Edit Profile</button><button class="btn-gray" onclick="aiBio()">🤖 AI Bio</button><button class="btn-gray" onclick="closeModal('profileModal');openCreatePost()">➕ New Post</button>`}
-else{acts=`${followBtnHTMLSync(name)}<button class="btn-primary auto" style="background:#31a24c" onclick="openChatWith('${esc(name)}');closeModal('profileModal')">💬 Chat</button><button class="btn-primary auto" style="background:#ff0066" onclick="testCall('${esc(name)}')">📹 Video Call</button><button class="btn-primary auto" style="background:#1877f2" onclick="testCallAudio('${esc(name)}')">📞 Audio Call</button><button class="btn-gray" onclick="blockUser('${esc(name)}')">🚫 Block</button>`}
-document.getElementById('viewActions').innerHTML=acts;
-document.getElementById('viewAbout').innerHTML=`<div class="card" style="margin:0"><p><b>📍 Location:</b> ${esc(ex.location||'Tripoli')}</p><p><b>💼 Work:</b> ${esc(ex.work||'Creator')}</p><p><b>❤️ Bio:</b> ${esc(ex.bio||'')}</p><p><b>🟢 Status:</b> ${isOnline(name)?'Active Now':'Offline'}</p><p><b>📅 Joined:</b> Funbook Member</p></div>`;
-let photos=(posts||[]).filter(p=>p.image);
-document.getElementById('viewPhotos').innerHTML=photos.length?`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">${photos.map(p=>isVideo(p.image)?`<video src="${p.image}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px" onclick="openFullImage('${p.image}')"></video>`:`<img src="${p.image}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px" onclick="openFullImage('${p.image}')">`).join('')}</div>`:'<p class="muted">No photos yet</p>';
-document.getElementById('viewPosts').innerHTML='<h4 style="margin-top:6px">Recent Posts</h4>'+(posts||[]).slice(0,10).map(p=>`<div style="padding:10px 0;border-bottom:1px solid #eee"><div style="display:flex;gap:8px">${avatarHTML(p.author_name)}<div><b>${esc(p.author_name)}</b> <span class="muted">${timeAgo(p.created_at)}</span><div>${esc((p.content||'').slice(0,150))}</div>${p.image?isVideo(p.image)?`<video src="${p.image}" controls style="width:100%;border-radius:10px;margin-top:6px"></video>`:`<img src="${p.image}" style="width:100%;border-radius:10px;margin-top:6px" onclick="openFullImage('${p.image}')">`:''}<div class="muted">❤️ ${p.likes||0} Likes</div></div></div></div>`).join('')||'<p class="muted">No posts yet</p>';
-showProfileTab('posts');openModal('profileModal');
+await loadUsers(); let u=getUser(name); let isMe=name===me.name; let {data:posts}=await sb.from('posts').select('*').eq('author',name).order('created_at',{ascending:false}).limit(10); let {data:stories}=await sb.from('stories').select('*').eq('author',name).order('created_at',{ascending:false}).limit(6);
+let cover=u.cover_url||u.story_bg||''; let bgStyle=cover? `background-image:url(${cover});background-size:cover;background-position:center;`:'background:linear-gradient(135deg,#1877f2,#a78bfa,#ff0066);';
+document.getElementById('profileModalTitle').textContent='👤 '+name;
+document.getElementById('profileContent').innerHTML=`
+<div style="height:180px;${bgStyle};position:relative"></div>
+<div style="padding:0 16px 16px">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:-40px">
+<div style="width:88px;height:88px;border-radius:50%;border:4px solid #fff;overflow:hidden;background:linear-gradient(135deg,#1877f2,#a78bfa);display:flex;align-items:center;justify-content:center;color:#fff;font-size:36px;font-weight:800;flex-shrink:0">${u.avatar_url?`<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover">`:name.charAt(0).toUpperCase()}</div>
+${isMe? `<button class="btn-gray auto" onclick="closeModal('profileModal');openEditProfile()">✏️ Edit Profile</button>`:`<div style="display:flex;gap:6px"><button class="btn-primary auto" onclick="toggleFollow('${esc(name)}',this)">＋ Follow</button><button class="btn-gray auto" onclick="openChatWith('${esc(name)}')">💬 Message</button></div>`}
+</div>
+<h2 style="margin-top:10px">${esc(name)}</h2>
+<p class="muted">${esc(u.bio||'Funbook user')} • 🟢 Active Now</p>
+<div style="display:flex;gap:16px;margin:12px 0;font-size:14px"><b>${posts?posts.length:0} Posts</b><b>${stories?stories.length:0} Stories</b><b>1.2k Followers</b></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-primary auto" style="padding:8px 14px;font-size:13px" onclick="openChatWith('${esc(name)}')">💬 Message</button><button class="btn-gray auto" onclick="startCallTo('${esc(name)}','audio')">📞 Call</button><button class="btn-gray auto" onclick="startCallTo('${esc(name)}','video')">📹 Video</button></div>
+<h3 style="margin:18px 0 10px">📸 Stories</h3>
+<div style="display:flex;gap:10px;overflow-x:auto">${(stories||[]).map(st=>`<div style="min-width:100px;height:150px;border-radius:12px;overflow:hidden;position:relative;flex-shrink:0;cursor:pointer" onclick="showFullImg('${st.media_url||''}')">${st.media_url?`<img src="${st.media_url}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:`<div style="height:100%;background:linear-gradient(135deg,#ff0066,#a78bfa);display:flex;align-items:center;justify-content:center;color:#fff;padding:8px;text-align:center">${esc(st.content||'')}</div>`}</div>`).join('')||'<p class="muted">No stories yet</p>'}</div>
+<h3 style="margin:18px 0 10px">📝 Posts</h3>
+${(posts||[]).map(p=>`<div class="card" style="margin:8px 0"><p>${esc(p.content)}</p>${p.media_url?`<img src="${p.media_url}" loading="lazy" style="width:100%;border-radius:10px;margin-top:8px">`:''}<div class="muted">${timeAgo(p.created_at)} • 👍 ${p.likes||0}</div></div>`).join('')||'<p class="muted">No posts yet</p>'}
+</div>`;
+openModal('profileModal');
 }
-function showProfileTab(tab){document.getElementById('viewPosts').style.display=tab==='posts'?'block':'none';document.getElementById('viewAbout').style.display=tab==='about'?'block':'none';document.getElementById('viewPhotos').style.display=tab==='photos'?'block':'none';}
-async function testCall(name){try{let s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});s.getTracks().forEach(t=>t.stop());openChatWith(name);closeModal('profileModal');startCall('video');}catch(e){showToast('❌ Camera blocked! Tap 🔒 for address bar → Allow Camera + Mic → Reload page');}}
-async function testCallAudio(name){try{let s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());openChatWith(name);closeModal('profileModal');startCall('audio');}catch(e){showToast('❌ Mic blocked! Tap 🔒 → Allow Mic → Reload');}}
-function openEditProfile(){closeModal('profileModal');let ex=getExtra(me.name);document.getElementById('editBio').value=ex.bio||'';document.getElementById('editLocation').value=ex.location||'';document.getElementById('editWork').value=ex.work||'';document.getElementById('editPic').value=ex.pic||'';document.getElementById('editCover').value=ex.cover||'';openModal('editProfileModal')}
-async function saveProfileEdit(){let ex=getExtra(me.name);ex.bio=document.getElementById('editBio').value;ex.location=document.getElementById('editLocation').value;ex.work=document.getElementById('editWork').value;ex.pic=document.getElementById('editPic').value;ex.cover=document.getElementById('editCover').value;profileExtra[me.name]=ex;saveExtra();refreshMyAvatars();document.getElementById('profBio').textContent=ex.bio;closeModal('editProfileModal');showToast('Profile saved!')}
-function handleProfilePic(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{document.getElementById('editPic').value=r.result};r.readAsDataURL(f)}
-function blockUser(n){if(!confirm('Block '+n+'?'))return;blockedSet.add(n);saveBlocked();closeModal('profileModal');loadPosts();showToast('Blocked '+n)}
-function saveSettings(){let ex=getExtra(me.name);ex.postPrivacy=document.getElementById('setPostPrivacy').value;ex.msgPrivacy=document.getElementById('setMsgPrivacy').value;ex.showActive=document.getElementById('setActive').value;ex.dark=document.getElementById('setDark').value;profileExtra[me.name]=ex;saveExtra();applySettingsToUI();closeModal('settingsModal');showToast('Settings saved!')}
-function renderMusicPicker(){let h=`<div style="border:1px solid #eee;border-radius:10px;padding:10px;background:#fafafa;margin-top:10px"><b>🎵 Trending Music</b><p class="muted">Or search above for ANY song in the world</p>`;h+=SONGS.map((s,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;background:#fff;margin:5px 0" onclick="selectStoryMusicOld(${i})"><button onclick="event.stopPropagation();previewSong(${i})" style="width:34px;height:34px;border-radius:50%;border:none;background:#1877f2;color:#fff;cursor:pointer">▶</button><div style="flex:1"><b>${s.name}</b><div class="muted">${s.artist}</div></div></div>`).join('');return h+'</div>'}
-function selectStoryMusicOld(idx){selectedStoryMusic=SONGS[idx].url;selectedStoryMusicName=SONGS[idx].name;showToast('Story music: '+selectedStoryMusicName)}
-function previewSong(i){stopStoryMusic();if(!SONGS[i].url)return showToast('No Music');storyMusicAudio=new Audio(SONGS[i].url);storyMusicAudio.play();showToast('Playing: '+SONGS[i].name);setTimeout(()=>stopStoryMusic(),5000)}
-function openGalleryStory(){selectedStoryMusic='';selectedStoryMusicName='No Music';stopStoryMusic();document.getElementById('storyMusicPicker').innerHTML=renderMusicPicker();document.getElementById('storyStatus').textContent='';let s=document.getElementById('storyMusicSearch');if(s)s.value='';let r=document.getElementById('storyMusicSearchResults');if(r)r.innerHTML='<p class="muted">Type above to search ALL music in the world — Asake, Burna Boy, Rema, Drake, any song!</p>';openModal('storyModal')}
-function handleStoryFile(e){let f=e.target.files[0];if(!f)return;pendingStoryFile=f;let url=URL.createObjectURL(f);pendingStoryMedia=url;if(f.type.startsWith('video')){document.getElementById('storyPreviewVideo').src=url;document.getElementById('storyPreviewVideo').style.display='block';document.getElementById('storyPreviewImg').style.display='none'}else{document.getElementById('storyPreviewImg').src=url;document.getElementById('storyPreviewImg').style.display='block';document.getElementById('storyPreviewVideo').style.display='none'}}
-async function postStory(){let t=document.getElementById('storyText').value.trim();if(!pendingStoryFile&&!pendingStoryMedia)return showToast('Pick photo/video first!');try{document.getElementById('storyStatus').textContent='Uploading story... wait';let media=pendingStoryMedia;if(pendingStoryFile)media=await uploadFileToStorage(pendingStoryFile,'stories');let ft=t;if(selectedStoryMusic)ft=t+` [MUSIC:${selectedStoryMusic}|${selectedStoryMusicName}]`;let {error}=await sb.from('stories').insert({author:me.name,image:media,text:ft});if(error)throw error;pendingStoryMedia=null;pendingStoryFile=null;document.getElementById('storyText').value='';closeModal('storyModal');stopStoryMusic();loadStories();showToast('Story posted 🎵!')}catch(e){showToast('Story failed: '+e.message)}}
-function parseMusic(txt){let t=txt||'',u='',n='';if(t.includes('[MUSIC:')){try{let part=t.split('[MUSIC:')[1].split(']')[0];u=part.split('|')[0];n=part.split('|')[1];t=t.split('[MUSIC:')[0].trim()}catch(e){}}return{text:t,musicUrl:u,musicName:n}}
-function openStoryViewer(index){stopStoryMusic();currentStoryIndex=index;document.getElementById('storyViewer').classList.add('open');showStoryAt(index)}
-function showStoryAt(index){if(index<0||index>=storyList.length){closeStoryViewer();return}clearTimeout(storyTimer);if(storyProgressTimer)clearInterval(storyProgressTimer);stopStoryMusic();let s=storyList[index];let parsed=parseMusic(s.text);let left=hoursLeft(s.created_at);let lt=left>=1?Math.floor(left)+'h ago':Math.max(1,Math.floor(left*60))+'m ago';document.getElementById('storyProgress').innerHTML=storyList.map((_,i)=>`<div class="bar"><div class="fill" id="bar-${i}" style="width:${i<index?'100%':'0%'}"></div></div>`).join('');document.getElementById('storyViewerAvatar').innerHTML=avatarHTML(s.author);document.getElementById('storyViewerName').textContent=s.author;document.getElementById('storyViewerTime').textContent=lt;document.getElementById('storyViewerText').textContent=parsed.text||'';let media=s.image||'';let content=document.getElementById('storyViewerContent');content.innerHTML=isVideo(media)?`<video src="${media}" autoplay loop playsinline style="width:100%;height:100%;object-fit:contain"></video>`:`<img src="${media}" style="width:100%;height:100%;object-fit:contain">`;let musicBox=document.getElementById('storyViewerMusic');if(parsed.musicUrl){musicBox.innerHTML=`<div style="background:rgba(0,0,0,.7);padding:10px;border-radius:12px;display:flex;gap:10px;align-items:center;color:#fff"><button onclick="toggleStoryMusic('${parsed.musicUrl}')" id="storyMusicBtn" style="border:none;background:#1877f2;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer">⏸</button><div><b>🎵 ${esc(parsed.musicName)}</b><div style="font-size:12px;color:#ccc">${esc(s.author)}</div></div></div>`;storyMusicAudio=new Audio(parsed.musicUrl);storyMusicAudio.loop=true;storyMusicAudio.play().catch(()=>{})}else musicBox.innerHTML='';let start=Date.now();let dur=5000;storyProgressTimer=setInterval(()=>{let el=document.getElementById('bar-'+index);if(el)el.style.width=Math.min(100,((Date.now()-start)/dur*100))+'%';if(Date.now()-start>=dur){clearInterval(storyProgressTimer);nextStory()}},100)}
-function nextStory(){stopStoryMusic();if(currentStoryIndex+1>=storyList.length){closeStoryViewer();return}currentStoryIndex++;showStoryAt(currentStoryIndex)}
-function prevStory(){stopStoryMusic();if(currentStoryIndex-1<0)return;currentStoryIndex--;showStoryAt(currentStoryIndex)}
-function closeStoryViewer(){clearTimeout(storyTimer);if(storyProgressTimer)clearInterval(storyProgressTimer);stopStoryMusic();let c=document.getElementById('storyViewerContent');if(c)c.innerHTML='';document.getElementById('storyViewerMusic').innerHTML='';document.getElementById('storyViewer').classList.remove('open')}
-function toggleStoryMusic(u){if(!storyMusicAudio){storyMusicAudio=new Audio(u);storyMusicAudio.loop=true;storyMusicAudio.play();let b=document.getElementById('storyMusicBtn');if(b)b.textContent='⏸';return}if(storyMusicAudio.paused){storyMusicAudio.play();let b=document.getElementById('storyMusicBtn');if(b)b.textContent='⏸'}else{storyMusicAudio.pause();let b=document.getElementById('storyMusicBtn');if(b)b.textContent='▶'}}
-async function deleteStory(id,e){if(e)e.stopPropagation();if(!confirm('Delete story?'))return;stopStoryMusic();await sb.from('stories').delete().eq('id',id);loadStories()}
-function likeStory(){playPop('❤️');showToast('Liked story!')}
-function replyStory(){let inp=document.getElementById('storyReplyInput');let t=inp.value.trim();if(!t)return;let s=storyList[currentStoryIndex];if(s)sendMsgTo(s.author,'Replied to your story: '+t);inp.value='';showToast('Reply sent!')}
-async function loadStories(){let {data}=await sb.from('stories').select('*').order('created_at',{ascending:false});let now=Date.now();let valid=(data||[]).filter(s=>(now-new Date(s.created_at).getTime())/1000/3600<24);let exp=(data||[]).filter(s=>(now-new Date(s.created_at).getTime())/1000/3600>=24);for(let s of exp)await sb.from('stories').delete().eq('id',s.id);storyList=valid;let myPic=getExtra(me?me.name:'').pic;let myHTML=myPic?`<img src="${myPic}"><div class="overlay"></div>`:`<div style="position:absolute;inset:0;background:linear-gradient(180deg,#a78bfa,#1877f2)"></div>`;let createHTML=`<div class="story-card" onclick="openGalleryStory()">${myHTML}<div class="story-create-btn">+</div><div class="story-name">Create story</div></div>`;if(!valid.length){document.getElementById('storiesRow').innerHTML=createHTML+`<div style="min-width:180px;display:flex;align-items:center;color:#65676b;font-size:13px">No stories yet. Be first!</div>`;return}document.getElementById('storiesRow').innerHTML=createHTML+valid.map((s,i)=>{let left=hoursLeft(s.created_at);let lt=left>=1?Math.floor(left)+'h':Math.max(1,Math.floor(left*60))+'m';let inner=isVideo(s.image)?`<video src="${s.image}" muted playsinline preload="metadata"></video>`:`<img src="${s.image}" loading="lazy">`;let ex=getExtra(s.author);let picHTML=ex.pic?`<div class="story-avatar"><img src="${ex.pic}"></div>`:`<div class="story-avatar">${esc(s.author.slice(0,2).toUpperCase())}</div>`;let delBtn=s.author===me.name?`<button onclick="deleteStory(${s.id},event)" style="position:absolute;top:2px;right:2px;background:red;color:#fff;border:none;width:22px;height:22px;border-radius:50%;z-index:5;cursor:pointer">✕</button>`:'';let parsed=parseMusic(s.text);let badge=parsed.musicUrl?`<div class="story-music">🎵 ${esc(parsed.musicName)}</div>`:'';return `<div class="story-card" onclick="openStoryViewer(${i})">${inner}<div class="overlay"></div>${picHTML}${delBtn}<div class="story-time">${lt}</div>${badge}<div class="story-name">${esc(s.author)}<br><span style="font-weight:400;font-size:12px">${esc(parsed.text||'')}</span></div></div>`}).join('')}async function goLive(){switchView('live');let title=document.getElementById('liveTitle').value.trim()||me.name+' is Live!';try{liveStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});document.getElementById('livePreview').srcObject=liveStream;document.getElementById('livePreviewWrap').style.display='block';currentLive={author:me.name,title:title,started:Date.now()};localStorage.setItem('funbook_live',JSON.stringify({author:me.name,title:title,started:Date.now()}));await sb.from('posts').insert({author_name:me.name,content:'🔴 LIVE NOW: '+title+' — Join my Live! Tap Live tab to watch.',image:null,likes:0});loadLive();showToast('You are LIVE! 🔴 Your friends can see you now')}catch(e){showToast('Allow camera/mic to go Live: '+e.message)}}
-async function stopLive(){if(liveStream)liveStream.getTracks().forEach(t=>t.stop());liveStream=null;currentLive=null;localStorage.removeItem('funbook_live');document.getElementById('livePreviewWrap').style.display='none';showToast('Live ended');loadLive()}
-function joinLive(){switchView('live');showToast('Joining live...')}
-function confirmJoinLive(){closeModal('liveJoinModal');switchView('live');showToast('You joined the Live! 👀')}
-async function loadLive(){let saved=null;try{saved=JSON.parse(localStorage.getItem('funbook_live')||'null')}catch(e){saved=null}let lives=[];if(saved&&saved.author)lives.push(saved);if(currentLive&&!lives.find(l=>l.author===currentLive.author))lives.push(currentLive);document.getElementById('liveList').innerHTML=lives.map(l=>`<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #eee">${avatarHTML(l.author)}<div style="flex:1"><b>${esc(l.author)}</b> <span class="live-badge">● LIVE</span><div class="muted">${esc(l.title)}</div></div><button class="btn-primary auto" style="background:#e41e3f" onclick="openLiveJoin('${esc(l.author)}','${esc(l.title)}')">👀 Join</button></div>`).join('')||'<p class="muted">No one is live now. Be first — Go Live!</p>';let banner=document.getElementById('liveBanner');if(lives.length){banner.style.display='block';document.getElementById('liveBannerName').textContent=lives[0].author===me.name?'You':lives[0].author;document.getElementById('liveBannerTitle').textContent=lives[0].title}else banner.style.display='none';let lb=document.getElementById('liveBadge');if(lb)lb.style.display=lives.length?'flex':'none';let lb2=document.getElementById('leftLiveBadge');if(lb2)lb2.style.display=lives.length?'inline-block':'none';let lb3=document.getElementById('rightLiveBadge');if(lb3)lb3.style.display=lives.length?'inline-block':'none';let lr=document.getElementById('liveRight');if(lr)lr.innerHTML=lives.length?lives.map(l=>`<div>🔴 <b>${esc(l.author)}</b> — ${esc(l.title)}</div>`).join(''):'<p class="muted">No live now</p>';document.getElementById('pastLiveList').innerHTML='<p class="muted">Past lives will show here after you end live.</p>'}
-function openLiveJoin(author,title){currentLive={author:author,title:title};document.getElementById('liveJoinText').textContent=author+' is live: '+title;openModal('liveJoinModal')}
-async function sendLiveChat(){let t=document.getElementById('liveChatInput').value.trim();if(!t)return;let box=document.getElementById('liveChatBox');box.innerHTML+=`<div style="padding:6px 0;border-bottom:1px solid #f0f0f0"><b>${esc(me.name)}:</b> ${esc(t)}</div>`;document.getElementById('liveChatInput').value='';box.scrollTop=box.scrollHeight}
-async function loadPeople(){let {data}=await sb.from('Profiles').select('*');allPeople=(data||[]);if(me&&!allPeople.find(p=>p.name===me.name)){await sb.from('Profiles').insert({name:me.name});let r=await sb.from('Profiles').select('*');allPeople=(r.data||[])}document.getElementById('peopleList').innerHTML=allPeople.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><div style="display:flex;gap:10px;align-items:center">${avatarHTML(p.name)}<div>${nameHTML(p.name)}<div class="muted">${isOnline(p.name)?'🟢 Active Now':'⚫ Offline'} • Tap for full profile</div></div></div>${followBtnHTMLSync(p.name)}</div>`).join('');let online=allPeople.filter(p=>p.name!==me.name&&isOnline(p.name));let offline=allPeople.filter(p=>p.name!==me.name&&!isOnline(p.name));document.getElementById('activeFriends').innerHTML=(online.length?online.map(p=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee">${avatarHTML(p.name)}<div style="flex:1">${nameHTML(p.name)}<div class="muted">🟢 Active Now</div></div>${followBtnHTMLSync(p.name)}<button class="btn-gray auto" style="padding:6px 10px" onclick="openChatWith('${esc(p.name)}')">💬 Chat</button></div>`).join(''):'<p class="muted">No friends online right now</p>')+(offline.length?`<p class="muted" style="margin-top:10px">Offline:</p>`+offline.map(p=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee">${avatarHTML(p.name)}<div style="flex:1">${nameHTML(p.name)}<div class="muted">⚫ Offline</div></div>${followBtnHTMLSync(p.name)}</div>`).join(''):'');document.getElementById('contactsList').innerHTML=allPeople.map(p=>`<div class="contact-item" onclick="openProfile('${esc(p.name)}')"><div class="avatar-wrap">${avatarHTML(p.name)}</div><span>${esc(p.name)}</span><span class="muted" style="margin-left:auto;font-size:12px">${isOnline(p.name)?'🟢':'⚫'}</span></div>`).join('');loadSuggested()}
-async function loadMarket(){let {data}=await sb.from('marketplace').select('*').order('created_at',{ascending:false});document.getElementById('marketList').innerHTML=(data||[]).map(m=>`<div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #eee"><img src="${m.image||'https://picsum.photos/200'}" loading="lazy" onclick="openFullImage('${m.image||''}')" style="width:95px;height:95px;object-fit:cover;border-radius:10px;cursor:pointer"><div style="flex:1"><b class="click-name" onclick="openProfile('${esc(m.seller)}')">${esc(m.title)}</b><div style="color:#1877f2;font-weight:800">${esc(m.price)}</div><div class="muted">${esc(m.description||'')} - Seller: ${esc(m.seller)}</div><button class="btn-primary auto" style="margin-top:6px;padding:7px 12px;font-size:13px" onclick="buyItem('${esc(m.seller)}','${esc(m.title)}')">💬 Chat Seller</button></div></div>`).join('')||'No items yet. Be first to sell!'}
-function handleMarketMedia(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{pendingMarketImg=r.result;document.getElementById('marketPreview').innerHTML=`<img src="${r.result}" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:8px">`};r.readAsDataURL(f)}
-async function addMarket(){let title=document.getElementById('mTitle').value,v=document.getElementById('mPrice').value,im=document.getElementById('mImg').value,d=document.getElementById('mDesc').value;let fi=pendingMarketImg||im||'https://picsum.photos/300';if(!title)return showToast('Title needed');await sb.from('marketplace').insert({seller:me.name,title:title,price:v,image:fi,description:d});pendingMarketImg=null;document.getElementById('marketPreview').innerHTML='';document.getElementById('mTitle').value='';document.getElementById('mPrice').value='';document.getElementById('mImg').value='';document.getElementById('mDesc').value='';loadMarket();showToast('Posted for sale!')}
-function buyItem(seller,title){document.getElementById('msgTo').value=seller;document.getElementById('msgText').value='Hi, I want '+title;openChatWith(seller);switchView('messages')}
-async function loadReels(){let {data}=await sb.from('reels').select('*').order('created_at',{ascending:false});document.getElementById('reelsList').innerHTML=(data||[]).map(r=>{let mh='';let cap=r.caption||'';if(cap.includes('[MUSIC:')){try{let part=cap.split('[MUSIC:')[1].split(']')[0];mh=`🎵 ${part.split('|')[1]} <button class="ai-chip" onclick="playPostMusic('${part.split('|')[0]}')">▶ Play</button>`;cap=cap.split('[MUSIC:')[0]}catch(e){}}
-let views=viewCounts['reel'+r.id]||0;return `<div class="reel-card"><video src="${r.video_url}" controls playsinline preload="metadata" onplay="trackView('reel${r.id}')"></video><div class="reel-actions"><button class="reel-act" onclick="likeReel(${r.id},${r.likes||0})">❤️<span>${r.likes||0}</span></button><button class="reel-act" onclick="commentReel(${r.id})">💬<span>Comment</span></button><button class="reel-act" onclick="shareReel(${r.id})">↗️<span>Share</span></button><button class="reel-act" onclick="showToast('👁️ ${views} real views')">👁️<span>${views}</span></button></div><div class="reel-overlay"><div style="display:flex;gap:10px;align-items:center">${avatarHTML(r.author)}<b>${esc(r.author)}</b> ${followBtnHTMLSync(r.author)}</div><div style="margin-top:8px">${esc(cap)}</div><div class="muted" style="color:#ccc">${mh} • 👁️ ${views} views • ${timeAgo(r.created_at)}</div></div></div>`}).join('')||'<div class="card">No reels yet. Post first reel!</div>'}
-function commentReel(id){showToast('Open Reels and comment — Reels comment coming');switchView('feed')}
-function shareReel(id){showToast('Reel shared!')}
-async function handleReelFile(e){let f=e.target.files[0];if(!f)return;pendingReelFile=f;let url=URL.createObjectURL(f);pendingReelVideo=url;document.getElementById('reelPreview').src=url;document.getElementById('reelPreview').style.display='block';document.getElementById('reelStatus').textContent='Video ready: '+(f.size/1024/1024).toFixed(1)+'MB — Tap Post Reel, e go upload'}
-async function addReel(){let u=document.getElementById('rUrl').value.trim();let cap=document.getElementById('rCap').value.trim();let fv=u||null;try{document.getElementById('reelStatus').textContent='Uploading reel... wait';if(pendingReelFile)fv=await uploadFileToStorage(pendingReelFile,'reels');if(!fv)return showToast('Pick video first!');if(selectedReelMusic)cap+=(cap?' ':'')+`[MUSIC:${selectedReelMusic}|${selectedReelMusicName}]`;let {error}=await sb.from('reels').insert({author:me.name,video_url:fv,caption:cap,likes:0});if(error)throw error;pendingReelVideo=null;pendingReelFile=null;selectedReelMusic='';document.getElementById('rUrl').value='';document.getElementById('rCap').value='';document.getElementById('reelPreview').style.display='none';document.getElementById('reelStatus').textContent='';loadReels();showToast('Reel posted! 🔥')}catch(e){document.getElementById('reelStatus').textContent='';showToast('Reel failed: '+e.message)}}
-async function likeReel(id,l){playPop('❤️');await sb.from('reels').update({likes:l+1}).eq('id',id);loadReels()}
-function openChatWith(name){stopStoryMusic();currentChatWith=name;document.getElementById('msgTo').value=name;loadChatBox();switchView('messages')}
-function openChat(name){openChatWith(name);openChatPopup(name)}
-function openChatPopup(name){currentChatWith=name;document.getElementById('chatPopupName').textContent=name;document.getElementById('chatPopup').classList.add('open');loadChatPopup()}
-function closeChatPopup(){document.getElementById('chatPopup').classList.remove('open')}
-async function loadChatPopup(){if(!currentChatWith)return;let {data}=await sb.from('messages').select('*').order('created_at',{ascending:true}).limit(100);let conv=(data||[]).filter(m=>((m.sender===me.name&&m.receiver===currentChatWith)||(m.sender===currentChatWith&&m.receiver===me.name)) && !(m.message||'').startsWith('[CALL:'));document.getElementById('chatPopupMsgs').innerHTML=conv.map(m=>`<div class="msg ${m.sender===me.name?'me':'them'}">${esc(m.message||'')}</div>`).join('')||'<p class="muted">No chat yet. Say hi! 👋</p>';let b=document.getElementById('chatPopupMsgs');b.scrollTop=b.scrollHeight}
-async function sendChatPopup(){let t=document.getElementById('chatPopupInput').value.trim();if(!t||!currentChatWith)return;await sendMsgTo(currentChatWith,t);document.getElementById('chatPopupInput').value='';loadChatPopup();loadMsgs()}
-async function sendMsgTo(to,text){if(blockedSet.has(to))return showToast('You blocked '+to);let ex=getExtra(to);if(ex.msgPrivacy==='none')return showToast(to+' does not accept messages');if(ex.msgPrivacy==='friends'&&!myFollowSet.has(to)&&to!==me.name)return showToast('You must follow '+to+' to message them');let {error}=await sb.from('messages').insert({sender:me.name,receiver:to,message:text});if(error)return showToast(error.message);await sb.from('notifications').insert({for_user:to,from_user:me.name,message:'sent you a REAL message: '+text,type:'message',is_read:false});playSound('pop')}
-async function loadChatBox(){if(!currentChatWith){document.getElementById('chatBox').innerHTML='<p class="muted">Tap a friend to start REAL chat.</p>';return}let {data}=await sb.from('messages').select('*').order('created_at',{ascending:true}).limit(200);let conv=(data||[]).filter(m=>((m.sender===me.name&&m.receiver===currentChatWith)||(m.sender===currentChatWith&&m.receiver===me.name)) && !(m.message||'').startsWith('[CALL:'));document.getElementById('chatBox').innerHTML=conv.map(m=>{let mine=m.sender===me.name;return `<div style="display:flex;gap:8px;margin:8px 0;flex-direction:${mine?'row-reverse':'row'}">${avatarHTML(m.sender)}<div style="padding:10px 14px;border-radius:18px;max-width:80%;background:${mine?'#1877f2':'#e4e6eb'};color:${mine?'#fff':'#111'}"><b style="font-size:12px;cursor:pointer" onclick="openProfile('${esc(m.sender)}')">${esc(m.sender)}</b><br>${esc(m.message||'')}</div></div>`}).join('')||`<p class="muted">No chat yet with ${esc(currentChatWith)}. Say hi! 👋</p>`;let b=document.getElementById('chatBox');b.scrollTop=b.scrollHeight}
-async function loadMsgs(){let {data,error}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(100);if(error){document.getElementById('msgList').innerHTML='Error: '+error.message;return}let mine=(data||[]).filter(m=>(m.sender===me.name||m.receiver===me.name)&&!(m.message||'').startsWith('[CALL:'));let friends=[...new Set(mine.map(m=>m.sender===me.name?m.receiver:m.sender))];let list=friends.length?friends:allPeople.filter(p=>p.name!==me.name).map(p=>p.name).slice(0,8);document.getElementById('friendsChatList').innerHTML=list.map(f=>`<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eee;cursor:pointer" onclick="openChatWith('${esc(f)}')">${avatarHTML(f)}<div style="flex:1">${nameHTML(f)}<div class="muted">${isOnline(f)?'🟢 Active Now — Tap to chat':'⚫ Offline — Tap to chat'}</div></div><button class="btn-primary auto" style="padding:6px 12px;background:#31a24c" onclick="event.stopPropagation();openChatWith('${esc(f)}');startCall('audio')">📞</button><button class="btn-primary auto" style="padding:6px 12px;background:#ff0066" onclick="event.stopPropagation();openChatWith('${esc(f)}');startCall('video')">📹</button></div>`).join('')||'No friends — Follow someone to chat';document.getElementById('msgList').innerHTML=mine.map(m=>`<div style="padding:10px 0;border-bottom:1px solid #eee"><div style="display:flex;gap:8px;align-items:center">${avatarHTML(m.sender)}${nameHTML(m.sender)} → ${nameHTML(m.receiver)}: ${esc(m.message||'')}</div></div>`).join('')||'No messages yet';if(currentChatWith)loadChatBox();if(document.getElementById('chatPopup').classList.contains('open'))loadChatPopup()}
-async function sendMsg(){let to=document.getElementById('msgTo').value.trim();let text=document.getElementById('msgText').value.trim();if(!to||!text)return showToast('Fill To + Message');await sendMsgTo(to,text);currentChatWith=to;document.getElementById('msgText').value='';loadMsgs();showToast('Real message sent! ✅')}
-function aiReply(){let to=document.getElementById('msgTo').value||currentChatWith||'friend';let rs=[`Hey ${to}! Thanks for messaging me, how you dey?`,`Hi ${to}! I see your message, wetin dey sup?`,`Hello! Sorry for late reply, whats up?`,`Good to hear from you ${to}! Tell me more`];document.getElementById('aiReplyBox').innerHTML='<p class="muted">AI suggestion only — tap to use, then Send (real):</p>'+rs.map(r=>`<button class="ai-chip" onclick="document.getElementById('msgText').value=\`${r}\`">${r}</button>`).join('')}
-function getRTCConfig(){return {iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},{urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}]}}
+function openEditProfile(){ let u=getUser(me.name); document.getElementById('editBio').value=u.bio||''; document.getElementById('editAvatar').value=u.avatar_url||''; document.getElementById('editCover').value=u.cover_url||''; document.getElementById('editStoryBg').value=u.story_bg||''; openModal('editProfileModal'); }
+function handleAvatarUpload(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ avatarTemp=r.result; document.getElementById('editAvatarPreview').innerHTML=`<img src="${avatarTemp}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-top:8px">`; }; r.readAsDataURL(f); }
+function handleCoverUpload(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ coverTemp=r.result; document.getElementById('editCoverPreview').innerHTML=`<img src="${coverTemp}" style="width:100%;height:100px;object-fit:cover;border-radius:10px;margin-top:8px">`; }; r.readAsDataURL(f); }
+function handleStoryBgUpload(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ storyBgTemp=r.result; }; r.readAsDataURL(f); }
+async function saveProfile(){ let bio=document.getElementById('editBio').value.trim(); let av=avatarTemp||document.getElementById('editAvatar').value.trim(); let cov=coverTemp||document.getElementById('editCover').value.trim(); let sbg=storyBgTemp||document.getElementById('editStoryBg').value.trim(); let upd={}; if(bio) upd.bio=bio; if(av) upd.avatar_url=av; if(cov) upd.cover_url=cov; if(sbg) upd.story_bg=sbg; await sb.from('profiles').update(upd).eq('id',me.id); Object.assign(me,upd); localStorage.setItem('funbook_me',JSON.stringify(me)); await loadUsers(); renderMeUI(); renderFeed(); renderStories(); closeModal('editProfileModal'); showToast('✅ Profile saved! Avatar + Cover + Story Background updated everywhere'); }
+
+// ===== REELS + MARKET + PEOPLE =====
+async function loadReels(){ let {data}=await sb.from('reels').select('*').order('created_at',{ascending:false}).limit(20); reelsCache=data||[]; renderReels(); }
+function renderReels(){ let box=document.getElementById('reelsList'); if(!box) return; box.innerHTML=reelsCache.map(r=>`<div class="reel-card"><video src="${r.media_url}" controls preload="none" playsinline></video><div class="reel-actions"><button class="reel-act" onclick="toggleReelLike('${r.id}')">❤️<span>${r.likes||0}</span></button><button class="reel-act" onclick="openComments('${r.post_id||''}')">💬</button><button class="reel-act" onclick="sharePost('${r.id}')">↗️</button></div><div class="reel-overlay"><div style="display:flex;gap:8px;align-items:center">${avatarHTML(r.author,36)}<b class="click-name" onclick="openProfile('${esc(r.author)}')">${esc(r.author)}</b></div><p style="margin-top:6px">${esc(r.caption||'')}</p>${r.music?`<div>🎵 ${esc(r.music)}</div>`:''}</div></div>`).join('')||'<div class="card" style="text-align:center">No reels yet</div>'; }
+function handleReelFile(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ reelMedia=r.result; let v=document.getElementById('reelPreview'); v.src=reelMedia; v.style.display='block'; }; r.readAsDataURL(f); }
+async function addReel(){ let cap=document.getElementById('rCap').value.trim(); if(!reelMedia && !document.getElementById('rUrl').value.trim()){ showToast('Pick video'); return; } let music=selectedReelMusic? selectedReelMusic.trackName+' — '+selectedReelMusic.artistName:null; let {data}=await sb.from('reels').insert([{author:me.name,caption:cap,media_url:reelMedia||document.getElementById('rUrl').value.trim(),music:music}]).select().single(); if(data){ reelsCache.unshift(data); renderReels(); showToast('✅ Reel posted!'); } }
+async function toggleReelLike(id){ let r=reelsCache.find(x=>x.id==id); if(!r) return; let n=(r.likes||0)+1; await sb.from('reels').update({likes:n}).eq('id',id); r.likes=n; renderReels(); }
+async function loadMarket(){ let {data}=await sb.from('marketplace').select('*').order('created_at',{ascending:false}).limit(20); marketCache=data||[]; renderMarket(); }
+function renderMarket(){ let box=document.getElementById('marketList'); if(!box) return; box.innerHTML=marketCache.map(m=>`<div class="card"><div style="display:flex;gap:10px;align-items:center">${avatarHTML(m.seller,36)}<b class="click-name" onclick="openProfile('${esc(m.seller)}')">${esc(m.seller)}</b><span class="muted">${timeAgo(m.created_at)}</span></div>${m.image_url?`<img src="${m.image_url}" loading="lazy" style="width:100%;border-radius:10px;margin-top:8px;max-height:300px;object-fit:cover">`:''}<h3 style="margin-top:8px">${esc(m.title)}</h3><b style="color:#31a24c">${esc(m.price)}</b><p>${esc(m.description||'')}</p><button class="btn-primary" onclick="openChatWith('${esc(m.seller)}')">💬 Message Seller</button></div>`).join('')||'<p class="muted">No items yet</p>'; }
+function handleMarketMedia(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ marketMedia=r.result; document.getElementById('marketPreview').innerHTML=`<img src="${marketMedia}" style="width:100%;border-radius:10px;margin-top:8px">`; }; r.readAsDataURL(f); }
+async function addMarket(){ let t=document.getElementById('mTitle').value.trim(), p=document.getElementById('mPrice').value.trim(); if(!t||!p){ showToast('Title + Price needed'); return; } let {data}=await sb.from('marketplace').insert([{seller:me.name,title:t,price:p,image_url:marketMedia||document.getElementById('mImg').value.trim(),description:document.getElementById('mDesc').value.trim()}]).select().single(); if(data){ marketCache.unshift(data); renderMarket(); showToast('✅ Listed!'); } }
+function aiMarketDesc(){ let t=document.getElementById('mTitle').value.trim()||'Item'; document.getElementById('mDesc').value=`🔥 ${t} — Very clean, working perfectly! First come, first serve. DM me now! 💬`; }
+function renderPeople(){ let box=document.getElementById('peopleList'); if(!box) return; box.innerHTML=allUsers.filter(u=>u.name!==me.name).map(u=>`<div class="contact-item">${avatarHTML(u.name,44)}<div style="flex:1"><b class="click-name" onclick="openProfile('${esc(u.name)}')">${esc(u.name)}</b><div class="muted">${esc(u.bio||'Funbook user')}</div></div><button class="btn-gray auto" onclick="toggleFollow('${esc(u.name)}',this)">＋ Follow</button></div>`).join(''); let sug=document.getElementById('suggestedList'); if(sug) sug.innerHTML=allUsers.filter(u=>u.name!==me.name).slice(0,5).map(u=>`<div class="contact-item">${avatarHTML(u.name,40)}<div style="flex:1"><b class="click-name" onclick="openProfile('${esc(u.name)}')">${esc(u.name)}</b></div><button class="btn-primary auto" style="padding:6px 12px;font-size:12px" onclick="toggleFollow('${esc(u.name)}',this)">＋ Follow</button></div>`).join(''); let sug2=document.getElementById('suggestedList2'); if(sug2) sug2.innerHTML=sug? sug.innerHTML:''; }
+function renderSuggested(){ renderPeople(); }
+function renderContacts(){ let box=document.getElementById('contactsList'); if(!box) return; let act=document.getElementById('activeFriends'); let online=allUsers.filter(u=>u.name!==me.name && (Date.now()-new Date(u.last_seen||0).getTime()<5*60000)); box.innerHTML=allUsers.filter(u=>u.name!==me.name).slice(0,8).map(u=>{ let on=Date.now()-new Date(u.last_seen||0).getTime()<5*60000; return `<div class="contact-item" onclick="openChatWith('${esc(u.name)}')">${avatarHTML(u.name,36)}<div style="flex:1"><b>${esc(u.name)}</b><div class="muted">${on?'🟢 Active Now':'⚫ Offline'}</div></div><span style="font-size:16px">💬</span></div>`; }).join(''); if(act) act.innerHTML=online.map(u=>`<div class="contact-item" onclick="openChatWith('${esc(u.name)}')">${avatarHTML(u.name,36)}<div style="flex:1"><b>${esc(u.name)}</b><div class="muted">🟢 Active Now</div></div></div>`).join('')||'<p class="muted">No one active now</p>'; }
+async function toggleFollow(name,btn){ if(!btn) return; if(btn.textContent.includes('Following')){ btn.textContent='＋ Follow'; btn.className='btn-gray auto'; } else { btn.textContent='✓ Following'; btn.className='btn-primary auto'; showToast('✅ Following '+name); } }
+function handleSearch(q){ if(!q||q.length<2){ document.getElementById('searchResults').innerHTML=''; return; } let res=allUsers.filter(u=>u.name.toLowerCase().includes(q.toLowerCase())).slice(0,5); document.getElementById('searchResults').innerHTML=res.length? `<div class="card" style="margin:0">${res.map(u=>`<div class="contact-item" onclick="openProfile('${esc(u.name)}');document.getElementById('searchResults').innerHTML=''">${avatarHTML(u.name,36)}<b>${esc(u.name)}</b></div>`).join('')}</div>`:'<div class="card" style="margin:0"><p class="muted">No results</p></div>'; }
+</script><script>
+// ===== MESSAGES — Phone Notification + Tone =====
+async function loadMsgs(){
+let {data}=await sb.from('messages').select('*').or(`sender.eq.${me.name},receiver.eq.${me.name}`).order('created_at',{ascending:false}).limit(30);
+let box=document.getElementById('msgList'); if(box) box.innerHTML=(data||[]).map(m=>`<div style="padding:8px;border-bottom:1px solid #eee;cursor:pointer" onclick="openChatWith('${esc(m.sender===me.name?m.receiver:m.sender)}')"><b>${esc(m.sender===me.name?m.receiver:m.sender)}</b> <span class="muted">${timeAgo(m.created_at)}</span><div>${esc(m.message).slice(0,60)}</div></div>`).join('')||'<p class="muted">No messages</p>';
+let friends=document.getElementById('friendsChatList'); if(friends) friends.innerHTML=allUsers.filter(u=>u.name!==me.name).map(u=>`<div class="contact-item" onclick="openChatWith('${esc(u.name)}')">${avatarHTML(u.name,40)}<div style="flex:1"><b>${esc(u.name)}</b><div class="muted">Tap to chat / call</div></div><button class="btn-green auto" onclick="event.stopPropagation();startCallTo('${esc(u.name)}','audio')">📞</button><button class="btn-primary auto" style="background:#ff0066" onclick="event.stopPropagation();startCallTo('${esc(u.name)}','video')">📹</button></div>`).join('');
+}
+async function openChatWith(name){
+currentChatFriend=name; document.getElementById('msgTo').value=name; switchView('messages');
+let {data}=await sb.from('messages').select('*').or(`and(sender.eq.${me.name},receiver.eq.${name}),and(sender.eq.${name},receiver.eq.${me.name})`).order('created_at',{ascending:true}).limit(50);
+let box=document.getElementById('chatBox'); box.innerHTML=(data||[]).filter(m=>!m.message.startsWith('[CALL:')).map(m=>`<div class="msg ${m.sender===me.name?'me':'them'}"><b>${esc(m.sender)}</b><br>${esc(m.message)}</div>`).join('')||'<p class="muted">No messages yet. Say hi! 👋</p>'; box.scrollTop=box.scrollHeight;
+}
+async function sendMsg(){
+let to=document.getElementById('msgTo').value.trim(); let txt=document.getElementById('msgText').value.trim(); if(!to||!txt){ showToast('Pick friend + type message'); return; }
+await sb.from('messages').insert([{sender:me.name,receiver:to,message:txt}]); document.getElementById('msgText').value=''; openChatWith(to); showToast('✅ Sent');
+}
+function aiReply(){ document.getElementById('aiReplyBox').innerHTML='<div class="card" style="margin:8px 0">🤖 Try: "Wow, that\'s amazing! Tell me more 😊" — "Haha, you funny 😂" — "Okay, let\'s talk later ❤️"</div>'; }
+function openChatPopup(name){ chatPopupFriend=name; document.getElementById('chatPopupName').textContent='💬 '+name; document.getElementById('chatPopup').classList.add('open'); openChatWith(name); }
+function closeChatPopup(){ document.getElementById('chatPopup').classList.remove('open'); }
+async function sendChatPopup(){ let txt=document.getElementById('chatPopupInput').value.trim(); if(!txt||!chatPopupFriend) return; await sb.from('messages').insert([{sender:me.name,receiver:chatPopupFriend,message:txt}]); document.getElementById('chatPopupInput').value=''; showToast('✅ Sent'); }
+
+// ===== CALLS — FIXED: NO REPEAT, NO SPLIT, RINGING TONE =====
+let pc=null, localStream=null, pendingOffer=null;
 async function setupCallListener(){
+lastCallCheck=Date.now(); // IGNORE ALL OLD CALLS BEFORE REFRESH — THIS FIXES REPEAT
 let chName='calls-'+me.name.replace(/[^a-zA-Z0-9]/g,'_');
-sb.channel(chName).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{let m=payload.new; if(m) handleIncomingCallMsg(m);}).subscribe();
+sb.channel(chName).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{ let m=payload.new; if(m) handleIncomingCallMsg(m); }).subscribe();
 setInterval(async()=>{
 try{
 let {data}=await sb.from('messages').select('*').eq('receiver',me.name).order('created_at',{ascending:false}).limit(5);
 if(!data) return;
 data.forEach(m=>{
 let t=new Date(m.created_at).getTime();
+if(Date.now()-t>30000) return; // ONLY calls for last 30 seconds
 if(t>lastCallCheck && m.message && m.message.startsWith('[CALL:')){ lastCallCheck=t; handleIncomingCallMsg(m); }
 });
 }catch(e){}
@@ -631,38 +590,91 @@ if(t>lastCallCheck && m.message && m.message.startsWith('[CALL:')){ lastCallChec
 }
 function handleIncomingCallMsg(m){
 if(!m||m.receiver!==me.name) return;
+if(seenCallIds.has(m.id)) return; // SAME CALL NEVER TWICE
+seenCallIds.add(m.id);
+let age=Date.now()-new Date(m.created_at).getTime(); if(age>30000) return; // OLD CALL IGNORED
 if(m.message && m.message.startsWith('[CALL:')){
 try{
-let raw=m.message.slice(6); if(raw.endsWith(']')) raw=raw.slice(0,-1);
-let j=JSON.parse(raw);
+let raw=m.message.slice(6); if(raw.endsWith(']')) raw=raw.slice(0,-1); let j=JSON.parse(raw);
 if(j.type==='offer'){
-if(incomingCall) return;
-stopStoryMusic();
-incomingCall={from:m.sender,offer:j};
+if(incomingCall) return; // ALREADY SHOWING A CALL — NO SPLIT
+if(document.getElementById('callModal').classList.contains('open')) return;
+if(document.getElementById('callBox').style.display==='flex') return;
+stopStoryMusic(); incomingCall={from:m.sender,offer:j,msgId:m.id}; pendingOffer=j;
 document.getElementById('callTitle').textContent=(j.callType==='audio'?'📞 Audio Call':'📹 Video Call');
 document.getElementById('callFrom').textContent='From '+m.sender+' — Tap Accept';
-let d=document.getElementById('callDebug'); if(d) d.textContent='Call received at '+new Date().toLocaleTimeString();
-openModal('callModal'); playSound('pop'); showToast('📞 '+m.sender+' is calling you!');
+let av=document.getElementById('callAvatar'); let u=getUser(m.sender); av.innerHTML=u.avatar_url? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover">`:m.sender.charAt(0);
+document.getElementById('callDebug').textContent='Call received at '+new Date().toLocaleTimeString();
+closeAllModals(); document.getElementById('callModal').classList.add('open');
+startRingTone(); phoneNotify('📞 '+m.sender+' is calling you','Tap to answer on Funbook'); showToast('📞 '+m.sender+' is calling you!');
 }
-}catch(e){console.log('call parse err',e)}
-}else{ playSound('pop'); loadMsgs(); }
+if(j.type==='answer' && pc){ pc.setRemoteDescription(new RTCSessionDescription(j.answer)); }
+if(j.type==='ice' && pc){ try{ pc.addIceCandidate(new RTCIceCandidate(j.candidate)); }catch(e){} }
+if(j.type==='end'){ endCallUI(); }
+}catch(e){ console.log('call parse',e); }
+}else{
+playMessageTone(); phoneNotify('💬 '+m.sender, m.message.slice(0,60)); if(document.getElementById('view-messages').classList.contains('active')) loadMsgs();
 }
-async function startCall(type){stopStoryMusic();let to=document.getElementById('msgTo').value.trim()||currentChatWith;if(!to)return showToast('Pick friend to call first');if(to===me.name)return showToast('You cannot call yourself');if(!isOnline(to)){if(!confirm(to+' looks Offline. Call anyway? They must open Funbook to accept.'))return}currentCallWith=to;currentCallType=type;try{localStream=await navigator.mediaDevices.getUserMedia({video:type==='video',audio:true});document.getElementById('localVideo').srcObject=localStream;document.getElementById('callBoxTitle').textContent=(type==='video'?'📹 Video Calling ':'📞 Audio Calling ')+to+'... Waiting...';document.getElementById('callBox').style.display='flex';peerConn=new RTCPeerConnection(getRTCConfig());localStream.getTracks().forEach(t=>peerConn.addTrack(t,localStream));peerConn.ontrack=e=>{document.getElementById('remoteVideo').srcObject=e.streams[0];document.getElementById('callBoxTitle').textContent='In call with '+to+' ✅'};peerConn.onicecandidate=e=>{if(e.candidate)sb.from('messages').insert({sender:me.name,receiver:to,message:'[CALL:'+JSON.stringify({type:'ice',candidate:e.candidate})+']'})};let offer=await peerConn.createOffer();await peerConn.setLocalDescription(offer);await sb.from('messages').insert({sender:me.name,receiver:to,message:'[CALL:'+JSON.stringify({type:'offer',sdp:offer.sdp,callType:type})+']'});await sb.from('notifications').insert({for_user:to,from_user:me.name,message:'is calling you ('+type+') — Open Funbook to Accept!',type:'call',is_read:false});showToast('Calling '+to+'... They must be ONLINE + tap Accept')}catch(e){showToast('Allow camera/mic: '+e.message)}}
-async function acceptCall(){if(!incomingCall)return;closeModal('callModal');stopStoryMusic();currentCallWith=incomingCall.from;currentCallType=incomingCall.offer.callType||'video';document.getElementById('msgTo').value=currentCallWith;currentChatWith=currentCallWith;try{localStream=await navigator.mediaDevices.getUserMedia({video:currentCallType==='video',audio:true});document.getElementById('localVideo').srcObject=localStream;document.getElementById('callBoxTitle').textContent='In call with '+currentCallWith;document.getElementById('callBox').style.display='flex';peerConn=new RTCPeerConnection(getRTCConfig());localStream.getTracks().forEach(t=>peerConn.addTrack(t,localStream));peerConn.ontrack=e=>{document.getElementById('remoteVideo').srcObject=e.streams[0]};peerConn.onicecandidate=e=>{if(e.candidate)sb.from('messages').insert({sender:me.name,receiver:currentCallWith,message:'[CALL:'+JSON.stringify({type:'ice',candidate:e.candidate})+']'})};await peerConn.setRemoteDescription(new RTCSessionDescription({type:'offer',sdp:incomingCall.offer.sdp}));let ans=await peerConn.createAnswer();await peerConn.setLocalDescription(ans);await sb.from('messages').insert({sender:me.name,receiver:currentCallWith,message:'[CALL:'+JSON.stringify({type:'answer',sdp:ans.sdp})+']'});showToast('Call connected!')}catch(e){showToast('Allow camera/mic: '+e.message)}}
-function declineCall(){stopStoryMusic();incomingCall=null;closeModal('callModal');showToast('Call declined')}
-function endCall(){if(localStream)localStream.getTracks().forEach(t=>t.stop());if(peerConn)peerConn.close();peerConn=null;localStream=null;document.getElementById('callBox').style.display='none';showToast('Call ended')}
-function toggleMic(){if(!localStream)return;micOn=!micOn;localStream.getAudioTracks().forEach(t=>t.enabled=micOn);showToast(micOn?'Mic ON':'Mic OFF')}
-function toggleCam(){if(!localStream)return;camOn=!camOn;localStream.getVideoTracks().forEach(t=>t.enabled=camOn);showToast(camOn?'Cam ON':'Cam OFF')}
-async function loadNotifs(){let {data}=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(50);let mine=(data||[]).filter(n=>n.for_user===me.name);document.getElementById('notifList').innerHTML=mine.map(n=>`<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eee">${avatarHTML(n.from_user)}<div>${nameHTML(n.from_user)} ${esc(n.message)}<div class="muted">${timeAgo(n.created_at)}</div></div></div>`).join('')||'No notifications';let unread=mine.filter(n=>!n.is_read).length;let badge=document.getElementById('notifBadge');if(unread>0){badge.style.display='flex';badge.textContent=unread}else badge.style.display='none';let mb=document.getElementById('msgBadge');if(unread>0){mb.style.display='flex';mb.textContent=unread}else mb.style.display='none'}
-function aiBio(){let bios=['Dreamer | Creator | Living life one post at a time','Funbook Star | Spreading good vibes only 🎵','Building my dreams | Follow my journey','Love, Laugh, Live | Tripoli | Funbook Family'];let b=bios[Math.floor(Math.random()*bios.length)];document.getElementById('profBio').textContent=b;let ex=getExtra(me.name);ex.bio=b;profileExtra[me.name]=ex;saveExtra();showToast('AI Bio: '+b)}
-function aiBioForView(){let b=viewUserName+' is a Funbook star! 🎵';showToast(b);if(viewUserName===me.name){let ex=getExtra(me.name);ex.bio=b;profileExtra[me.name]=ex;saveExtra();openProfile(me.name)}}
-function aiMarketDesc(){let t=document.getElementById('mTitle').value||'This item';document.getElementById('mDesc').value=`For Sale: ${t} - Very clean, DM me now!`}
-function handleSearch(q){if(!q||q.length<2){document.getElementById('searchResults').innerHTML='';return}let low=q.toLowerCase();let people=allPeople.filter(p=>p.name.toLowerCase().includes(low));let posts=allPosts.filter(p=>(p.content||'').toLowerCase().includes(low)||p.author_name.toLowerCase().includes(low));document.getElementById('searchResults').innerHTML=`<div class="card"><b>Search for "${esc(q)}"</b>${people.map(p=>`<div style="padding:8px 0;display:flex;gap:10px;align-items:center">${avatarHTML(p.name)}${nameHTML(p.name)} <span>${isOnline(p.name)?'🟢 Online':'⚫ Offline'}</span></div>`).join('')}${posts.map(p=>`<div style="padding:6px 0">📝 ${nameHTML(p.author_name)}: ${esc((p.content||'').slice(0,80))} • 👁️ ${viewCounts[p.id]||0} views</div>`).join('')||'<p class="muted">No results</p>'}</div>`}
-function renderFeed(){handleSearch(document.getElementById('searchInput').value)}
-init();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopStoryMusic()});
-window.addEventListener('beforeunload',()=>stopStoryMusic());
-sb.channel('all').on('postgres_changes',{event:'*',schema:'public',table:'posts'},()=>loadPosts()).on('postgres_changes',{event:'*',schema:'public',table:'messages'},payload=>{let m=payload.new;if(m&&m.receiver===me.name&&m.message&&m.message.startsWith('[CALL:')){try{let raw=m.message.slice(6);if(raw.endsWith(']'))raw=raw.slice(0,-1);let j=JSON.parse(raw);if(j.type==='answer'&&peerConn){peerConn.setRemoteDescription(new RTCSessionDescription({type:'answer',sdp:j.sdp}));document.getElementById('callBoxTitle').textContent='In call with '+currentCallWith+' ✅'}else if(j.type==='ice'&&peerConn){peerConn.addIceCandidate(new RTCIceCandidate(j.candidate))}}catch(e){}}else loadMsgs()}).on('postgres_changes',{event:'*',schema:'public',table:'notifications'},()=>loadNotifs()).on('postgres_changes',{event:'*',schema:'public',table:'stories'},()=>loadStories()).subscribe();
+}
+function startCallTo(name,type){ currentChatFriend=name; startCall(type); }
+async function startCall(type){
+let to=currentChatFriend||document.getElementById('msgTo').value.trim(); if(!to){ showToast('Pick a friend first'); return; }
+if(to===me.name){ showToast('You cannot call yourself'); return; }
+try{
+localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'});
+document.getElementById('localVideo').srcObject=localStream;
+pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+pc.ontrack=e=>{ document.getElementById('remoteVideo').srcObject=e.streams[0]; };
+pc.onicecandidate=e=>{ if(e.candidate) sb.from('messages').insert([{sender:me.name,receiver:to,message:'[CALL:'+JSON.stringify({type:'ice',candidate:e.candidate,callType:type})+']'}]); };
+let offer=await pc.createOffer(); await pc.setLocalDescription(offer);
+await sb.from('messages').insert([{sender:me.name,receiver:to,message:'[CALL:'+JSON.stringify({type:'offer',offer:offer,callType:type})+']'}]);
+showCallBox(type, to); showToast('📞 Calling '+to+'... Ringing...');
+}catch(e){ showToast('❌ Mic/Camera blocked. Allow permission'); }
+}
+async function acceptCall(){
+if(!incomingCall) return; stopRingTone(); closeModal('callModal');
+let from=incomingCall.from; let j=incomingCall.offer;
+try{
+localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:j.callType==='video'});
+document.getElementById('localVideo').srcObject=localStream;
+pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+pc.ontrack=e=>{ document.getElementById('remoteVideo').srcObject=e.streams[0]; };
+pc.onicecandidate=e=>{ if(e.candidate) sb.from('messages').insert([{sender:me.name,receiver:from,message:'[CALL:'+JSON.stringify({type:'ice',candidate:e.candidate,callType:j.callType})+']'}]); };
+await pc.setRemoteDescription(new RTCSessionDescription(j.offer));
+let ans=await pc.createAnswer(); await pc.setLocalDescription(ans);
+await sb.from('messages').insert([{sender:me.name,receiver:from,message:'[CALL:'+JSON.stringify({type:'answer',answer:ans,callType:j.callType})+']'}]);
+showCallBox(j.callType, from); incomingCall=null;
+}catch(e){ showToast('❌ Could not accept call'); }
+}
+function declineCall(){ stopRingTone(); stopStoryMusic(); incomingCall=null; pendingOffer=null; closeModal('callModal'); showToast('Call declined'); }
+function showCallBox(type,to){ closeAllModals(); document.getElementById('callBox').style.display='flex'; document.getElementById('callBoxTitle').textContent=(type==='audio'?'📞 Audio Call':'📹 Video Call')+' — '+to; callStartTime=Date.now(); callTimerInt=setInterval(()=>{ let s=Math.floor((Date.now()-callStartTime)/1000); document.getElementById('callTimer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); },1000); }
+async function endCall(){ let to=currentChatFriend||(incomingCall?incomingCall.from:null); if(to) await sb.from('messages').insert([{sender:me.name,receiver:to,message:'[CALL:'+JSON.stringify({type:'end'})+']'}]); endCallUI(); }
+function endCallUI(){ stopRingTone(); if(callTimerInt) clearInterval(callTimerInt); if(pc){ try{pc.close()}catch(e){} pc=null; } if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; } document.getElementById('callBox').style.display='none'; closeModal('callModal'); incomingCall=null; showToast('Call ended'); }
+function toggleMute(){ if(!localStream) return; isMuted=!isMuted; localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted); showToast(isMuted?'🔇 Muted':'🎤 Unmuted'); }
+function toggleVideo(){ if(!localStream) return; isVideoOff=!isVideoOff; localStream.getVideoTracks().forEach(t=>t.enabled=!isVideoOff); showToast(isVideoOff?'📹 Video OFF':'📹 Video ON'); }
+
+// ===== LIVE =====
+async function loadLive(){ let {data}=await sb.from('live').select('*').eq('is_live',true).order('created_at',{ascending:false}).limit(10); liveCache=data||[]; renderLive(); }
+function renderLive(){ let box=document.getElementById('liveList'); if(box) box.innerHTML=liveCache.map(l=>`<div class="card"><b>🔴 ${esc(l.host)} is LIVE</b><p>${esc(l.title||'')}</p><button class="btn-primary" style="background:#e41e3f" onclick="joinLiveBy('${esc(l.host)}')">👀 Join Live</button></div>`).join('')||'<p class="muted">No live now</p>'; let rb=document.getElementById('liveRight'); if(rb) rb.innerHTML=liveCache.map(l=>`<div style="cursor:pointer" onclick="joinLiveBy('${esc(l.host)}')"><b>🔴 ${esc(l.host)}</b><div class="muted">${esc(l.title||'')}</div></div>`).join('')||'<p class="muted">No live now</p>'; let banner=document.getElementById('liveBanner'); if(liveCache.length){ banner.style.display='block'; document.getElementById('liveBannerName').textContent=liveCache[0].host; document.getElementById('liveBannerTitle').textContent=liveCache[0].title||''; document.getElementById('liveBannerName2').textContent=liveCache[0].host; } else { banner.style.display='none'; document.getElementById('liveBannerName2').textContent='No one live'; } }
+async function goLive(){ let title=document.getElementById('liveTitle').value.trim()||'Live on Funbook!'; try{ liveStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); document.getElementById('livePreviewWrap').style.display='block'; document.getElementById('livePreview').srcObject=liveStream; }catch(e){ showToast('Camera blocked'); } await sb.from('live').insert([{host:me.name,title:title,is_live:true}]); currentLive={host:me.name}; showToast('🔴 You are LIVE!'); loadLive(); }
+async function stopLive(){ if(liveStream){ liveStream.getTracks().forEach(t=>t.stop()); liveStream=null; } await sb.from('live').update({is_live:false}).eq('host',me.name).eq('is_live',true); document.getElementById('livePreviewWrap').style.display='none'; showToast('Live ended'); loadLive(); }
+function joinLive(){ if(liveCache.length) joinLiveBy(liveCache[0].host); else showToast('No live now'); }
+function joinLiveBy(host){ showToast('👀 Joining '+host+' live...'); document.getElementById('liveChatBox').innerHTML+=`<p><b>${esc(host)}</b> is live! Say hi 👋</p>`; }
+async function sendLiveChat(){ let txt=document.getElementById('liveChatInput').value.trim(); if(!txt) return; document.getElementById('liveChatBox').innerHTML+=`<p><b>${esc(me.name)}:</b> ${esc(txt)}</p>`; document.getElementById('liveChatInput').value=''; }
+function loadNotifications(){ let box=document.getElementById('notifList'); if(box) box.innerHTML='<div style="padding:10px">🔔 Welcome to Funbook! Follow people, post, go live, chat & call. Turn ON notifications for phone alerts.</div>'; }
+
+// ===== REALTIME — Light: only refresh what changed =====
+function setupRealtime(){
+sb.channel('funbook-feed').on('postgres_changes',{event:'INSERT',schema:'public',table:'posts'},()=>{ loadPosts(); }).on('postgres_changes',{event:'INSERT',schema:'public',table:'stories'},()=>{ loadStories(); }).on('postgres_changes',{event:'INSERT',schema:'public',table:'reels'},()=>{ loadReels(); }).on('postgres_changes',{event:'INSERT',schema:'public',table:'live'},()=>{ loadLive(); }).subscribe();
+}
+
+// ===== INIT =====
+window.addEventListener('DOMContentLoaded',()=>{
+let saved=localStorage.getItem('funbook_me'); if(saved){ try{ me=JSON.parse(saved); document.getElementById('authPage').classList.add('hidden'); document.getElementById('appPage').classList.remove('hidden'); initApp(); }catch(e){} }
+document.addEventListener('click',e=>{ let sr=document.getElementById('searchResults'); if(sr && !e.target.closest('.search-input') && !e.target.closest('#searchResults')) sr.innerHTML=''; });
+});
 </script>
 </body>
 </html>
