@@ -100,7 +100,6 @@ body{padding-bottom:70px}
 </style>
 </head>
 <body>
-<!-- AUTH -->
 <div class="auth-wrap" id="authPage">
 <div class="auth-box">
 <div class="auth-logo">Fun<span>book</span> 💙</div>
@@ -115,7 +114,6 @@ body{padding-bottom:70px}
 </div>
 </div>
 
-<!-- APP -->
 <div id="appPage" class="hidden">
 <div class="topbar">
 <div class="logo" onclick="switchView('feed')">Fun<span>book</span></div>
@@ -143,9 +141,7 @@ body{padding-bottom:70px}
 <div class="nav-tab" onclick="logout()">🚪 Logout</div>
 </div>
 <div class="card"><b>👥 Contacts</b><div id="contactsList"></div></div>
-</div>
-
-<div class="center"><!-- FEED -->
+</div><!-- FEED -->
 <div class="view-section active" id="view-feed">
 <div class="card" style="text-align:center;background:linear-gradient(135deg,#1877f2,#a78bfa);color:#fff">
 <b>🔴 <span id="liveBannerName2">No one live</span> — Tap Live to Go Live!</b><br>
@@ -286,9 +282,11 @@ body{padding-bottom:70px}
 <div id="storyStatus" class="muted"></div>
 </div></div>
 
-<!-- PROFILE MODAL 2026 -->
+<!-- PROFILE MODAL 2026 + X CLOSE -->
 <div class="modal" id="profileModal"><div class="modal-box" style="padding:0;overflow:hidden;max-width:520px">
-<div id="viewCover" style="height:150px;background:linear-gradient(135deg,#1877f2,#a78bfa,#ff0066);position:relative"></div>
+<div id="viewCover" style="height:150px;background:linear-gradient(135deg,#1877f2,#a78bfa,#ff0066);position:relative">
+<button onclick="closeModal('profileModal')" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;z-index:10">✕</button>
+</div>
 <div style="padding:0 16px 16px;margin-top:-55px;position:relative;text-align:center">
 <div id="viewAvatar" style="display:flex;justify-content:center"></div>
 <h2 id="viewName" style="margin:8px 0 2px;font-size:24px"></h2>
@@ -304,7 +302,7 @@ body{padding-bottom:70px}
 <div id="viewPosts" style="text-align:left"></div>
 <div id="viewAbout" style="display:none;text-align:left"></div>
 <div id="viewPhotos" style="display:none"></div>
-<button class="btn-gray" onclick="closeModal('profileModal')" style="width:100%;margin-top:12px">Close</button>
+<button class="btn-gray" onclick="closeModal('profileModal')" style="width:100%;margin-top:12px;position:sticky;bottom:0">✕ Close Profile</button>
 </div>
 </div></div>
 
@@ -384,7 +382,7 @@ const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSI
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let me=null,allPosts=[],allPeople=[],storyList=[],profileExtra={},myReactions={},viewUserName='',pendingStoryMedia=null,pendingStoryFile=null,pendingReelVideo=null,pendingReelFile=null,pendingPostMedia=null,pendingPostFile=null,pendingPostIsVideo=false,pendingMarketImg=null,currentReactPost=null,currentChatWith='',soundOn=true,micOn=true,camOn=true;
 let storyMusicAudio=null,selectedStoryMusic='',selectedStoryMusicName='No Music',selectedPostMusic='',selectedPostMusicName='No Music',selectedReelMusic='',selectedReelMusicName='No Music';
-let localStream=null,peerConn=null,currentCallWith=null,currentCallType='video',incomingCall=null,deferredPrompt=null;
+let localStream=null,peerConn=null,currentCallWith=null,currentCallType='video',incomingCall=null,deferredPrompt=null,lastCallCheck=0;
 let currentStoryIndex=0,storyTimer=null,storyProgressTimer=null,postToDelete=null,liveStream=null,currentLive=null,myFollowSet=new Set(),blockedSet=new Set(),viewCounts={},onlineUsers={},viewedSet=new Set(),globalMusicCache=[],musicSearchTimer=null;
 let replyToId=null, replyToName='';
 let SONGS=[{name:'No Music',url:'',artist:'None'},{name:'Afrobeats Vibes',url:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',artist:'Afrobeats'}];
@@ -429,7 +427,7 @@ function saveBlocked(){localStorage.setItem('funbook_blocked',JSON.stringify([..
 function isVideo(u){return /\.(mp4|webm|mov)(\?|$)/i.test(u||'')||(u||'').startsWith('data:video')}
 function hoursLeft(c){return 24-(Date.now()-new Date(c).getTime())/1000/3600}
 function timeAgo(d){let s=Math.floor((Date.now()-new Date(d).getTime())/1000);if(s<60)return 'Just now';if(s<3600)return Math.floor(s/60)+'m';if(s<86400)return Math.floor(s/3600)+'h';if(s<604800)return Math.floor(s/86400)+'d';return new Date(d).toLocaleDateString()}
-function isOnline(n){if(getExtra(n).showActive==='off')return false;if(n===me?.name)return true;let last=onlineUsers[n];if(!last)return false;return (Date.now()-last)<120000}
+function isOnline(n){if(getExtra(n).showActive==='off')return false;if(n===me?.name)return true;let last=onlineUsers[n];if(!last)return false;return (Date.now()-last)<60000}
 function avatarHTML(n,showDot=true){let ex=getExtra(n);let pic=ex.pic?`<img src="${ex.pic}" loading="lazy">`:esc(n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase());let dot='';if(showDot){let on=isOnline(n);dot=`<span class="online-dot ${on?'':'off'}"></span>`}return `<div class="avatar" onclick="openProfile('${esc(n)}')">${pic}${dot}</div>`}
 function nameHTML(n){return `<b class="click-name" onclick="openProfile('${esc(n)}')">${esc(n)}</b>`}
 function navGo(view,btn){document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');switchView(view)}
@@ -467,11 +465,23 @@ showToast('Login error: '+e.message+' — Entering with local login...');
 me={name:n};localStorage.setItem('funbook_user',JSON.stringify(me));markOnline();initApp();
 }
 }
-function markOnline(){if(!me)return;onlineUsers[me.name]=Date.now();try{localStorage.setItem('funbook_online',JSON.stringify(onlineUsers))}catch(e){}}
-setInterval(()=>{try{let o=JSON.parse(localStorage.getItem('funbook_online')||'{}');onlineUsers={...o};if(me)markOnline()}catch(e){}},15000);
-function logout(){stopStoryMusic();if(me)delete onlineUsers[me.name];localStorage.setItem('funbook_online',JSON.stringify(onlineUsers));localStorage.removeItem('funbook_user');location.reload()}
+async function markOnline(){
+if(!me) return;
+try{ await sb.from('Profiles').update({last_seen:new Date().toISOString()}).eq('name',me.name); }catch(e){}
+try{localStorage.setItem('funbook_online',JSON.stringify(onlineUsers))}catch(e){}
+}
+async function refreshOnlineStatus(){
+try{
+let {data}=await sb.from('Profiles').select('name,last_seen');
+if(!data) return;
+onlineUsers={};
+data.forEach(p=>{ if(p.last_seen) onlineUsers[p.name]=new Date(p.last_seen).getTime(); });
+}catch(e){}
+}
+setInterval(refreshOnlineStatus,10000);
+function logout(){stopStoryMusic();localStorage.removeItem('funbook_user');location.reload()}
 async function init(){let s=localStorage.getItem('funbook_user');if(s){try{me=JSON.parse(s)}catch(e){me=null}}if(me){initApp()}else{document.getElementById('authPage').style.display='flex';document.getElementById('appPage').classList.add('hidden')}}
-async function initApp(){document.getElementById('authPage').style.display='none';document.getElementById('appPage').classList.remove('hidden');document.getElementById('sideName').textContent=me.name;document.getElementById('profName').textContent=me.name;refreshMyAvatars();document.getElementById('profBio').textContent=getExtra(me.name).bio;applySettingsToUI();fillMusicSelects();await loadFollows();loadPosts();loadStories();loadPeople();loadMarket();loadReels();loadMsgs();loadNotifs();loadLive();setupCallListener();markOnline();setInterval(markOnline,30000)}
+async function initApp(){document.getElementById('authPage').style.display='none';document.getElementById('appPage').classList.remove('hidden');document.getElementById('sideName').textContent=me.name;document.getElementById('profName').textContent=me.name;refreshMyAvatars();document.getElementById('profBio').textContent=getExtra(me.name).bio;applySettingsToUI();fillMusicSelects();await loadFollows();loadPosts();loadStories();loadPeople();loadMarket();loadReels();loadMsgs();loadNotifs();loadLive();setupCallListener();markOnline();refreshOnlineStatus();setInterval(markOnline,20000)}
 function refreshMyAvatars(){let h=avatarHTML(me.name);['topAvatar','sideAvatar','composerAvatar','profAvatar'].forEach(id=>{let el=document.getElementById(id);if(el)el.innerHTML=h});let ba=document.getElementById('bottomAvatar');if(ba){let ex=getExtra(me.name);ba.innerHTML=ex.pic?`<img src="${ex.pic}">`:esc(me.name.slice(0,1).toUpperCase())}}
 function applySettingsToUI(){let ex=getExtra(me.name);if(ex.dark==='on'){document.body.style.background='#18191a';document.body.style.color='#e4e6eb'}else{document.body.style.background='#f0f2f5';document.body.style.color='#050505'}}
 function fillMusicSelects(){let opts=SONGS.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');let p=document.getElementById('postMusicSelect');if(p)p.innerHTML=opts;let r=document.getElementById('reelMusicSelect');if(r)r.innerHTML=opts}
@@ -528,7 +538,9 @@ async function openProfile(name){
 stopStoryMusic();viewUserName=name;
 let ex=getExtra(name);let isMe=name===me.name;
 let cover=document.getElementById('viewCover');
-cover.innerHTML=ex.cover?`<img src="${ex.cover}" style="width:100%;height:100%;object-fit:cover">`:`<div style="position:absolute;inset:0;background:linear-gradient(135deg,#1877f2,#a78bfa,#ff0066)"></div><div style="position:absolute;bottom:10px;left:14px;color:#fff;font-weight:800;font-size:18px">✨ ${esc(name)} • Funbook Star</div>`;
+// Keep X button - rebuild cover with X
+let coverImg=ex.cover?`<img src="${ex.cover}" style="width:100%;height:100%;object-fit:cover">`:`<div style="position:absolute;inset:0;background:linear-gradient(135deg,#1877f2,#a78bfa,#ff0066)"></div><div style="position:absolute;bottom:10px;left:14px;color:#fff;font-weight:800;font-size:18px">✨ ${esc(name)} • Funbook Star</div>`;
+cover.innerHTML=coverImg+`<button onclick="closeModal('profileModal')" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;z-index:10">✕</button>`;
 document.getElementById('viewAvatar').innerHTML=ex.pic?`<img src="${ex.pic}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.25)">`:`<div class="avatar" style="width:110px;height:110px;font-size:38px;border:4px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.25)">${esc(name.slice(0,2).toUpperCase())}</div>`;
 document.getElementById('viewName').textContent=name;
 document.getElementById('viewBio').textContent=ex.bio||'Funbook user ❤️';
@@ -603,7 +615,38 @@ async function loadMsgs(){let {data,error}=await sb.from('messages').select('*')
 async function sendMsg(){let to=document.getElementById('msgTo').value.trim();let text=document.getElementById('msgText').value.trim();if(!to||!text)return showToast('Fill To + Message');await sendMsgTo(to,text);currentChatWith=to;document.getElementById('msgText').value='';loadMsgs();showToast('Real message sent! ✅')}
 function aiReply(){let to=document.getElementById('msgTo').value||currentChatWith||'friend';let rs=[`Hey ${to}! Thanks for messaging me, how you dey?`,`Hi ${to}! I see your message, wetin dey sup?`,`Hello! Sorry for late reply, whats up?`,`Good to hear from you ${to}! Tell me more`];document.getElementById('aiReplyBox').innerHTML='<p class="muted">AI suggestion only — tap to use, then Send (real):</p>'+rs.map(r=>`<button class="ai-chip" onclick="document.getElementById('msgText').value=\`${r}\`">${r}</button>`).join('')}
 function getRTCConfig(){return {iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},{urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}]}}
-async function setupCallListener(){let chName='calls-'+me.name.replace(/[^a-zA-Z0-9]/g,'_');sb.channel(chName).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{let m=payload.new;if(!m||m.receiver!==me.name)return;if(m.message&&m.message.startsWith('[CALL:')){try{let raw=m.message.slice(6);if(raw.endsWith(']'))raw=raw.slice(0,-1);let j=JSON.parse(raw);if(j.type==='offer'){stopStoryMusic();incomingCall={from:m.sender,offer:j};document.getElementById('callTitle').textContent=(j.callType==='audio'?'📞 Audio Call':'📹 Video Call');document.getElementById('callFrom').textContent='From '+m.sender+' — Tap Accept';let d=document.getElementById('callDebug');if(d)d.textContent='Call received at '+new Date().toLocaleTimeString();openModal('callModal');playSound('pop')}}catch(e){console.log('call parse err',e)}}else{playSound('pop');loadMsgs()}}).subscribe()}
+async function setupCallListener(){
+let chName='calls-'+me.name.replace(/[^a-zA-Z0-9]/g,'_');
+sb.channel(chName).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{let m=payload.new; if(m) handleIncomingCallMsg(m);}).subscribe();
+setInterval(async()=>{
+try{
+let {data}=await sb.from('messages').select('*').eq('receiver',me.name).order('created_at',{ascending:false}).limit(5);
+if(!data) return;
+data.forEach(m=>{
+let t=new Date(m.created_at).getTime();
+if(t>lastCallCheck && m.message && m.message.startsWith('[CALL:')){ lastCallCheck=t; handleIncomingCallMsg(m); }
+});
+}catch(e){}
+},3000);
+}
+function handleIncomingCallMsg(m){
+if(!m||m.receiver!==me.name) return;
+if(m.message && m.message.startsWith('[CALL:')){
+try{
+let raw=m.message.slice(6); if(raw.endsWith(']')) raw=raw.slice(0,-1);
+let j=JSON.parse(raw);
+if(j.type==='offer'){
+if(incomingCall) return;
+stopStoryMusic();
+incomingCall={from:m.sender,offer:j};
+document.getElementById('callTitle').textContent=(j.callType==='audio'?'📞 Audio Call':'📹 Video Call');
+document.getElementById('callFrom').textContent='From '+m.sender+' — Tap Accept';
+let d=document.getElementById('callDebug'); if(d) d.textContent='Call received at '+new Date().toLocaleTimeString();
+openModal('callModal'); playSound('pop'); showToast('📞 '+m.sender+' is calling you!');
+}
+}catch(e){console.log('call parse err',e)}
+}else{ playSound('pop'); loadMsgs(); }
+}
 async function startCall(type){stopStoryMusic();let to=document.getElementById('msgTo').value.trim()||currentChatWith;if(!to)return showToast('Pick friend to call first');if(to===me.name)return showToast('You cannot call yourself');if(!isOnline(to)){if(!confirm(to+' looks Offline. Call anyway? They must open Funbook to accept.'))return}currentCallWith=to;currentCallType=type;try{localStream=await navigator.mediaDevices.getUserMedia({video:type==='video',audio:true});document.getElementById('localVideo').srcObject=localStream;document.getElementById('callBoxTitle').textContent=(type==='video'?'📹 Video Calling ':'📞 Audio Calling ')+to+'... Waiting...';document.getElementById('callBox').style.display='flex';peerConn=new RTCPeerConnection(getRTCConfig());localStream.getTracks().forEach(t=>peerConn.addTrack(t,localStream));peerConn.ontrack=e=>{document.getElementById('remoteVideo').srcObject=e.streams[0];document.getElementById('callBoxTitle').textContent='In call with '+to+' ✅'};peerConn.onicecandidate=e=>{if(e.candidate)sb.from('messages').insert({sender:me.name,receiver:to,message:'[CALL:'+JSON.stringify({type:'ice',candidate:e.candidate})+']'})};let offer=await peerConn.createOffer();await peerConn.setLocalDescription(offer);await sb.from('messages').insert({sender:me.name,receiver:to,message:'[CALL:'+JSON.stringify({type:'offer',sdp:offer.sdp,callType:type})+']'});await sb.from('notifications').insert({for_user:to,from_user:me.name,message:'is calling you ('+type+') — Open Funbook to Accept!',type:'call',is_read:false});showToast('Calling '+to+'... They must be ONLINE + tap Accept')}catch(e){showToast('Allow camera/mic: '+e.message)}}
 async function acceptCall(){if(!incomingCall)return;closeModal('callModal');stopStoryMusic();currentCallWith=incomingCall.from;currentCallType=incomingCall.offer.callType||'video';document.getElementById('msgTo').value=currentCallWith;currentChatWith=currentCallWith;try{localStream=await navigator.mediaDevices.getUserMedia({video:currentCallType==='video',audio:true});document.getElementById('localVideo').srcObject=localStream;document.getElementById('callBoxTitle').textContent='In call with '+currentCallWith;document.getElementById('callBox').style.display='flex';peerConn=new RTCPeerConnection(getRTCConfig());localStream.getTracks().forEach(t=>peerConn.addTrack(t,localStream));peerConn.ontrack=e=>{document.getElementById('remoteVideo').srcObject=e.streams[0]};peerConn.onicecandidate=e=>{if(e.candidate)sb.from('messages').insert({sender:me.name,receiver:currentCallWith,message:'[CALL:'+JSON.stringify({type:'ice',candidate:e.candidate})+']'})};await peerConn.setRemoteDescription(new RTCSessionDescription({type:'offer',sdp:incomingCall.offer.sdp}));let ans=await peerConn.createAnswer();await peerConn.setLocalDescription(ans);await sb.from('messages').insert({sender:me.name,receiver:currentCallWith,message:'[CALL:'+JSON.stringify({type:'answer',sdp:ans.sdp})+']'});showToast('Call connected!')}catch(e){showToast('Allow camera/mic: '+e.message)}}
 function declineCall(){stopStoryMusic();incomingCall=null;closeModal('callModal');showToast('Call declined')}
