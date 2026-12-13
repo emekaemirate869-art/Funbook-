@@ -9,7 +9,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Funbook">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -93,7 +92,9 @@ button{cursor:pointer}
 .call-box video{width:100%;max-width:420px;border-radius:12px;background:#000;margin:8px 0}
 .full-img{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:950}
 @media(max-width:900px){.left,.right{display:none}.layout{padding:0 8px}.center{max-width:100%}}
-</style><!-- AUTH PAGE -->
+</style>
+</head>
+<body><!-- AUTH PAGE -->
 <div id="authPage" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(180deg,#1877f2,#0a4db3)">
 <div style="background:#fff;border-radius:16px;padding:24px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)">
 <div style="font-size:44px;font-weight:900;color:#1877f2">Funbook</div>
@@ -176,18 +177,18 @@ button{cursor:pointer}
 <div class="card"><b>Your Profile</b><div id="profAvatar" style="margin:8px 0"></div><b id="profName"></b><div id="profBio" class="muted"></div><button class="btn-gray" onclick="openProfile(me.name)" style="width:100%;margin-top:8px">View Profile</button></div>
 </div>
 </div>
-</div>
 
-<!-- BOTTOM NAV -->
+<!-- BOTTOM NAV — INSIDE APPPAGE NOW, SO E NO GO SHOW FOR LOGIN -->
 <div class="bottom-nav">
 <button class="active" onclick="navGo('feed',this)">🏠</button>
 <button onclick="navGo('friends',this)">👥</button>
 <button onclick="openCreatePost()">➕</button>
 <button onclick="navGo('reels',this)">🎬</button>
 <button onclick="navGo('live',this)">🔴</button>
-<button onclick="navGo('messages',this)">💬<span class="badge" id="msgBadge2"></span></button>
+<button onclick="navGo('messages',this)">💬</button>
 <button onclick="openProfile(me.name)"><span id="bottomAvatar" style="display:inline-flex;width:28px;height:28px;border-radius:50%;background:#1877f2;color:#fff;align-items:center;justify-content:center;font-weight:800;overflow:hidden">M</span></button>
-</div><!-- STORY MODAL -->
+</div>
+  </div><!-- STORY MODAL -->
 <div class="modal" id="storyModal"><div class="modal-box">
 <h3>📸 Create Story — With ANY Music</h3>
 <button class="btn-gray" onclick="document.getElementById('storyFileInput').click()" style="width:100%">📷 Pick Photo / 🎥 Video</button>
@@ -282,9 +283,7 @@ button{cursor:pointer}
 </div>
 
 <!-- FULL IMAGE -->
-<div class="full-img" id="fullImgModal" onclick="this.style.display='none'"><img id="fullImg" style="max-width:95%;max-height:95%;border-radius:10px"><video id="fullVideo" controls style="max-width:95%;max-height:95%;display:none"></video></div>
-</head>
-<body><script>
+<div class="full-img" id="fullImgModal" onclick="this.style.display='none'"><img id="fullImg" style="max-width:95%;max-height:95%;border-radius:10px"><video id="fullVideo" controls style="max-width:95%;max-height:95%;display:none"></video></div><script>
 const SUPABASE_URL='https://bqscdfkkcshiokijavlr.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxc2NkZmtrY3NoaW9raWphdmxyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNTY0NjQsImV4cCI6MjExMjczMjQ2NH0.SsRgQ8pK8Vm9CCp85DwfrGaL4JI-jvclKsTnjzqrzb0';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -356,13 +355,30 @@ if(!n||!p) return showToast('Enter name + password');
 showToast('Logging in... wait small');
 try{
 let q=await sb.from('Profiles').select('*').eq('name',n).maybeSingle();
-if(q.error) return showToast('DB Error: '+q.error.message);
+console.log('login check',q);
+if(q.error){
+showToast('DB block: '+q.error.message+' — Entering with local login...');
+me={name:n};localStorage.setItem('funbook_user',JSON.stringify(me));markOnline();initApp();return;
+}
 let data=q.data;
-if(!data){let r=await sb.from('Profiles').insert({name:n,password:p});if(r.error) return showToast(r.error.message);showToast('Account created! Welcome '+n)}
-else{if(data.password&&data.password!==p) return showToast('Wrong password! Use correct password or use new name');if(!data.password) await sb.from('Profiles').update({password:p}).eq('name',n)}
+if(!data){
+let r=await sb.from('Profiles').insert({name:n,password:p});
+console.log('create',r);
+if(r.error){
+showToast('Create failed: '+r.error.message+' — Entering with local login...');
+me={name:n};localStorage.setItem('funbook_user',JSON.stringify(me));markOnline();initApp();return;
+}
+showToast('Account created! Welcome '+n);
+}else{
+if(data.password&&data.password!==p){showToast('Wrong password! Use correct password or use new name like Emeka2');return;}
+}
 me={name:n};localStorage.setItem('funbook_user',JSON.stringify(me));
 let ex=getExtra(n);ex.lang=lang;profileExtra[n]=ex;saveExtra();markOnline();playSound('pop');initApp();
-}catch(e){showToast('Login error: '+e.message);console.log(e)}
+}catch(e){
+console.log('login error',e);
+showToast('Login error: '+e.message+' — Entering with local login...');
+me={name:n};localStorage.setItem('funbook_user',JSON.stringify(me));markOnline();initApp();
+}
 }
 function markOnline(){if(!me)return;onlineUsers[me.name]=Date.now();try{localStorage.setItem('funbook_online',JSON.stringify(onlineUsers))}catch(e){}}
 setInterval(()=>{try{let o=JSON.parse(localStorage.getItem('funbook_online')||'{}');onlineUsers={...o};if(me)markOnline()}catch(e){}},15000);
@@ -414,7 +430,7 @@ function toggleStoryMusic(u){if(!storyMusicAudio){storyMusicAudio=new Audio(u);s
 async function deleteStory(id,e){if(e)e.stopPropagation();if(!confirm('Delete story?'))return;stopStoryMusic();await sb.from('stories').delete().eq('id',id);loadStories()}
 function likeStory(){playPop('❤️');showToast('Liked story!')}
 function replyStory(){let inp=document.getElementById('storyReplyInput');let t=inp.value.trim();if(!t)return;let s=storyList[currentStoryIndex];if(s)sendMsgTo(s.author,'Replied to your story: '+t);inp.value='';showToast('Reply sent!')}
-async function loadStories(){let {data}=await sb.from('stories').select('*').order('created_at',{ascending:false});let now=Date.now();let valid=(data||[]).filter(s=>(now-new Date(s.created_at).getTime())/1000/3600<24);let exp=(data||[]).filter(s=>(now-new Date(s.created_at).getTime())/1000/3600>=24);for(let s of exp)await sb.from('stories').delete().eq('id',s.id);storyList=valid;let myPic=getExtra(me?me.name:'').pic;let myHTML=myPic?`<img src="${myPic}"><div class="overlay"></div>`:`<div style="position:absolute;inset:0;background:linear-gradient(180deg,#a78bfa,#1877f2)"></div>`;let createHTML=`<div class="story-card" onclick="openGalleryStory()">${myHTML}<div class="story-create-btn">+</div><div class="story-name">Create story</div></div>`;if(!valid.length){document.getElementById('storiesRow').innerHTML=createHTML+`<div style="min-width:180px;display:flex;align-items:center;color:#65676b;font-size:13px">No stories yet. Be first!</div>`;return}document.getElementById('storiesRow').innerHTML=createHTML+valid.map((s,i)=>{let left=hoursLeft(s.created_at);let lt=left>=1?Math.floor(left)+'h':Math.max(1,Math.floor(left*60))+'m';let inner=isVideo(s.image)?`<video src="${s.image}" muted playsinline preload="metadata"></video>`:`<img src="${s.image}" loading="lazy">`;let ex=getExtra(s.author);let picHTML=ex.pic?`<div class="story-avatar"><img src="${ex.pic}"></div>`:`<div class="story-avatar">${esc(s.author.slice(0,2).toUpperCase())}</div>`;let delBtn=s.author===me.name?`<button onclick="deleteStory(${s.id},event)" style="position:absolute;top:2px;right:2px;background:red;color:#fff;border:none;width:22px;height:22px;border-radius:50%;z-index:5;cursor:pointer">✕</button>`:'';let parsed=parseMusic(s.text);let badge=parsed.musicUrl?`<div class="story-music">🎵 ${esc(parsed.musicName)}</div>`:'';return `<div class="story-card" onclick="openStoryViewer(${i})">${inner}<div class="overlay"></div>${picHTML}${delBtn}<div class="story-time">${lt}</div>${badge}<div class="story-name">${esc(s.author)}<br><span style="font-weight:400;font-size:12px">${esc(parsed.text||'')}</span></div></div>`}).join('async function goLive(){switchView('live');let title=document.getElementById('liveTitle').value.trim()||me.name+' is Live!';try{liveStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});document.getElementById('livePreview').srcObject=liveStream;document.getElementById('livePreviewWrap').style.display='block';currentLive={author:me.name,title:title,started:Date.now()};localStorage.setItem('funbook_live',JSON.stringify({author:me.name,title:title,started:Date.now()}));await sb.from('posts').insert({author_name:me.name,content:'🔴 LIVE NOW: '+title+' — Join my Live! Tap Live tab to watch.',image:null,likes:0});loadLive();showToast('You are LIVE! 🔴 Your friends can see you now')}catch(e){showToast('Allow camera/mic to go Live: '+e.message)}}
+async function loadStories(){let {data}=await sb.from('stories').select('*').order('created_at',{ascending:false});let now=Date.now();let valid=(data||[]).filter(s=>(now-new Date(s.created_at).getTime())/1000/3600<24);let exp=(data||[]).filter(s=>(now-new Date(s.created_at).getTime())/1000/3600>=24);for(let s of exp)await sb.from('stories').delete().eq('id',s.id);storyList=valid;let myPic=getExtra(me?me.name:'').pic;let myHTML=myPic?`<img src="${myPic}"><div class="overlay"></div>`:`<div style="position:absolute;inset:0;background:linear-gradient(180deg,#a78bfa,#1877f2)"></div>`;let createHTML=`<div class="story-card" onclick="openGalleryStory()">${myHTML}<div class="story-create-btn">+</div><div class="story-name">Create story</div></div>`;if(!valid.length){document.getElementById('storiesRow').innerHTML=createHTML+`<div style="min-width:180px;display:flex;align-items:center;color:#65676b;font-size:13px">No stories yet. Be first!</div>`;return}document.getElementById('storiesRow').innerHTML=createHTML+valid.map((s,i)=>{let left=hoursLeft(s.created_at);let lt=left>=1?Math.floor(left)+'h':Math.max(1,Math.floor(left*60))+'m';let inner=isVideo(s.image)?`<video src="${s.image}" muted playsinline preload="metadata"></video>`:`<img src="${s.image}" loading="lazy">`;let ex=getExtra(s.author);let picHTML=ex.pic?`<div class="story-avatar"><img src="${ex.pic}"></div>`:`<div class="story-avatar">${esc(s.author.slice(0,2).toUpperCase())}</div>`;let delBtn=s.author===me.name?`<button onclick="deleteStory(${s.id},event)" style="position:absolute;top:2px;right:2px;background:red;color:#fff;border:none;width:22px;height:22px;border-radius:50%;z-index:5;cursor:pointer">✕</button>`:'';let parsed=parseMusic(s.text);let badge=parsed.musicUrl?`<div class="story-music">🎵 ${esc(parsed.musicName)}</div>`:'';return `<div class="story-card" onclick="openStoryViewer(${i})">${inner}<div class="overlay"></div>${picHTML}${delBtn}<div class="story-time">${lt}</div>${badge}<div class="story-name">${esc(s.author)}<br><span style="font-weight:400;font-size:12px">${esc(parsed.text||'')}</span></div></div>`}).join('')}async function goLive(){switchView('live');let title=document.getElementById('liveTitle').value.trim()||me.name+' is Live!';try{liveStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});document.getElementById('livePreview').srcObject=liveStream;document.getElementById('livePreviewWrap').style.display='block';currentLive={author:me.name,title:title,started:Date.now()};localStorage.setItem('funbook_live',JSON.stringify({author:me.name,title:title,started:Date.now()}));await sb.from('posts').insert({author_name:me.name,content:'🔴 LIVE NOW: '+title+' — Join my Live! Tap Live tab to watch.',image:null,likes:0});loadLive();showToast('You are LIVE! 🔴 Your friends can see you now')}catch(e){showToast('Allow camera/mic to go Live: '+e.message)}}
 async function stopLive(){if(liveStream)liveStream.getTracks().forEach(t=>t.stop());liveStream=null;currentLive=null;localStorage.removeItem('funbook_live');document.getElementById('livePreviewWrap').style.display='none';showToast('Live ended');loadLive()}
 function joinLive(){switchView('live');showToast('Joining live...')}
 function confirmJoinLive(){closeModal('liveJoinModal');switchView('live');showToast('You joined the Live! 👀')}
