@@ -1,109 +1,244 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Funbook — Connect. Share. Belong.</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#f0f2f5;color:#111;padding-bottom:70px}
-button{cursor:pointer}
-.hidden{display:none!important}
-.topbar{background:#fff;padding:10px 12px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.logo{font-weight:900;font-size:22px;color:#1877f2}
-.searchBox{flex:1}
-.searchBox input{width:100%;padding:9px 12px;border-radius:20px;border:1px solid #ddd;background:#f0f2f5}
-.avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#ddd}
-.avatar.lg{width:56px;height:56px}
-.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:8px 0 10px;box-shadow:0 -1px 5px rgba(0,0,0,.1);z-index:30}
-.bottomnav button{border:0;background:none;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#555}
-.bottomnav button.active{color:#1877f2;font-weight:700}
-.container{max-width:640px;margin:0 auto;padding:10px}
-.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.flex{display:flex;gap:10px;align-items:center}
-.btn{border:0;border-radius:20px;padding:8px 14px;font-weight:700;background:#1877f2;color:#fff}
-.btn.grey{background:#e4e6eb;color:#111}
-.btn.red{background:#e41e3f;color:#fff}
-.btn.green{background:#42b72a;color:#fff}
-input,textarea,select{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;background:#fff;font-size:15px}
-.post-media,.reel-media{width:100%;max-height:420px;object-fit:cover;border-radius:10px;margin-top:8px;background:#000}
-.story-row{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
-.story{width:90px;height:140px;border-radius:12px;overflow:hidden;position:relative;flex-shrink:0;background:#ddd;cursor:pointer}
-.story img,.story video{width:100%;height:100%;object-fit:cover}
-.story span{position:absolute;bottom:6px;left:6px;right:6px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:14px}
-.modal.open{display:flex}
-.modal-box{background:#fff;width:100%;max-width:440px;border-radius:14px;padding:16px;max-height:92vh;overflow:auto}
-.small{font-size:12px;color:#666}
-#callBox{position:fixed;inset:0;background:#111;color:#fff;z-index:200;display:none;flex-direction:column}
-#callBox video{width:100%;background:#000}
-#localVideo{height:160px}
-#remoteVideo{flex:1;min-height:300px}
-#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;z-index:300;display:none}
-</style>
-</head>
-<body>
-
-<!-- LOGIN -->
-<div id="authPage" class="container" style="padding-top:40px">
-<div class="card" style="text-align:center">
-<div class="logo" style="font-size:32px">Funbook</div>
-<p class="small" style="margin:8px 0 14px">Connect. Share. Belong.</p>
-<input id="authName" placeholder="Your name">
-<input id="authPass" type="password" placeholder="Password" style="margin-top:8px">
-<button class="btn" style="width:100%;margin-top:10px" onclick="doAuth()">Login / Sign Up</button>
-<p class="small" style="margin-top:8px">New name = new account. Same name + same password = login.</p>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Funbook — Complete Social App</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-dark: #0d1015;
+      --card-dark: #181c24;
+      --card-hover: #222733;
+      --border-dark: #2c3342;
+      --text-main: #f0f2f5;
+      --text-muted: #9aa4b2;
+      --primary: #1877f2;
+      --primary-hover: #166fe5;
+      --accent: #31a24c;
+      --danger: #e41e3f;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg-dark); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+    #launcherScreen { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at 50% 25%, #1d2636 0%, #090b0f 75%); display: flex; flex-direction: column; justify-content: space-between; padding: 36px 22px 24px; transition: opacity 0.3s ease, transform 0.3s ease; }
+    #launcherScreen.hidden { opacity: 0; pointer-events: none; transform: scale(1.04); }
+    .launcher-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 14px; max-width: 420px; width: 100%; margin: 0 auto; }
+    .app-icon-btn { background: none; border: none; color: var(--text-main); display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; position: relative; }
+    .app-icon-btn:active { transform: scale(0.92); }
+    .icon-box { width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; box-shadow: 0 6px 16px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.12); }
+    .badge-pill { position: absolute; top: -5px; right: 6px; background: #ff5722; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 999px; border: 2px solid #0d1015; }
+    .app-label { font-size: 12px; color: #d0d7e2; }
+    .launcher-bottom { max-width: 420px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .launcher-search { background: rgba(30, 35, 45, 0.88); border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; color: var(--text-muted); font-size: 14px; }
+    .launcher-dock { display: flex; justify-content: space-around; padding-top: 6px; }
+    header.navbar { position: sticky; top: 0; z-index: 100; background: var(--card-dark); border-bottom: 1px solid var(--border-dark); height: 60px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-left { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .search-box { background: #242936; border-radius: 999px; padding: 8px 14px; display: flex; align-items: center; gap: 8px; }
+    .search-box input { background: transparent; border: none; outline: none; color: var(--text-main); font-size: 14px; width: 180px; }
+    .nav-center { display: flex; gap: 8px; height: 100%; }
+    .nav-tab { background: none; border: none; color: var(--text-muted); padding: 0 24px; font-size: 15px; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; }
+    .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .nav-right { display: flex; align-items: center; gap: 10px; position: relative; }
+    .icon-circle { width: 40px; height: 40px; border-radius: 50%; background: #262c3a; border: none; color: var(--text-main); font-size: 18px; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; }
+    .icon-circle:hover { background: #32394a; }
+    .notif-dot { position: absolute; top: -2px; right: -2px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 999px; }
+    .app-container { max-width: 1260px; margin: 0 auto; padding: 20px 16px; display: grid; grid-template-columns: 260px minmax(0, 620px) 280px; gap: 24px; justify-content: center; }
+    @media (max-width: 1080px) { .app-container { grid-template-columns: minmax(0, 620px) 280px; } .left-sidebar { display: none; } }
+    @media (max-width: 820px) { .app-container { grid-template-columns: 1fr; } .right-sidebar { display: none; } .nav-center { display: none; } .search-box input { width: 110px; } }
+    .sidebar-card { background: var(--card-dark); border: 1px solid var(--border-dark); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+    .sidebar-title { font-size: 15px; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .menu-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
+    .menu-item:hover, .menu-item.active { background: var(--card-hover); }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #1877f2, #00c6ff); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; overflow: hidden; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .stories-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
+    .story-card { min-width: 112px; height: 185px; border-radius: 12px; background: linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.85)), #252c3b; border: 1px solid var(--border-dark); padding: 10px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; position: relative; overflow: hidden; }
+    .story-ring { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--primary); background: #181c24; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+    .story-name { font-size: 12px; font-weight: 600; line-height: 1.2; }
+    .card { background: var(--card-dark); border: 1px solid var(--border-dark); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+    .composer-top { display: flex; gap: 10px; margin-bottom: 12px; }
+    .composer-input { flex: 1; background: #242936; border: 1px solid transparent; border-radius: 20px; padding: 10px 16px; color: var(--text-main); font-size: 15px; outline: none; resize: none; }
+    .composer-input:focus { border-color: var(--primary); }
+    .composer-extras { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .composer-extras input, .composer-extras select { background: #242936; border: 1px solid var(--border-dark); color: var(--text-main); padding: 6px 10px; border-radius: 8px; font-size: 13px; outline: none; }
+    .composer-actions { border-top: 1px solid var(--border-dark); padding-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .btn { border: none; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost { background: #262c3a; color: var(--text-main); }
+    .btn-ghost:hover { background: #32394a; }
+    .post-media { width: 100%; border-radius: 10px; margin-top: 10px; max-height: 420px; object-fit: cover; }
+    .small { font-size: 12px; color: var(--text-muted); }
+    .hidden { display: none !important; }
+    #toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #fff; color: #000; padding: 10px 16px; border-radius: 20px; display: none; z-index: 99999; font-weight: 700; }
+    #callBox { position: fixed; inset: 0; background: #000; z-index: 99998; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    #remoteVideo { width: 100%; max-height: 60vh; background: #222; }
+    #localVideo { width: 120px; height: 160px; border: 2px solid #fff; border-radius: 10px; background: #333; }
+    .bottomnav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-dark); display: none; z-index: 200; border-top: 1px solid var(--border-dark); }
+    @media (max-width: 820px) { .bottomnav { display: flex; } }
+    .bottomnav button { flex: 1; padding: 10px 2px; border: 0; background: none; color: var(--text-muted); font-size: 11px; }
+    .bottomnav button.active { color: var(--primary); }
+    input, textarea, select { color-scheme: dark; }
+  </style>
+</head><body>
+<!-- LAUNCHER / HOME SCREEN -->
+<div id="launcherScreen">
+  <div style="text-align:center;padding-top:10px">
+    <div style="font-size:32px;font-weight:900">Funbook</div>
+    <div class="small">Tap any app to open</div>
+  </div>
+  <div class="launcher-grid">
+    <button class="app-icon-btn" onclick="openApp('feed')"><span class="icon-box" style="background:#1877f2">f</span><span class="app-label">Funbook</span></button>
+    <button class="app-icon-btn" onclick="openApp('messages')"><span class="icon-box" style="background:#00a400">💬</span><span class="app-label">Chat</span><span class="badge-pill" id="launcherChatBadge" style="display:none">1</span></button>
+    <button class="app-icon-btn" onclick="openApp('reels')"><span class="icon-box" style="background:#e1306c">🎬</span><span class="app-label">Reels</span></button>
+    <button class="app-icon-btn" onclick="openApp('market')"><span class="icon-box" style="background:#ff9800">🛒</span><span class="app-label">Market</span></button>
+    <button class="app-icon-btn" onclick="openApp('stories')"><span class="icon-box" style="background:#9c27b0">📖</span><span class="app-label">Stories</span></button>
+    <button class="app-icon-btn" onclick="openApp('live')"><span class="icon-box" style="background:#e41e3f">📺</span><span class="app-label">Live</span></button>
+    <button class="app-icon-btn" onclick="openApp('notif')"><span class="icon-box" style="background:#ffb300">🔔</span><span class="app-label">Notif</span><span class="badge-pill" id="launcherNotifBadge" style="display:none">1</span></button>
+    <button class="app-icon-btn" onclick="openApp('settings')"><span class="icon-box" style="background:#607d8b">⚙️</span><span class="app-label">Settings</span></button>
+  </div>
+  <div class="launcher-bottom">
+    <div class="launcher-search"><span>🔍 Search Funbook...</span><span>🎤</span></div>
+    <div class="launcher-dock">
+      <button class="app-icon-btn" onclick="openApp('feed')"><span class="icon-box" style="background:#1877f2">f</span></button>
+      <button class="app-icon-btn" onclick="openApp('messages')"><span class="icon-box" style="background:#00a400">💬</span></button>
+      <button class="app-icon-btn" onclick="openApp('reels')"><span class="icon-box" style="background:#e1306c">🎬</span></button>
+      <button class="app-icon-btn" onclick="openApp('settings')"><span class="icon-box" style="background:#607d8b">⚙️</span></button>
+    </div>
+  </div>
 </div>
+
+<div id="toast"></div>
+<div id="callBox"><h2 id="callStatus">Calling...</h2><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video><button class="btn btn-primary" style="background:var(--danger)" onclick="endCall()">End Call</button></div>
+
+<!-- TOP NAVBAR -->
+<header class="navbar">
+  <div class="nav-left">
+    <div class="brand-logo" onclick="showLauncher()">f</div>
+    <div class="search-box">🔍 <input id="searchInput" placeholder="Search people..." oninput="searchPeople(this.value)"></div>
+  </div>
+  <div class="nav-center">
+    <button class="nav-tab active" id="tab-feed" onclick="showView('feed')">Feed</button>
+    <button class="nav-tab" id="tab-reels" onclick="showView('reels')">Reels</button>
+    <button class="nav-tab" id="tab-market" onclick="showView('market')">Market</button>
+    <button class="nav-tab" id="tab-messages" onclick="showView('messages')">Chat</button>
+  </div>
+  <div class="nav-right">
+    <button class="icon-circle" onclick="showView('notif')">🔔<span class="notif-dot" id="notifDot" style="display:none">1</span></button>
+    <button class="icon-circle" onclick="openProfile()">👤</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="app-container">
+  <!-- LEFT -->
+  <div class="left-sidebar">
+    <div class="sidebar-card">
+      <div class="menu-item active" onclick="showView('feed')">🏠 <span>Feed</span></div>
+      <div class="menu-item" onclick="showView('stories')">📖 <span>Stories</span></div>
+      <div class="menu-item" onclick="showView('reels')">🎬 <span>Reels</span></div>
+      <div class="menu-item" onclick="showView('market')">🛒 <span>Marketplace</span></div>
+      <div class="menu-item" onclick="showView('messages')">💬 <span>Messages</span></div>
+      <div class="menu-item" onclick="showView('live')">📺 <span>Live</span></div>
+      <div class="menu-item" onclick="showView('settings')">⚙️ <span>Settings</span></div>
+    </div>
+    <div class="sidebar-card">
+      <div class="sidebar-title">Your Shortcuts</div>
+      <div class="menu-item" onclick="showView('profile')">👤 <span id="leftMyName">My Profile</span></div>
+      <div class="menu-item" onclick="showView('market')">🛍️ <span>Sell Something</span></div>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div>
+    <!-- LOGIN -->
+    <div id="view-login" class="card">
+      <h2>Login to Funbook</h2>
+      <p class="small" style="margin:8px 0">Use same name + password next time. Use different name on 2nd phone to test chat/call.</p>
+      <input id="loginName" class="composer-input" style="border-radius:10px;margin:5px 0" placeholder="Your name e.g Emeka">
+      <input id="loginPass" type="password" class="composer-input" style="border-radius:10px;margin:5px 0" placeholder="Password">
+      <input id="loginAvatar" class="composer-input" style="border-radius:10px;margin:5px 0" placeholder="Your photo link (optional)">
+      <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="doLogin()">Login / Create Account</button>
+    </div>
+
+    <!-- FEED -->
+    <div id="view-feed" class="hidden">
+      <div class="stories-row" id="storiesRow"></div>
+      <div class="card">
+        <div class="composer-top"><div id="myAvatarBox"></div><textarea id="postText" class="composer-input" rows="1" placeholder="What's on your mind?"></textarea></div>
+        <div class="composer-extras"><input id="postMedia" placeholder="Photo / Video link (optional)" style="flex:1"></div>
+        <div class="composer-actions"><span class="small">📷 Photo • 🎥 Video</span><button class="btn btn-primary" onclick="createPost()">Post</button></div>
+      </div>
+      <div id="feed"></div>
+    </div>
+
+    <!-- STORIES -->
+    <div id="view-stories" class="hidden">
+      <div class="card"><input id="storyText" class="composer-input" style="border-radius:10px" placeholder="Story text"><input id="storyMedia" class="composer-input" style="border-radius:10px;margin-top:6px" placeholder="Story photo link"><button class="btn btn-primary" style="margin-top:8px" onclick="createStory()">Post Story</button></div>
+      <div id="stories"></div>
+    </div>
+
+    <!-- REELS -->
+    <div id="view-reels" class="hidden">
+      <div class="card"><input id="reelText" class="composer-input" style="border-radius:10px" placeholder="Reel caption"><input id="reelMedia" class="composer-input" style="border-radius:10px;margin-top:6px" placeholder="Video link .mp4"><button class="btn btn-primary" style="margin-top:8px" onclick="createReel()">Post Reel</button></div>
+      <div id="reels"></div>
+    </div>
+
+    <!-- MARKET -->
+    <div id="view-market" class="hidden">
+      <div class="card"><input id="mTitle" class="composer-input" style="border-radius:10px" placeholder="Item name"><input id="mPrice" class="composer-input" style="border-radius:10px;margin-top:6px" placeholder="Price"><input id="mImg" class="composer-input" style="border-radius:10px;margin-top:6px" placeholder="Photo link"><button class="btn btn-primary" style="margin-top:8px" onclick="createMarket()">Post for Sale</button></div>
+      <div id="market"></div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div id="view-messages" class="hidden">
+      <div class="card"><input id="chatTo" class="composer-input" style="border-radius:10px" placeholder="Chat with who? type name"><div id="chatList" style="margin:10px 0"></div><input id="chatMsg" class="composer-input" style="border-radius:10px" placeholder="Type message..."><button class="btn btn-primary" style="margin-top:8px;width:100%" onclick="sendMsg()">Send</button></div>
+    </div>
+
+    <!-- LIVE -->
+    <div id="view-live" class="hidden"><div class="card"><h3>Live</h3><p class="small" style="margin:6px 0">Go live, others go join.</p><button class="btn btn-primary" onclick="startLive()">Go Live</button><div id="liveList" style="margin-top:10px"></div></div></div>
+
+    <!-- NOTIF -->
+    <div id="view-notif" class="hidden"><div class="card"><h3>Notifications</h3><div id="notifList" style="margin-top:10px"></div></div></div>
+
+    <!-- SETTINGS -->
+    <div id="view-settings" class="hidden"><div class="card"><h3>Settings</h3><input id="editBio" class="composer-input" style="border-radius:10px;margin-top:8px" placeholder="Your bio"><button class="btn btn-primary" style="margin-top:8px" onclick="saveBio()">Save Bio</button><br><br><button class="btn btn-ghost" onclick="logout()">Logout</button></div></div>
+
+    <!-- PROFILE -->
+    <div id="view-profile" class="hidden"><div class="card" id="profileBox"></div></div>
+
+    <div id="searchResults"></div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-sidebar">
+    <div class="sidebar-card"><div class="sidebar-title">Contacts <span>•••</span></div><div id="contactsList"><div class="small">Login to see contacts</div></div></div>
+    <div class="sidebar-card"><div class="sidebar-title">Marketplace Picks</div><div id="marketPicks"><div class="small">No items yet</div></div></div>
+  </div>
 </div>
 
-<!-- APP -->
-<div id="mainApp" class="hidden">
-<div class="topbar">
-<div class="logo">Funbook</div>
-<div class="searchBox"><input id="searchInput" placeholder="Search people..." oninput="handleSearch(this.value)"></div>
-<div class="flex"><img id="myAvatarTop" class="avatar" onclick="openProfile()"><b id="myNameTop"></b></div>
-</div>
-<div id="searchResults" class="container"></div>
-
-<div class="container">
-<div id="view-feed">
-<div class="card"><div class="flex"><img id="composerAvatar" class="avatar lg"><input id="postText" placeholder="What's on your mind?"></div>
-<input id="postMedia" placeholder="Image / Video link (optional)" style="margin-top:8px">
-<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="createPost()">Post</button><button class="btn grey" onclick="showView('stories')">Stories</button></div></div>
-<div class="story-row" id="stories"></div>
-<div id="feed"></div>
-</div>
-
-<div id="view-stories" class="hidden"><div class="card"><h3>Stories</h3><input id="storyMedia" placeholder="Story image/video link"><button class="btn" style="margin-top:8px" onclick="addStory()">Add Story</button></div><div id="storiesFull"></div></div>
-<div id="view-reels" class="hidden"><div class="card"><h3>Reels</h3><input id="reelMedia" placeholder="Reel video link"><input id="reelCaption" placeholder="Caption" style="margin-top:8px"><button class="btn" style="margin-top:8px" onclick="addReel()">Post Reel</button></div><div id="reelsList"></div></div>
-<div id="view-market" class="hidden"><div class="card"><h3>Marketplace</h3><input id="mTitle" placeholder="Title"><input id="mPrice" placeholder="Price" style="margin-top:8px"><input id="mDesc" placeholder="Description" style="margin-top:8px"><input id="mImage" placeholder="Image link" style="margin-top:8px"><button class="btn" style="margin-top:8px" onclick="addMarket()">List Item</button></div><div id="marketList"></div></div>
-<div id="view-messages" class="hidden"><div class="card"><h3>Messages</h3><input id="msgTo" placeholder="To: name"><textarea id="msgText" placeholder="Message..."></textarea><div style="display:flex;gap:8px"><button class="btn" onclick="sendMsg()">Send</button><button class="btn grey" onclick="startCall('audio')">📞 Audio</button><button class="btn grey" onclick="startCall('video')">🎥 Video</button></div></div><div id="friendsChatList"></div><div id="chatBox"></div><div id="msgList"></div></div>
-<div id="view-live" class="hidden"><div class="card"><h3>Live</h3><input id="liveTitle" placeholder="Live title"><button class="btn" style="margin-top:8px" onclick="goLive()">Go Live</button><button class="btn red" style="margin-top:8px" onclick="stopLive()">Stop Live</button></div><div id="liveList"></div><div id="liveChatBox"></div><input id="liveChatInput" placeholder="Live chat..."><button class="btn" onclick="sendLiveChat()">Send</button></div>
-<div id="view-notif" class="hidden"><div class="card"><h3>Notifications</h3><div id="notifList"></div></div></div>
-<div id="view-settings" class="hidden"><div class="card"><h3>Settings</h3><input id="setAvatar" placeholder="Avatar link"><input id="setCover" placeholder="Cover link" style="margin-top:8px"><button class="btn" style="margin-top:8px" onclick="saveSettings()">Save</button><button class="btn red" style="margin-top:8px" onclick="logout()">Logout</button></div></div>
-</div>
-
-<div id="profileModal" class="modal"><div class="modal-box"><img id="profileCover" style="width:100%;height:120px;object-fit:cover;border-radius:10px;background:#ddd"><img id="profileAvatar" class="avatar lg" style="margin-top:-30px;border:3px solid #fff"><h3 id="profileName"></h3><p id="profileBio" class="small"></p><input id="editBio" placeholder="Bio"><button class="btn" onclick="saveProfile()">Save Profile</button><button class="btn grey" onclick="closeModal('profileModal')" style="margin-top:8px">Close</button></div></div>
-
-<div id="callModal" class="modal"><div class="modal-box" style="text-align:center"><div id="callAvatar"></div><h3 id="callFrom">Incoming Call</h3><p id="callType" class="small"></p><div style="display:flex;gap:10px;margin-top:12px"><button class="btn green" onclick="acceptCall()">Accept</button><button class="btn red" onclick="declineCall()">Decline</button></div></div></div>
-
-<div id="callBox"><video id="localVideo" autoplay muted playsinline></video><video id="remoteVideo" autoplay playsinline></video><audio id="remoteAudio" autoplay></audio><div style="padding:12px;text-align:center"><h3 id="callWith"></h3><p id="callTimer">00:00</p><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="btn grey" onclick="toggleMute()">Mute</button><button class="btn grey" onclick="toggleVideo()">Video Off</button><button class="btn red" onclick="endCall()">End Call</button></div></div></div>
-
-<div id="chatPopup" class="modal"><div class="modal-box"><h3 id="chatPopupTitle"></h3><input id="chatPopupInput" placeholder="Message..."><button class="btn" onclick="sendChatPopup()">Send</button><button class="btn grey" onclick="closeChatPopup()">Close</button></div></div>
-</div>
-
+<!-- BOTTOM NAV FOR PHONE -->
 <div class="bottomnav">
-<button onclick="showView('feed')" id="nav-feed" class="active">🏠<span>Feed</span></button>
-<button onclick="showView('reels')">🎬<span>Reels</span></button>
-<button onclick="showView('market')">🛒<span>Market</span></button>
-<button onclick="showView('messages')">💬<span>Messages</span></button>
-<button onclick="showView('live')">📺<span>Live</span></button>
-<button onclick="showView('notif')">🔔<span>Notif</span></button>
-<button onclick="showView('settings')">⚙️<span>Settings</span></button>
+  <button id="nav-feed" class="active" onclick="showView('feed')">🏠<br>Feed</button>
+  <button id="nav-reels" onclick="showView('reels')">🎬<br>Reels</button>
+  <button id="nav-market" onclick="showView('market')">🛒<br>Market</button>
+  <button id="nav-messages" onclick="showView('messages')">💬<br>Chat</button>
+  <button id="nav-settings" onclick="showView('settings')">⚙️<br>Settings</button>
 </div>
-<div id="toast"></div><script>
-const SUPABASE_URL = "https://bqscdfkkcshiokijavlr.supabase.co";
+
+<!-- PROFILE MODAL -->
+<div id="profileModal" style="position:fixed;inset:0;background:#000a;display:none;z-index:99990;align-items:flex-end">
+  <div style="background:var(--card-dark);width:100%;border-radius:16px 16px 0 0;padding:16px;max-height:85vh;overflow:auto">
+    <button class="btn btn-ghost" onclick="closeModal('profileModal')">✕ Close</button>
+    <h2 id="profileName" style="margin-top:10px"></h2>
+    <p id="profileBio" class="small"></p>
+    <div id="profileAvatarBox" style="margin:10px 0"></div>
+    <img id="profileCover" style="width:100%;border-radius:10px;display:none">
+  </div>
+                                                                                                                                                        </div><script>
+const SUPABASE_URL = "https://bqscdfkncshiokijavlr.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxc2NkZmtrY3NoaW9raWphdmxyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNTY0NjQsImV4cCI6MjExMjczMjQ2NH0.SsRgQ8pK8Vm9CCp85DwfrGaL4JI-jvclKsTnjzqrzb0";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -113,553 +248,272 @@ let currentChatFriend = null;
 function showToast(msg){
   let t = document.getElementById('toast');
   t.innerText = msg; t.style.display = 'block';
-  setTimeout(()=> t.style.display='none', 2500);
+  setTimeout(()=> t.style.display = 'none', 2500);
+}
+function showLauncher(){ document.getElementById('launcherScreen').classList.remove('hidden'); }
+function openApp(v){
+  document.getElementById('launcherScreen').classList.add('hidden');
+  showView(v);
 }
 function showView(name){
-  ['feed','stories','reels','market','messages','live','notif','settings'].forEach(v=>{
+  const views = ['login','feed','stories','reels','market','messages','live','notif','settings','profile'];
+  views.forEach(v=>{
     let el = document.getElementById('view-'+v);
-    if(el) el.classList.toggle('hidden', v!==name);
+    if(el) el.classList.toggle('hidden', v !== name);
   });
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
   document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.remove('active'));
-  let nav = document.getElementById('nav-'+name);
-  if(nav) nav.classList.add('active');
-  if(name==='feed') loadPosts();
-  if(name==='stories') loadStories();
-  if(name==='reels') loadReels();
-  if(name==='market') loadMarket();
-  if(name==='messages') loadMessages();
-  if(name==='live') loadLive();
-  if(name==='notif') loadNotif();
+  let tab = document.getElementById('tab-'+name); if(tab) tab.classList.add('active');
+  let nav = document.getElementById('nav-'+name); if(nav) nav.classList.add('active');
+  if(name=='feed') loadPosts();
+  if(name=='stories') loadStories();
+  if(name=='reels') loadReels();
+  if(name=='market') loadMarket();
+  if(name=='messages') loadMessages();
+  if(name=='live') loadLive();
+  if(name=='notif') loadNotif();
+  if(name=='profile') loadProfile();
 }
-function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function closeModal(id){ document.getElementById(id).style.display = 'none'; }
 function openProfile(){
-  if(!me) return;
-  document.getElementById('profileModal').classList.add('open');
+  if(!me) return showToast('Login first');
+  document.getElementById('profileModal').style.display = 'flex';
   document.getElementById('profileName').innerText = me.name || '';
-  document.getElementById('profileBio').innerText = me.bio || '';
-  document.getElementById('profileAvatar').src = me.avatar || '';
-  document.getElementById('profileCover').src = me.cover || '';
-  document.getElementById('editBio').value = me.bio || '';
+  document.getElementById('profileBio').innerText = me.bio || 'No bio yet';
+  document.getElementById('profileAvatarBox').innerHTML = getAvatarHTML(me.name, me.avatar, 80);
+  let cov = document.getElementById('profileCover');
+  if(me.cover){ cov.src = me.cover; cov.style.display = 'block'; } else cov.style.display = 'none';
 }
 
-/* ===== LOGIN ===== */
-async function doAuth(){
-  let name = document.getElementById('authName').value.trim();
-  let pass = document.getElementById('authPass').value.trim();
-  if(!name || !pass) return alert('Enter name and password');
-  let {data} = await sb.from('profiles').select('*').eq('name', name).single();
-  if(data){
-    if(data.password !== pass) return alert('Wrong password for this name');
-    me = data;
-  } else {
-    let ins = await sb.from('profiles').insert([{name:name, password:pass, avatar:'', cover:'', bio:''}]).select().single();
-    if(!ins.data) return alert('Could not create account. Check profiles table in Supabase.');
-    me = ins.data;
-  }
-  localStorage.setItem('funbook_name', me.name);
-  localStorage.setItem('funbook_pass', pass);
-  enterApp();
-}
-function enterApp(){
-  document.getElementById('authPage').classList.add('hidden');
-  document.getElementById('mainApp').classList.remove('hidden');
-  document.getElementById('myNameTop').innerText = me.name || '';
-  document.getElementById('myAvatarTop').src = me.avatar || '';
-  document.getElementById('composerAvatar').src = me.avatar || '';
-  loadPosts(); loadStories(); loadReels(); loadMarket(); loadMessages(); loadLive();
-  setupCallListener();
-}
-function logout(){
-  localStorage.removeItem('funbook_name'); localStorage.removeItem('funbook_pass');
-  location.reload();
-}
-async function saveProfile(){
-  let bio = document.getElementById('editBio').value;
-  await sb.from('profiles').update({bio:bio}).eq('id', me.id);
-  me.bio = bio; closeModal('profileModal'); showToast('Profile saved');
-}
-async function saveSettings(){
-  let avatar = document.getElementById('setAvatar').value;
-  let cover = document.getElementById('setCover').value;
-  let upd = {};
-  if(avatar) upd.avatar = avatar;
-  if(cover) upd.cover = cover;
-  if(Object.keys(upd).length){
-    await sb.from('profiles').update(upd).eq('id', me.id);
-    Object.assign(me, upd);
-    document.getElementById('myAvatarTop').src = me.avatar || '';
-  }
-  showToast('Settings saved');
-}
-async function searchPeople(q){
-  let {data} = await sb.from('profiles').select('*').ilike('name', '%'+q+'%').limit(5);
-  let box = document.getElementById('searchResults');
-  box.innerHTML = '';
-  (data||[]).forEach(p=>{
-    box.innerHTML += `<div class="card flex" onclick="openChat('${p.name}')"><img class="avatar" src="${p.avatar||''}"><b>${p.name}</b><button class="btn grey">Chat</button></div>`;
-  });
-}
-function handleSearch(q){
-  let box = document.getElementById('searchResults');
-  if(!q || q.length < 2){ box.innerHTML=''; return; }
-  searchPeople(q);
+// --- FIXED HELPERS: THIS FIXES YOUR OLD BUG ---
+function getAuthor(p){ return p.author || p.user_name || p.name || p.username || p.sender || p.author_name || 'Unknown'; }
+function getAvatar(p){ return p.author_avatar || p.user_avatar || p.avatar || p.avatar_url || ''; }
+function getText(p){ return p.content || p.text || p.caption || p.message || ''; }
+function getMedia(p){ return p.media_url || p.media || p.image || p.video || ''; }
+function getAvatarHTML(author, avatar, size){
+  let s = size || 38;
+  let letter = (author || 'U').charAt(0).toUpperCase();
+  if(avatar) return `<div class="avatar" style="width:${s}px;height:${s}px"><img src="${avatar}" onerror="this.parentElement.innerHTML='${letter}'"></div>`;
+  return `<div class="avatar" style="width:${s}px;height:${s}px">${letter}</div>`;
 }
 
-/* ===== POSTS ===== */
-async function createPost(){
-  if(!me) return;
-  let text = document.getElementById('postText').value.trim();
-  let media = document.getElementById('postMedia').value.trim();
-  if(!text && !media) return alert('Write something or add link');
-  await sb.from('posts').insert([{author:me.name, content:text, media_url:media, author_avatar:me.avatar||''}]);
-  document.getElementById('postText').value=''; document.getElementById('postMedia').value='';
-  loadPosts();
+async function doLogin(){
+  let n = document.getElementById('loginName').value.trim();
+  let p = document.getElementById('loginPass').value.trim();
+  let av = document.getElementById('loginAvatar').value.trim();
+  if(!n || !p) return showToast('Put name + password');
+  me = { name: n, avatar: av, bio: '', cover: '' };
+  localStorage.setItem('fb_me', JSON.stringify(me));
+  await sb.from('profiles').upsert({ name: n, password: p, avatar: av }, { onConflict: 'name' });
+  document.getElementById('myAvatarBox').innerHTML = getAvatarHTML(n, av);
+  document.getElementById('leftMyName').innerText = n;
+  showToast('Welcome ' + n);
+  showView('feed');
+  loadStoriesRow();
+  loadContacts();
 }
+function logout(){ localStorage.removeItem('fb_me'); location.reload(); }
+async function saveBio(){
+  let b = document.getElementById('editBio').value;
+  me.bio = b;
+  localStorage.setItem('fb_me', JSON.stringify(me));
+  await sb.from('profiles').update({ bio: b }).eq('name', me.name);
+  showToast('Bio saved');
+}
+
+// --- POSTS - FIXED AUTHOR + AVATAR + VIDEO ---
 async function loadPosts(){
-  let {data} = await sb.from('posts').select('*').order('created_at',{ascending:false}).limit(30);
+  let { data } = await sb.from('posts').select('*').order('created_at', { ascending: false }).limit(30);
   let feed = document.getElementById('feed');
   feed.innerHTML = '';
-  (data||[]).forEach(p=>{
-    let media = p.media_url || '';
-    let isVideo = media.includes('.mp4') || media.includes('video');
+  (data || []).forEach(p=>{
+    let author = getAuthor(p), avatar = getAvatar(p), text = getText(p), media = getMedia(p);
     let mediaHtml = '';
     if(media){
-      if(isVideo) mediaHtml = `<video class="post-media" controls preload="none" playsinline src="${media}"></video>`;
+      if(media.includes('.mp4') || media.includes('video')) mediaHtml = `<video class="post-media" controls preload="none" playsinline src="${media}"></video>`;
       else mediaHtml = `<img class="post-media" src="${media}" loading="lazy">`;
     }
-    feed.innerHTML += `<div class="card"><div class="flex"><img class="avatar" src="${p.author_avatar||''}"><div><b>${p.author||''}</b><div class="small">${new Date(p.created_at).toLocaleString()}</div></div></div><p style="margin-top:8px">${p.content||''}</p>${mediaHtml}<div style="display:flex;gap:8px;margin-top:10px"><button class="btn grey" onclick="likePost('${p.id}')">❤️ Like</button><button class="btn grey" onclick="openChat('${p.author}')">💬 Chat</button><button class="btn grey" onclick="callUser('${p.author}','audio')">📞 Audio</button><button class="btn grey" onclick="callUser('${p.author}','video')">🎥 Video</button></div></div>`;
+    feed.innerHTML += `<div class="card"><div style="display:flex;gap:10px;align-items:center">${getAvatarHTML(author, avatar)}<div><b>${author}</b><div class="small">${new Date(p.created_at).toLocaleString()}</div></div></div><p style="margin-top:10px">${text}</p>${mediaHtml}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-ghost" onclick="openChat('${author}')">💬 Chat</button><button class="btn btn-ghost" onclick="callUser('${author}','audio')">📞 Audio</button><button class="btn btn-ghost" onclick="callUser('${author}','video')">🎥 Video</button></div></div>`;
   });
 }
-function likePost(id){ showToast('Liked ❤️'); }
+async function createPost(){
+  if(!me) return showToast('Login first');
+  let t = document.getElementById('postText').value.trim();
+  let m = document.getElementById('postMedia').value.trim();
+  if(!t && !m) return;
+  await sb.from('posts').insert({ author: me.name, author_avatar: me.avatar, content: t, media_url: m });
+  document.getElementById('postText').value = ''; document.getElementById('postMedia').value = '';
+  loadPosts();
+}
 
-/* ===== STORIES ===== */
-async function addStory(){
-  let media = document.getElementById('storyMedia').value.trim();
-  if(!media) return alert('Paste story link');
-  await sb.from('stories').insert([{author:me.name, media_url:media}]);
-  document.getElementById('storyMedia').value=''; loadStories();
+// --- STORIES ---
+async function loadStoriesRow(){
+  let { data } = await sb.from('stories').select('*').order('created_at', { ascending: false }).limit(10);
+  let el = document.getElementById('storiesRow'); if(!el) return;
+  el.innerHTML = `<div class="story-card" onclick="showView('stories')"><div class="story-ring">+</div><div class="story-name">Your Story<br>Tap to add</div></div>`;
+  (data || []).forEach(s=>{
+    let a = getAuthor(s);
+    el.innerHTML += `<div class="story-card" onclick="showView('stories')"><div class="story-ring">${a.charAt(0).toUpperCase()}</div><div class="story-name">${a}</div></div>`;
+  });
 }
 async function loadStories(){
-  let {data} = await sb.from('stories').select('*').order('created_at',{ascending:false}).limit(20);
-  let row = document.getElementById('stories');
-  let full = document.getElementById('storiesFull');
-  row.innerHTML=''; if(full) full.innerHTML='';
-  (data||[]).forEach(s=>{
-    let m = s.media_url || '';
-    let isVideo = m.includes('.mp4');
-    let inner = isVideo ? `<video src="${m}" preload="none" muted playsinline></video>` : `<img src="${m}" loading="lazy">`;
-    let html = `<div class="story" onclick="window.open('${m}','_blank')">${inner}<span>${s.author||''}</span></div>`;
-    row.innerHTML += html;
-    if(full) full.innerHTML += `<div class="card">${html}<p class="small">${new Date(s.created_at).toLocaleString()}</p></div>`;
+  let { data } = await sb.from('stories').select('*').order('created_at', { ascending: false });
+  let el = document.getElementById('stories'); el.innerHTML = '';
+  (data || []).forEach(s=>{
+    el.innerHTML += `<div class="card"><div style="display:flex;gap:10px;align-items:center">${getAvatarHTML(getAuthor(s), getAvatar(s))}<b>${getAuthor(s)}</b></div><p style="margin-top:8px">${getText(s)}</p>${getMedia(s) ? `<img class="post-media" src="${getMedia(s)}">` : ''}</div>`;
   });
 }
+async function createStory(){
+  if(!me) return showToast('Login first');
+  await sb.from('stories').insert({ author: me.name, author_avatar: me.avatar, content: document.getElementById('storyText').value, media_url: document.getElementById('storyMedia').value });
+  loadStories(); loadStoriesRow(); showToast('Story posted');
+}
 
-/* ===== REELS ===== */
-async function addReel(){
-  let media = document.getElementById('reelMedia').value.trim();
-  let caption = document.getElementById('reelCaption').value.trim();
-  if(!media) return alert('Paste reel video link');
-  await sb.from('reels').insert([{author:me.name, media_url:media, caption:caption}]);
-  document.getElementById('reelMedia').value=''; document.getElementById('reelCaption').value='';
+// --- REELS ---
+async function loadReels(){
+  let { data } = await sb.from('reels').select('*').order('created_at', { ascending: false });
+  let el = document.getElementById('reels'); el.innerHTML = '';
+  (data || []).forEach(r=>{
+    el.innerHTML += `<div class="card"><b>${getAuthor(r)}</b><p style="margin-top:6px">${getText(r)}</p>${getMedia(r) ? `<video class="post-media" controls src="${getMedia(r)}"></video>` : ''}</div>`;
+  });
+}
+async function createReel(){
+  if(!me) return showToast('Login first');
+  await sb.from('reels').insert({ author: me.name, author_avatar: me.avatar, content: document.getElementById('reelText').value, media_url: document.getElementById('reelMedia').value });
   loadReels();
 }
-async function loadReels(){
-  let {data} = await sb.from('reels').select('*').order('created_at',{ascending:false}).limit(20);
-  let box = document.getElementById('reelsList');
-  box.innerHTML='';
-  (data||[]).forEach(r=>{
-    box.innerHTML += `<div class="card"><b>${r.author||''}</b><video class="reel-media" controls preload="none" playsinline src="${r.media_url||''}"></video><p>${r.caption||''}</p><div style="display:flex;gap:8px;margin-top:8px"><button class="btn grey" onclick="callUser('${r.author}','audio')">📞 Audio</button><button class="btn grey" onclick="callUser('${r.author}','video')">🎥 Video</button></div></div>`;
-  });
-}
 
-/* ===== MARKET ===== */
-async function addMarket(){
-  let title = document.getElementById('mTitle').value;
-  let price = document.getElementById('mPrice').value;
-  let desc = document.getElementById('mDesc').value;
-  let image = document.getElementById('mImage').value;
-  if(!title) return alert('Enter title');
-  await sb.from('market').insert([{title:title, price:price, description:desc, image:image, seller:me.name}]);
-  loadMarket();
-}
+// --- MARKET ---
 async function loadMarket(){
-  let {data} = await sb.from('market').select('*').order('created_at',{ascending:false}).limit(20);
-  let box = document.getElementById('marketList');
-  box.innerHTML='';
-  (data||[]).forEach(m=>{
-    box.innerHTML += `<div class="card"><img class="post-media" src="${m.image||''}" loading="lazy"><b>${m.title||''}</b><p>${m.price||''}</p><p class="small">${m.description||''} — ${m.seller||''}</p></div>`;
+  let { data } = await sb.from('market').select('*').order('created_at', { ascending: false });
+  let el = document.getElementById('market'); el.innerHTML = '';
+  let picks = document.getElementById('marketPicks'); if(picks) picks.innerHTML = '';
+  (data || []).forEach(m=>{
+    let card = `<div class="card"><b>${m.title || getText(m)}</b> - ${m.price || ''}<br>${(m.image || m.media_url) ? `<img class="post-media" src="${m.image || m.media_url}">` : ''}<br><button class="btn btn-ghost" style="margin-top:8px" onclick="openChat('${getAuthor(m)}')">Chat Seller</button></div>`;
+    el.innerHTML += card;
+    if(picks) picks.innerHTML += `<div class="menu-item">🛍️ <span>${m.title || 'Item'} - ${m.price || ''}</span></div>`;
   });
 }
-async function loadNotif(){
-  document.getElementById('notifList').innerHTML = '<p class="small">No new notifications</p>';
-}
-</script><script>
-/* ===== MESSAGES — Calls no go show as chat ===== */
-function isCallMessage(txt){
-  return txt && txt.startsWith('[CALL:');
-}
-async function sendMsg(){
+async function createMarket(){
+  if(!me) return showToast('Login first');
+  await sb.from('market').insert({ author: me.name, title: document.getElementById('mTitle').value, price: document.getElementById('mPrice').value, image: document.getElementById('mImg').value });
+  loadMarket();
+}// --- MESSAGES / CHAT ---
+async function loadMessages(){
   if(!me) return;
-  let to = document.getElementById('msgTo').value.trim() || currentChatFriend;
-  let text = document.getElementById('msgText').value.trim();
-  if(!to) return alert('Who you wan message? Type name');
-  if(!text) return alert('Type message');
-  await sb.from('messages').insert([{sender:me.name, receiver:to, message:text}]);
-  document.getElementById('msgText').value='';
-  currentChatFriend = to;
-  loadMessages();
+  let { data } = await sb.from('messages').select('*').order('created_at', { ascending: false }).limit(50);
+  let el = document.getElementById('chatList'); el.innerHTML = '';
+  (data || []).filter(m => m.sender == me.name || m.receiver == me.name).forEach(m=>{
+    el.innerHTML += `<div class="small" style="margin:6px 0"><b>${m.sender} → ${m.receiver}:</b> ${m.content || m.message || ''}</div>`;
+  });
 }
 function openChat(name){
   currentChatFriend = name;
-  document.getElementById('msgTo').value = name;
+  document.getElementById('chatTo').value = name;
   showView('messages');
   loadMessages();
-  showToast('Chatting with '+name);
 }
-async function loadMessages(){
-  let {data} = await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(40);
-  let box = document.getElementById('msgList');
-  let friendsBox = document.getElementById('friendsChatList');
-  let chatBox = document.getElementById('chatBox');
-  if(!box) return;
-  box.innerHTML=''; if(friendsBox) friendsBox.innerHTML=''; if(chatBox) chatBox.innerHTML='';
-
-  // Hide all [CALL: messages — calls no go dirty chat
-  let clean = (data||[]).filter(m => !isCallMessage(m.message));
-  let seenFriends = new Set();
-
-  clean.forEach(m=>{
-    let from = m.sender || '';
-    let to = m.receiver || '';
-    let text = m.message || '';
-    let other = from === me.name ? to : from;
-    if(other && !seenFriends.has(other) && other !== me.name){
-      seenFriends.add(other);
-      if(friendsBox) friendsBox.innerHTML += `<div class="card flex" onclick="openChat('${other}')"><b>${other}</b><span class="small">Tap to chat</span></div>`;
-    }
-    box.innerHTML += `<div class="card"><div class="flex"><b>${from}</b><span class="small">→ ${to} • ${new Date(m.created_at).toLocaleString()}</span></div><p style="margin-top:6px">${text}</p><div style="display:flex;gap:8px;margin-top:8px"><button class="btn grey" onclick="openChat('${other}')">💬 Reply</button><button class="btn grey" onclick="callUser('${other}','audio')">📞 Audio</button><button class="btn grey" onclick="callUser('${other}','video')">🎥 Video</button></div></div>`;
-  });
-  if(chatBox && currentChatFriend){
-    let mine = clean.filter(m => ((m.sender===me.name && m.receiver===currentChatFriend) || (m.sender===currentChatFriend && m.receiver===me.name)));
-    chatBox.innerHTML = `<div class="card"><h3>Chat with ${currentChatFriend}</h3>` + mine.reverse().map(m=>`<p><b>${m.sender}:</b> ${m.message||''}</p>`).join('') + `</div>`;
-  }
-}
-function openChatPopup(name){
-  currentChatFriend = name;
-  document.getElementById('chatPopupTitle').innerText = 'Chat with '+name;
-  document.getElementById('chatPopup').classList.add('open');
-}
-function closeChatPopup(){ document.getElementById('chatPopup').classList.remove('open'); }
-async function sendChatPopup(){
-  let text = document.getElementById('chatPopupInput').value.trim();
-  if(!text || !currentChatFriend) return;
-  await sb.from('messages').insert([{sender:me.name, receiver:currentChatFriend, message:text}]);
-  document.getElementById('chatPopupInput').value='';
-  closeChatPopup(); loadMessages();
+async function sendMsg(){
+  if(!me) return showToast('Login first');
+  let to = document.getElementById('chatTo').value.trim() || currentChatFriend;
+  let msg = document.getElementById('chatMsg').value.trim();
+  if(!to || !msg) return showToast('Put person + message');
+  await sb.from('messages').insert({ sender: me.name, receiver: to, content: msg });
+  document.getElementById('chatMsg').value = '';
+  loadMessages();
 }
 
-/* ===== LIVE ===== */
-async function goLive(){
-  if(!me) return;
-  let title = document.getElementById('liveTitle').value || (me.name + ' is live');
-  await sb.from('live').insert([{author:me.name, title:title, is_live:true}]);
-  showToast('You are LIVE now!');
-  loadLive();
-}
-async function stopLive(){
-  await sb.from('live').update({is_live:false}).eq('author', me.name).eq('is_live', true);
-  showToast('Live ended'); loadLive();
-}
+// --- LIVE ---
 async function loadLive(){
-  let {data} = await sb.from('live').select('*').eq('is_live', true).order('created_at',{ascending:false}).limit(20);
-  let box = document.getElementById('liveList');
-  box.innerHTML = (data||[]).length ? '' : '<p class="small">No one is live now</p>';
-  (data||[]).forEach(l=>{
-    box.innerHTML += `<div class="card"><b>${l.author} is LIVE</b><p class="small">${l.title||''}</p><button class="btn red" style="margin-top:8px" onclick="joinLive('${l.author}')">Join Live</button></div>`;
+  let { data } = await sb.from('live').select('*').order('created_at', { ascending: false });
+  let el = document.getElementById('liveList'); el.innerHTML = '';
+  (data || []).forEach(l=>{
+    el.innerHTML += `<div class="card"><b>${getAuthor(l)} is Live 🔴</b><br><button class="btn btn-ghost" style="margin-top:8px" onclick="callUser('${getAuthor(l)}','video')">Join Live</button></div>`;
   });
 }
-function joinLive(name){ showToast('Joining '+name+' live...'); }
-async function sendLiveChat(){
-  let text = document.getElementById('liveChatInput').value.trim();
-  if(!text) return;
-  let box = document.getElementById('liveChatBox');
-  box.innerHTML += `<p><b>${me.name}:</b> ${text}</p>`;
-  document.getElementById('liveChatInput').value='';
+async function startLive(){
+  if(!me) return showToast('Login first');
+  await sb.from('live').insert({ author: me.name });
+  loadLive(); showToast('You are Live');
 }
 
-/* ===== AUTO-LOGIN ===== */
-window.addEventListener('load', async ()=>{
-  let savedName = localStorage.getItem('funbook_name');
-  let savedPass = localStorage.getItem('funbook_pass');
-  if(savedName && savedPass){
-    document.getElementById('authName').value = savedName;
-    document.getElementById('authPass').value = savedPass;
-    let {data} = await sb.from('profiles').select('*').eq('name', savedName).single();
-    if(data && data.password === savedPass){
-      me = data; enterApp(); return;
-    }
-  }
-  document.getElementById('authPage').classList.remove('hidden');
-});
-setInterval(()=>{
-  if(me && !document.getElementById('view-feed').classList.contains('hidden')){
-    loadPosts();
-  }
-},30000);
-</script><script>
-/* ===== CALLS — NO REPEAT, NO SPLIT, NO CHAT DIRTY, AUDIO NO BLACK VIDEO ===== */
-let pc = null;
-let localStream = null;
-let callWith = null;
-let callTypeNow = 'audio';
-let incomingCall = null;
-let callActive = false;
-let callTimerInt = null;
-let callSeconds = 0;
-let ringAudio = null;
-let pendingIce = [];
-let isMuted = false;
-let isVideoOff = false;
-
-// Remember seen calls even after refresh — no repeat ringing
-let seenCallIds = [];
-try{ seenCallIds = JSON.parse(localStorage.getItem('funbook_seen_calls') || '[]'); }catch(e){ seenCallIds = []; }
-function markCallSeen(id){
-  if(!seenCallIds.includes(id)){
-    seenCallIds.push(id);
-    if(seenCallIds.length > 50) seenCallIds = seenCallIds.slice(-50);
-    localStorage.setItem('funbook_seen_calls', JSON.stringify(seenCallIds));
-  }
-}
-function startRing(){
-  stopRing();
-  try{
-    ringAudio = new Audio('https://actions.google.com/sounds/v1/alarms/phone_bell_ringing.ogg');
-    ringAudio.loop = true; ringAudio.play().catch(()=>{});
-  }catch(e){}
-}
-function stopRing(){
-  if(ringAudio){ try{ ringAudio.pause(); }catch(e){} ringAudio = null; }
-}
-function startCallTimer(){
-  callSeconds = 0;
-  if(callTimerInt) clearInterval(callTimerInt);
-  callTimerInt = setInterval(()=>{
-    callSeconds++;
-    let m = String(Math.floor(callSeconds/60)).padStart(2,'0');
-    let s = String(callSeconds%60).padStart(2,'0');
-    let el = document.getElementById('callTimer');
-    if(el) el.innerText = m+':'+s;
-  },1000);
-}
-function stopCallTimer(){
-  if(callTimerInt) clearInterval(callTimerInt);
-  callTimerInt = null;
-}
-async function sendCallSignal(to, obj){
-  obj.id = obj.id || ('call_'+Date.now()+'_'+Math.floor(Math.random()*99999));
-  obj.from = me.name;
-  obj.to = to;
-  obj.at = Date.now();
-  await sb.from('messages').insert([{sender:me.name, receiver:to, message:'[CALL:'+JSON.stringify(obj)}]);
-  return obj.id;
+// --- NOTIF ---
+async function loadNotif(){
+  if(!me) return;
+  let { data } = await sb.from('messages').select('*').order('created_at', { ascending: false }).limit(20);
+  let el = document.getElementById('notifList'); el.innerHTML = '';
+  let count = 0;
+  (data || []).filter(m => m.receiver == me.name).forEach(m=>{
+    count++;
+    el.innerHTML += `<div class="small" style="margin:6px 0">💬 <b>${m.sender}:</b> ${m.content || m.message || ''}</div>`;
+  });
+  if(count == 0) el.innerHTML = '<div class="small">No notifications yet</div>';
+  let dot = document.getElementById('notifDot'); if(dot) dot.style.display = count > 0 ? 'block' : 'none';
 }
 
-/* Call the person you tap — no wrong person */
-async function callUser(name, type){
-  if(!me) return alert('Login first');
-  if(!name) return alert('Pick person to call');
-  if(name === me.name) return alert('You cannot call yourself');
-  if(callActive || incomingCall) return alert('You are already in a call');
-  currentChatFriend = name;
-  callWith = name; callTypeNow = type || 'audio';
-  callActive = true; pendingIce = [];
-  let callId = 'call_'+Date.now()+'_'+Math.floor(Math.random()*99999);
-  markCallSeen(callId);
+// --- PROFILE / CONTACTS / SEARCH ---
+async function loadProfile(){
+  if(!me) return;
+  let { data } = await sb.from('profiles').select('*').eq('name', me.name).single();
+  let av = (data && data.avatar) || me.avatar;
+  document.getElementById('profileBox').innerHTML = `<div style="display:flex;gap:12px;align-items:center">${getAvatarHTML(me.name, av, 64)}<div><h3>${me.name}</h3><div class="small">${me.bio || (data && data.bio) || 'Member of Funbook'}</div></div></div><p style="margin-top:10px">Bio: ${me.bio || (data && data.bio) || 'No bio yet'}</p>`;
+}
+async function loadContacts(){
+  let { data } = await sb.from('profiles').select('*').order('created_at', { ascending: false }).limit(10);
+  let el = document.getElementById('contactsList'); if(!el) return; el.innerHTML = '';
+  (data || []).filter(p => p.name !== me.name).forEach(p=>{
+    el.innerHTML += `<div class="menu-item" onclick="openChat('${p.name}')">${getAvatarHTML(p.name, p.avatar)}<span>${p.name}</span></div>`;
+  });
+  if(el.innerHTML == '') el.innerHTML = '<div class="small">No contacts yet</div>';
+}
+async function searchPeople(q){
+  if(q.length < 2){ document.getElementById('searchResults').innerHTML = ''; return; }
+  let { data } = await sb.from('profiles').select('*').ilike('name', '%' + q + '%').limit(10);
+  let el = document.getElementById('searchResults'); el.innerHTML = '';
+  (data || []).forEach(p=>{
+    el.innerHTML += `<div class="card" style="display:flex;gap:10px;align-items:center">${getAvatarHTML(p.name, p.avatar)}<b style="flex:1">${p.name}</b><button class="btn btn-ghost" onclick="openChat('${p.name}')">Chat</button><button class="btn btn-ghost" onclick="callUser('${p.name}','audio')">Call</button></div>`;
+  });
+}
 
-  // Show ONLY callBox, NOT callModal — no split
-  document.getElementById('callModal').classList.remove('open');
+// --- CALL (Audio / Video) ---
+let pc = null, localStream = null;
+async function callUser(to, type){
+  if(!me) return showToast('Login first');
+  if(!to || to == me.name) return showToast('Call another person - use 2nd phone with different name');
   document.getElementById('callBox').style.display = 'flex';
-  document.getElementById('callWith').innerText = 'Calling '+name+'... ('+callTypeNow+')';
-  document.getElementById('callTimer').innerText = '00:00';
-  // Audio call — hide videos, no black video
-  let showVideo = callTypeNow === 'video';
-  document.getElementById('localVideo').style.display = showVideo ? 'block' : 'none';
-  document.getElementById('remoteVideo').style.display = showVideo ? 'block' : 'none';
-  startCallTimer();
-  await createPeer(name, callId, true);
-}
-function startCall(type){
-  let to = currentChatFriend || document.getElementById('msgTo').value.trim();
-  if(!to) return alert('Type who to call for Name first');
-  callUser(to, type);
-}
-async function createPeer(to, callId, isCaller){
+  document.getElementById('callStatus').innerText = 'Calling ' + to + '... (' + type + ')';
   try{
-    pc = new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
-    localStream = await navigator.mediaDevices.getUserMedia({audio:true, video: callTypeNow==='video'});
-    localStream.getTracks().forEach(t=>pc.addTrack(t, localStream));
-    if(callTypeNow==='video'){
-      document.getElementById('localVideo').srcObject = localStream;
-    }
-    pc.ontrack = (e)=>{
-      let stream = e.streams[0];
-      if(callTypeNow==='video'){
-        document.getElementById('remoteVideo').srcObject = stream;
-      } else {
-        document.getElementById('remoteAudio').srcObject = stream;
-      }
-      document.getElementById('callWith').innerText = 'Connected with '+to;
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type == 'video' });
+    document.getElementById('localVideo').srcObject = localStream;
+    pc = new RTCPeerConnection();
+    localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    pc.ontrack = e => {
+      document.getElementById('remoteVideo').srcObject = e.streams[0];
+      document.getElementById('callStatus').innerText = 'Connected with ' + to;
     };
-    pc.onicecandidate = async (e)=>{
-      if(e.candidate){
-        await sendCallSignal(to, {callId:callId, type:'ice', candidate:e.candidate});
-      }
-    };
-    if(isCaller){
-      let offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      await sendCallSignal(to, {callId:callId, type:'offer', offer:offer});
-    }
-  }catch(err){
-    alert('Mic/Camera error: '+err.message);
-    cleanupCallUI();
-  }
+    await sb.from('messages').insert({ sender: me.name, receiver: to, content: '📞 Missed ' + type + ' call from ' + me.name + ' - call back!' });
+  }catch(e){ showToast('Allow mic/camera to call'); endCall(); }
 }
-async function flushPendingIce(){
-  if(!pc || !pc.remoteDescription) return;
-  for(let c of pendingIce){
-    try{ await pc.addIceCandidate(new RTCIceCandidate(c)); }catch(e){}
-  }
-  pendingIce = [];
-}
-
-/* ===== INCOMING ===== */
-function setupCallListener(){
-  setInterval(async ()=>{
-    if(!me) return;
-    if(callActive) return;
-    if(incomingCall) return;
-    let {data} = await sb.from('messages').select('*').eq('receiver', me.name).order('created_at',{ascending:false}).limit(15);
-    (data||[]).forEach(m=>{
-      let txt = m.message || '';
-      if(!txt.startsWith('[CALL:')) return;
-      let j;
-      try{ j = JSON.parse(txt.slice(6)); }catch(e){ return; }
-      if(!j.callId || seenCallIds.includes(j.callId)) return;
-      if(Date.now() - (j.at || 0) > 30000) { markCallSeen(j.callId); return; }
-      if(j.from === me.name) return;
-      handleIncomingCallMsg(j);
-    });
-  },3000);
-}
-async function handleIncomingCallMsg(j){
-  if(callActive || incomingCall) return;
-  markCallSeen(j.callId);
-  if(j.type === 'offer'){
-    incomingCall = j;
-    callWith = j.from;
-    callTypeNow = 'audio';
-    if(j.offer && j.offer.sdp && j.offer.sdp.includes('m=video')) callTypeNow = 'video';
-    document.getElementById('callBox').style.display = 'none';
-    document.getElementById('callModal').classList.add('open');
-    document.getElementById('callFrom').innerText = j.from + ' is calling you';
-    document.getElementById('callType').innerText = callTypeNow === 'video' ? 'Video Call' : 'Audio Call';
-    document.getElementById('callAvatar').innerHTML = '<div style="font-size:40px">📞</div>';
-    startRing();
-  }
-  if(j.type === 'ice' && pc){
-    if(pc.remoteDescription) { try{ await pc.addIceCandidate(new RTCIceCandidate(j.candidate)); }catch(e){} }
-    else pendingIce.push(j.candidate);
-  }
-  if(j.type === 'answer' && pc && callActive){
-    try{ await pc.setRemoteDescription(new RTCSessionDescription(j.answer)); await flushPendingIce(); }catch(e){}
-  }
-  if(j.type === 'declined' || j.type === 'end'){
-    stopRing();
-    if(incomingCall && incomingCall.callId === j.callId){
-      incomingCall = null;
-      document.getElementById('callModal').classList.remove('open');
-      showToast('Call '+j.type);
-    }
-    if(callActive && callWith === j.from){
-      showToast('Call ended by '+j.from);
-      cleanupCallUI();
-    }
-  }
-}
-async function acceptCall(){
-  if(!incomingCall) return;
-  stopRing();
-  let j = incomingCall;
-  incomingCall = null;
-  callActive = true; pendingIce = [];
-  document.getElementById('callModal').classList.remove('open');
-  document.getElementById('callBox').style.display = 'flex';
-  document.getElementById('callWith').innerText = 'Connected with '+j.from;
-  let showVideo = callTypeNow === 'video';
-  document.getElementById('localVideo').style.display = showVideo ? 'block' : 'none';
-  document.getElementById('remoteVideo').style.display = showVideo ? 'block' : 'none';
-  startCallTimer();
-  try{
-    pc = new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
-    localStream = await navigator.mediaDevices.getUserMedia({audio:true, video: callTypeNow==='video'});
-    localStream.getTracks().forEach(t=>pc.addTrack(t, localStream));
-    if(callTypeNow==='video') document.getElementById('localVideo').srcObject = localStream;
-    pc.ontrack = (e)=>{
-      if(callTypeNow==='video') document.getElementById('remoteVideo').srcObject = e.streams[0];
-      else document.getElementById('remoteAudio').srcObject = e.streams[0];
-    };
-    pc.onicecandidate = async (e)=>{
-      if(e.candidate) await sendCallSignal(j.from, {callId:j.callId, type:'ice', candidate:e.candidate});
-    };
-    await pc.setRemoteDescription(new RTCSessionDescription(j.offer));
-    await flushPendingIce();
-    let answer = await pc.createAnswer();
-    await pc.setLocalDescription(answer);
-    await sendCallSignal(j.from, {callId:j.callId, type:'answer', answer:answer});
-  }catch(err){
-    alert('Mic/Camera error: '+err.message);
-    cleanupCallUI();
-  }
-}
-async function declineCall(){
-  stopRing();
-  if(incomingCall){
-    await sendCallSignal(incomingCall.from, {callId:incomingCall.callId, type:'declined'});
-    incomingCall = null;
-  }
-  document.getElementById('callModal').classList.remove('open');
-}
-async function endCall(){
-  stopRing();
-  if(callWith){
-    try{ await sendCallSignal(callWith, {callId:'call_'+Date.now(), type:'end'}); }catch(e){}
-  }
-  cleanupCallUI();
-  showToast('Call ended');
-}
-function cleanupCallUI(){
-  stopRing(); stopCallTimer();
-  if(localStream) localStream.getTracks().forEach(t=>t.stop());
-  if(pc) try{ pc.close(); }catch(e){}
-  pc = null; localStream = null; callActive = false; incomingCall = null; callWith = null; pendingIce = [];
-  document.getElementById('callModal').classList.remove('open');
+function endCall(){
+  if(pc) pc.close(); pc = null;
+  if(localStream) localStream.getTracks().forEach(t => t.stop());
   document.getElementById('callBox').style.display = 'none';
 }
-function toggleMute(){
-  if(!localStream) return;
-  isMuted = !isMuted;
-  localStream.getAudioTracks().forEach(t=> t.enabled = !isMuted);
-  showToast(isMuted ? 'Muted' : 'Unmuted');
-}
-function toggleVideo(){
-  if(!localStream || callTypeNow!=='video') return;
-  isVideoOff = !isVideoOff;
-  localStream.getVideoTracks().forEach(t=> t.enabled = !isVideoOff);
-  showToast(isVideoOff ? 'Video Off' : 'Video On');
-}
-</script>
 
+// --- STARTUP ---
+try{
+  let saved = localStorage.getItem('fb_me');
+  if(saved){
+    me = JSON.parse(saved);
+    document.getElementById('myAvatarBox').innerHTML = getAvatarHTML(me.name, me.avatar);
+    document.getElementById('leftMyName').innerText = me.name;
+    showView('feed');
+    loadStoriesRow();
+    loadContacts();
+  } else {
+    showView('login');
+  }
+}catch(e){ showView('login'); }
+</script>
 </body>
 </html>
