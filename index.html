@@ -634,13 +634,26 @@ function endCall(notifyPeer){
 }
 
 // --- STARTUP ---
-try{
-  let saved = localStorage.getItem('fb_me');
-  if(saved){
-    me = JSON.parse(saved);
-    document.getElementById('myAvatarBox').innerHTML = getAvatarHTML(me.name, me.avatar);
-    document.getElementById('leftMyName').innerText = me.name;
-    await loadProfiles();
+// --- STARTUP - FIXED: no top-level await ---
+async function initApp(){
+  try{
+    let saved = localStorage.getItem('fb_me');
+    if(saved){
+      me = JSON.parse(saved);
+      document.getElementById('myAvatarBox').innerHTML = getAvatarHTML(me.name, me.avatar);
+      document.getElementById('leftMyName').innerText = me.name;
+      await loadProfiles();
+      setupRealtime();
+      setupCallSignaling();
+      showView('feed');
+      loadStoriesRow();
+      loadContacts();
+    } else {
+      showView('login');
+    }
+  }catch(e){ showView('login'); }
+}
+initApp();
     setupRealtime();
     setupCallSignaling();
     showView('feed');
