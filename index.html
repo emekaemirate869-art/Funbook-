@@ -277,7 +277,7 @@ function loadPosts(){
         html += '<div class="small" style="margin:8px 0">Like '+likes.length+' - Comment '+postComments.length+'</div>';
         html += '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-grey" onclick="toggleLike(\''+p.id+'\')">Like</button>';
         html += '<button class="btn btn-grey" onclick="document.getElementById(\'c-'+p.id+'\').focus()">Comment</button>';
-        html += '<button class="btn btn-grey" onclick="sharePost(/"+p.id+'/')">Share</button></div>';
+        html += '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-grey" onclick="toggleLike(\''+p.id+'\')">Like</button><button class="btn btn-grey" onclick="document.getElementById(\'c-'+p.id+'\').focus()">Comment</button><button class="btn btn-grey" onclick="sharePost(\''+p.id+'\')">Share</button></div>';
         html += '<div style="margin-top:8px">'+commentsHtml+'</div>';
         html += '<div style="display:flex;gap:6px;margin-top:6px"><input id="c-'+p.id+'" class="input" style="margin:0" placeholder="Write comment..." onkeypress="if(event.key===\'Enter\')addComment(/"+p.id+'/')"><button class="btn" onclick="addComment(/"+p.id+'/')">Post</button></div>';
         html += '</div>';
