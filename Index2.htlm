@@ -3,7 +3,11 @@
 <input id="loginPass" type="password" placeholder="Password"><br><br>
 <button onclick="doLogin()">Login</button>
 <p id="msg"></p>
-
+<hr>
+<h3>Feed</h3>
+<input id="postText" placeholder="What's on your mind? Add [MUSIC:url|Title]" style="width:90%">
+<button onclick="createPost()">Post</button>
+<div id="feed"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var sb = supabase.createClient(
@@ -18,5 +22,18 @@ function doLogin(){
     if(res.error){ document.getElementById("msg").innerText = "Error: "+res.error.message; }
     else{ document.getElementById("msg").innerText = "Welcome "+n+" - LOGIN WORKS!"; }
   });
+}function loadFeed(){
+  sb.from("posts").select("*").order("created_at",{ascending:false}).then(function(res){
+    var el=document.getElementById("feed"); el.innerHTML="";
+    (res.data||[]).forEach(function(p){
+      var t=p.content||p.text||"";
+      el.innerHTML+="<div style='border:1px solid #ddd;padding:8px;margin:6px 0'><b>"+(p.author_name||p.author||"Unknown")+"</b><br>"+t+"</div>";
+    });
+  });
 }
+function createPost(){
+  var txt=document.getElementById("postText").value;
+  sb.from("posts").insert({author:"Emeka",author_name:"Emeka",content:txt,text:txt}).then(function(){ loadFeed(); });
+}
+loadFeed();
 </script>
