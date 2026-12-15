@@ -268,7 +268,7 @@ function loadPosts(){
         }
         var commentsHtml = '';
         for(var c=0;c<postComments.length;c++){
-          commentsHtml += '<div style="background:#242936;padding:8px 12px;border-radius:14px;font-size:13px;margin:4px 0"><b>'+esc(postComments[c].author || 'User')+':</b> '+esc(postComments[c].content || '')+'</div>';
+          commentsHtml += '<div style="background:#242936;padding:8px 12px;border-radius:14px;font-size:13px;margin:4px 0"><b>'+esc(postComments[c].author || 'User')+':</b> '+esc(postComments[c].content || '')+' <span style="color:#1877f2;font-weight:600;cursor:pointer" onclick="replyTo('+p.id+',\''+esc(postComments[c].author || 'User')+'\')">Reply</span></div>';
         }
         var html = '<div class="card">';
         html += '<div style="display:flex;gap:10px;align-items:center">'+avatarHtml(author, avatar)+'<div><b>'+esc(author)+'</b><div class="small">'+new Date(p.created_at).toLocaleString()+'</div></div></div>';
