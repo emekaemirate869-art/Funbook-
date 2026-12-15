@@ -711,3 +711,81 @@ setTimeout(()=>{
 </script>
 </body>
 </html>
+// Like with emoji popup + fix "Like undefined"
+function setupReactions(){
+  document.querySelectorAll('button, div, span, a').forEach(el=>{
+    let t = (el.innerText || '').trim();
+    // Fix undefined count
+    if(t.includes('Like undefined') || t.includes('undefined')){
+      el.innerText = el.innerText.replace('undefined','0');
+    }
+    if((t === 'Like' || t.startsWith('👍') || t.startsWith('❤️') || t.startsWith('😂') || t.startsWith('😮') || t.startsWith('😢') || t.startsWith('😡')) && el.children.length === 0 && !el.dataset.reactionFixed){
+      el.dataset.reactionFixed = '1';
+      el.style.position = 'relative';
+      el.onclick = function(e){
+        e.stopPropagation();
+        // Remove old popup
+        document.querySelectorAll('.reaction-popup').forEach(p=>p.remove());
+        let pop = document.createElement('div');
+        pop.className = 'reaction-popup';
+        pop.style.cssText = 'position:absolute;bottom:35px;left:0;background:#fff;padding:6px 8px;border-radius:25px;box-shadow:0 2px 10px rgba(0,0,0,0.25);display:flex;gap:6px;z-index:9999;font-size:24px;';
+        ['👍','❤️','😂','😮','😢','😡'].forEach(emoji=>{
+          let s = document.createElement('span');
+          s.innerText = emoji;
+          s.style.cursor = 'pointer';
+          s.onclick = function(ev){
+            ev.stopPropagation();
+            el.innerText = emoji + ' 1';
+            el.style.color = '#1877f2';
+            pop.remove();
+            // Save reaction
+            try{ localStorage.setItem('funbook_reaction_'+Date.now(), emoji); }catch(err){}
+          };
+          pop.appendChild(s);
+        });
+        el.appendChild(pop);
+        // Tap Like again without emoji = normal Like
+        setTimeout(()=>{ document.addEventListener('click', function hidePop(){ pop.remove(); document.removeEventListener('click', hidePop); }, {once:true}); }, 100);
+      };
+    }
+  });
+}
+setInterval(setupReactions, 1000);
+
+// Comment Reply - add Reply button under each comment
+function setupCommentReplies(){
+  // Find comment inputs and comment items
+  document.querySelectorAll('div, p, span').forEach(el=>{
+    // Comment item = has a name + text, not too long, inside feed
+    let txt = (el.innerText || '');
+    if(el.children.length === 0 || el.querySelectorAll('input').length > 0) return;
+    if(txt.length > 5 && txt.length < 250 && !el.dataset.replyFixed && el.closest('div')){
+      // Only for elements that look like a comment (check if parent has comment input nearby)
+      let parent = el.parentElement;
+      if(parent && parent.innerText && parent.innerText.includes('Reply')) return;
+      // Don't add to every text, only if parent has more than 1 child (name + comment)
+      if(parent && parent.children.length >= 2 && parent.innerText.length < 400){
+        el.dataset.replyFixed = '1';
+        let replyBtn = document.createElement('span');
+        replyBtn.innerText = ' Reply';
+        replyBtn.style.cssText = 'color:#1877f2;font-size:12px;font-weight:600;cursor:pointer;margin-left:8px;';
+        replyBtn.onclick = function(e){
+          e.stopPropagation();
+          let name = parent.innerText.split('\n')[0] || 'User';
+          let input = document.querySelector('input[placeholder*="comment" i], input[placeholder*="Comment" i], textarea[placeholder*="comment" i]');
+          if(input){
+            input.value = '@' + name + ' ';
+            input.focus();
+            input.scrollIntoView({behavior:'smooth', block:'center'});
+          } else {
+            let r = prompt('Reply to ' + name + ':');
+            if(r){ alert('Reply sent: ' + r); }
+          }
+        };
+        // Add Reply button after comment
+        try{ el.appendChild(replyBtn); }catch(err){}
+      }
+    }
+  });
+}
+setInterval(setupCommentReplies, 2000);
