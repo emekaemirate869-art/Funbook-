@@ -642,7 +642,15 @@ document.addEventListener('play', function(e){
       if(v !== e.target) v.pause();
     });
   }
-}, true);
+}, true);// Pause video when scrolled out of view
+const videoObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(!entry.isIntersecting){
+      entry.target.pause();
+    }
+  });
+}, {threshold: 0.3});
+document.querySelectorAll('video').forEach(v=>videoObserver.observe(v));
 </script>
 </body>
 </html>
