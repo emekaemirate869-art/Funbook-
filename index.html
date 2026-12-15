@@ -263,7 +263,7 @@ function loadPosts(){
         for(var j=0;j<comments.length;j++){ if(String(comments[j].post_id)===String(p.id)) postComments.push(comments[j]); }
         var mediaHtml = '';
         if(media){
-          if(media.indexOf('.mp4')!==-1) mediaHtml = '<video class="post-img" controls preload="none" src="'+media+'"></video>';
+          if(media.indexOf('.mp4')!==-1) mediaHtml = '<video class="post-img" controls preload="metadata" playsinline style="width:100%;background:#000" src="'+media+'"></video>';
           else mediaHtml = '<img class="post-img" src="'+media+'" loading="lazy">';
         }
         var commentsHtml = '';
@@ -277,9 +277,7 @@ function loadPosts(){
         html += '<div class="small" style="margin:8px 0">Like '+likes.length+' - Comment '+postComments.length+'</div>';
         html += '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-grey" onclick="toggleLike('+p.id+')">Like</button>';
         html += '<button class="btn btn-grey" onclick="document.getElementById(\'c-'+p.id+'\').focus()">Comment</button>';
-        html += '<button class="btn btn-grey" onclick="openChatByName(\''+esc(author)+'\')">Chat</button>';
-        html += '<button class="btn btn-grey" onclick="callUser(\''+esc(author)+'\',\'audio\')">Audio</button>';
-        html += '<button class="btn btn-grey" onclick="callUser(\''+esc(author)+'\',\'video\')">Video</button></div>';
+        html += '<button class="btn btn-grey" onclick="sharePost('+p.id+')">Share</button></div>';
         html += '<div style="margin-top:8px">'+commentsHtml+'</div>';
         html += '<div style="display:flex;gap:6px;margin-top:6px"><input id="c-'+p.id+'" class="input" style="margin:0" placeholder="Write comment..." onkeypress="if(event.key===\'Enter\')addComment('+p.id+')"><button class="btn" onclick="addComment('+p.id+')">Post</button></div>';
         html += '</div>';
@@ -298,7 +296,21 @@ function createPost(){
     document.getElementById('postMedia').value = '';
     loadPosts();
   });
+}function sharePost(postId){
+  if(!me){ toast('Login first'); return; }
+  sb.from('posts').select('*').eq('id', postId).single().then(function(res){
+    var p = res.data; if(!p) return;
+    var cap = prompt('Add caption for your share (optional):','');
+    if(cap===null) return;
+    sb.from('posts').insert({ author: me.name, author_avatar: me.avatar, content: (cap ? cap+'\n\n' : '') + 'Shared: ' + (p.content||''), media_url: p.media_url||'', likes: [] }).then(function(){ loadPosts(); toast('Shared to feed'); });
+  });
 }
+function replyTo(postId, name){
+  var input = document.getElementById('c-'+postId);
+  if(!input) return;
+  input.value = '@'+name+' ';
+  input.focus();
+                             }
 function toggleLike(postId){
   if(!me){ toast('Login first'); return; }
   sb.from('posts').select('*').eq('id', postId).single().then(function(res){
