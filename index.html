@@ -141,9 +141,8 @@ header{position:sticky;top:0;z-index:100;background:#181c24;border-bottom:1px so
 var SUPABASE_URL = "https://bqscdfkkcshiokijavlr.supabase.co";
 var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxc2NkZmtrY3NoaW9raWphdmxyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNTY0NjQsImV4cCI6MjExMjczMjQ2NH0.SsRgQ8pK8Vm9CCp85DwfrGaL4JI-jvclKsTnjzqrzb0";
 var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-var me = null;
 var chatPartner = null;
-
+var me = null; try{ me = JSON.parse(localStorage.getItem('fb_me')||'null'); }catch(e){ me = null; }
 function toast(msg){
   var t = document.getElementById('toast');
   t.innerText = msg;
