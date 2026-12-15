@@ -663,7 +663,7 @@ window.addEventListener('scroll', ()=>{
 function hidePostCallButtons(){
   document.querySelectorAll('button, div, span, a').forEach(el=>{
     let t = (el.innerText || '').trim();
-    if((t === 'Call' || t === 'Video Call' || t === '📞' || t === '🎥' || t.includes('📞 Call') || t.includes('🎥 Video')) && !el.closest('#callModal')){
+    if(t === 'Audio' || t === 'Video'){
       if(el.children.length === 0 || t.length < 20) el.style.display = 'none';
     }
   });
