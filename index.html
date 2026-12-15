@@ -341,7 +341,7 @@ function loadStoriesRow(){
     var html = '<div class="story" onclick="showView(\'stories\')"><div>+</div><div>Your Story</div></div>';
     var data = res.data || [];
     for(var i=0;i<data.length;i++){
-      var a = getAuthor(data[i]);
+      var a = data[i].author_name || data[i].author || getAuthor(data[i]);
       html += '<div class="story" onclick="showView(\'stories\')"><div>'+esc(a.charAt(0).toUpperCase())+'</div><div>'+esc(a)+'</div></div>';
     }
     el.innerHTML = html;
