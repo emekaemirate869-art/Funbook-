@@ -650,7 +650,16 @@ const videoObserver = new IntersectionObserver((entries)=>{
     }
   });
 }, {threshold: 0.3});
-document.querySelectorAll('video').forEach(v=>videoObserver.observe(v));
+document.querySelectorAll('video').forEach(v=>videoObserver.observe(v));// Hide Call buttons under posts
+function hidePostCallButtons(){
+  document.querySelectorAll('button').forEach(b=>{
+    let t = b.innerText || '';
+    if((t.includes('Call') || t.includes('📞') || t.includes('🎥')) && b.closest('div') && !b.closest('#callModal')){
+      if(b.innerText.length < 30) b.style.display = 'none';
+    }
+  });
+}
+setInterval(hidePostCallButtons, 1000);
 </script>
 </body>
 </html>
