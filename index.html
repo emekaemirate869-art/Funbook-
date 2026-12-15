@@ -275,7 +275,7 @@ function loadPosts(){
         html += '<p style="margin-top:10px;white-space:pre-wrap">'+esc(text)+'</p>';
         html += mediaHtml;
         html += '<div class="small" style="margin:8px 0">Like '+likes.length+' - Comment '+postComments.length+'</div>';
-        html += '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-grey" onclick="toggleLike('+p.id+')">Like</button>';
+        html += '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-grey" onclick="toggleLike(\''+p.id+'\')">Like</button>';
         html += '<button class="btn btn-grey" onclick="document.getElementById(\'c-'+p.id+'\').focus()">Comment</button>';
         html += '<button class="btn btn-grey" onclick="sharePost('+p.id+')">Share</button></div>';
         html += '<div style="margin-top:8px">'+commentsHtml+'</div>';
