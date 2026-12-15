@@ -668,23 +668,46 @@ function hidePostCallButtons(){
     }
   });
 }
-setInterval(hidePostCallButtons, 1000);// Turn Chat button to Share button
+setInterval(hidePostCallButtons, 1000);// Share to Funbook feed (internal repost)
 function fixChatToShare(){
   document.querySelectorAll('button, div, span, a').forEach(el=>{
     let t = (el.innerText || '').trim();
-    if(t === 'Chat' && !el.closest('#callModal') && el.children.length === 0){
-      el.innerText = '↗ Share';
+    if(t === '↗ Share' || t === 'Chat'){
+      if(t === 'Chat' && el.children.length === 0) el.innerText = '↗ Share';
+      if(el.dataset.shareFixed) return;
+      el.dataset.shareFixed = '1';
       el.onclick = function(e){
         e.stopPropagation();
-        let post = el.closest('div');
-        let text = post ? post.innerText.slice(0,120) : 'Check this post on Funbook';
-        if(navigator.share){ navigator.share({text:text, url:location.href}); }
-        else { navigator.clipboard.writeText(location.href); alert('Link copied! Share am anywhere'); }
+        let postEl = el.closest('div');
+        // Find the main post container - go up until we find Like button area
+        let container = el;
+        for(let i=0;i<6;i++){ if(container.parentElement) container = container.parentElement; }
+        let caption = prompt('Add caption for your share (optional):', '');
+        if(caption === null) return;
+        // Save shared post to feed
+        let shared = JSON.parse(localStorage.getItem('funbook_shared') || '[]');
+        shared.unshift({text: container.innerText.slice(0,300), caption: caption, time: Date.now(), by: 'You'});
+        localStorage.setItem('funbook_shared', JSON.stringify(shared));
+        alert('Shared to your feed! ✅');
+        location.reload();
       };
     }
   });
 }
 setInterval(fixChatToShare, 1000);
+
+// Show shared posts at top of feed
+setTimeout(()=>{
+  let shared = JSON.parse(localStorage.getItem('funbook_shared') || '[]');
+  if(!shared.length) return;
+  let feed = document.querySelector('main') || document.body;
+  shared.forEach(s=>{
+    let d = document.createElement('div');
+    d.style.cssText = 'background:#fff;padding:12px;margin:10px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.1)';
+    d.innerHTML = '<b>You shared a post</b><br><small>'+new Date(s.time).toLocaleString()+'</small><p>'+ (s.caption||'') +'</p><div style="background:#f0f2f5;padding:10px;border-radius:8px">'+ s.text.slice(0,250) +'</div>';
+    feed.prepend(d);
+  });
+}, 1500);
 </script>
 </body>
 </html>
