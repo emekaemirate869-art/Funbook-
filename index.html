@@ -220,13 +220,13 @@ function doLogin(){
       return;
     }
     me = { name: n, avatar: av, bio: '' };
-    try{ localStorage.setItem('fb_me', JSON.stringify(me)); }catch(e){}
-    document.getElementById('myAvatarBox').innerHTML = avatarHtml(n, av);
-    document.getElementById('leftName').innerText = n;
-    toast('Welcome ' + n);
-    showView('feed');
-    loadStoriesRow();
-    loadContacts();
+try{ localStorage.setItem('fb_me', JSON.stringify(me)); }catch(e){}
+try{ document.getElementById('myAvatarBox').innerHTML = avatarHtml(n, av); }catch(e){}
+try{ document.getElementById('leftName').innerText = n; }catch(e){}
+toast('Welcome ' + n);
+showView('feed');
+loadStoriesRow();
+loadContacts();
   });
 }
 function logout(){
