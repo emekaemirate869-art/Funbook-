@@ -102,7 +102,7 @@ header{position:sticky;top:0;z-index:100;background:#181c24;border-bottom:1px so
     </div>
 
     <div id="view-stories" class="hidden">
-      <div class="card"><input id="storyText" class="input" placeholder="Story text"><input id="storyMedia" class="input" placeholder="Story photo link"><button class="btn" onclick="createStory()">Post Story</button></div>
+      <div class="card"><input id="storyText" class="input" placeholder="Story text"><input id="storyMedia" class="input" placeholder="Story photo link"><input type="file" id="storyFile" accept="image/*,video/*" onchange="handleStoryFile(this)" style="margin-top:8px"><button class="btn" onclick="createStory()">Post Story</button></div>
       <div id="stories"></div>
     </div>
 
