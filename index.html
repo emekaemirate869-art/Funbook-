@@ -642,20 +642,29 @@ document.addEventListener('play', function(e){
       if(v !== e.target) v.pause();
     });
   }
-}, true);// Pause video when scrolled out of view
-const videoObserver = new IntersectionObserver((entries)=>{
-  entries.forEach(entry=>{
-    if(!entry.isIntersecting){
-      entry.target.pause();
+}, true);// Only 1 video play at a time + pause on scroll
+document.addEventListener('play', function(e){
+  if(e.target.tagName === 'VIDEO'){
+    document.querySelectorAll('video').forEach(v=>{ if(v!==e.target) v.pause(); });
+  }
+}, true);
+
+// Pause video when scrolled out of view - check on scroll
+window.addEventListener('scroll', ()=>{
+  document.querySelectorAll('video').forEach(v=>{
+    let r = v.getBoundingClientRect();
+    if(r.bottom < 0 || r.top > window.innerHeight){
+      v.pause();
     }
   });
-}, {threshold: 0.3});
-document.querySelectorAll('video').forEach(v=>videoObserver.observe(v));// Hide Call buttons under posts
+}, {passive:true});
+
+// Hide Call buttons under posts - check all elements
 function hidePostCallButtons(){
-  document.querySelectorAll('button').forEach(b=>{
-    let t = b.innerText || '';
-    if((t.includes('Call') || t.includes('📞') || t.includes('🎥')) && b.closest('div') && !b.closest('#callModal')){
-      if(b.innerText.length < 30) b.style.display = 'none';
+  document.querySelectorAll('button, div, span, a').forEach(el=>{
+    let t = (el.innerText || '').trim();
+    if((t === 'Call' || t === 'Video Call' || t === '📞' || t === '🎥' || t.includes('📞 Call') || t.includes('🎥 Video')) && !el.closest('#callModal')){
+      if(el.children.length === 0 || t.length < 20) el.style.display = 'none';
     }
   });
 }
