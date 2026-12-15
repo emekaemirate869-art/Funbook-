@@ -249,7 +249,7 @@ function loadPosts(){
       feed.innerHTML = '';
       for(var i=0;i<posts.length;i++){
         var p = posts[i];
-        var author = getAuthor(p);
+        var author = p.author_name || p.author || getAuthor(p);
         var avatar = getAvatar(p);
         var text = getText(p);
         var media = getMedia(p);
