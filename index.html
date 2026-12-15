@@ -354,6 +354,44 @@ function loadStories(){
     var data = res.data || [];
     for(var i=0;i<data.length;i++){
       var s = data[i];
+      var author = s.author_name || s.author || getAuthor(s) || 'Unknown';
+      var text = s.content || s.text || getText(s) || '';
+      var media = s.media_url || s.image || getMedia(s) || '';
+      var h = '<div class="card" onclick="openStoryViewer('+i+')" style="cursor:pointer"><b>'+esc(author)+'</b><div style="margin-top:6px">'+parseStoryText(text)+'</div>';
+      if(media) h += '<img class="post-img" src="'+media+'">';
+      h += '</div>';
+      el.innerHTML += h;
+    }
+    window._storiesData = data;
+  });
+}
+
+function parseStoryText(t){
+  // [MUSIC:url|title] -> audio player
+  var safe = esc(t || '');
+  return safe.replace(/\[MUSIC:([^\|\]]+)\|([^\]]+)\]/g, function(m, url, title){
+    return '<div style="background:#222;padding:8px;border-radius:8px;margin:6px 0">🎵 '+title+'<br><audio controls style="width:100%" src="'+url+'"></audio></div>';
+  });
+}
+
+function openStoryViewer(idx){
+  var s = (window._storiesData || [])[idx];
+  if(!s) return;
+  var author = s.author_name || s.author || 'Unknown';
+  var text = s.content || s.text || '';
+  var media = s.media_url || s.image || '';
+  var overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px';
+  overlay.innerHTML = '<div style="color:#fff;width:100%;display:flex;justify-content:space-between"><b>'+esc(author)+'</b><button onclick="this.parentElement.parentElement.remove()" style="background:#fff;border:0;padding:6px 12px;border-radius:20px">✕ Close</button></div>' + (media ? '<img src="'+media+'" style="max-width:100%;max-height:70vh;border-radius:12px;margin:12px 0">' : '') + '<div style="color:#fff;text-align:center">'+parseStoryText(text)+'</div>';
+  overlay.onclick = function(e){ if(e.target===overlay) overlay.remove(); };
+  document.body.appendChild(overlay);
+}
+  sb.from('stories').select('*').order('created_at', { ascending: false }).then(function(res){
+    var el = document.getElementById('stories');
+    el.innerHTML = '';
+    var data = res.data || [];
+    for(var i=0;i<data.length;i++){
+      var s = data[i];
       var h = '<div class="card"><b>'+esc(getAuthor(s))+'</b><p style="margin-top:6px">'+esc(getText(s))+'</p>';
       if(getMedia(s)) h += '<img class="post-img" src="'+getMedia(s)+'">';
       h += '</div>';
@@ -362,6 +400,24 @@ function loadStories(){
   });
 }
 function createStory(){
+  if(!me){ toast('Login first'); return; }
+  var txt = document.getElementById('storyText').value;
+  var med = document.getElementById('storyMedia').value;
+  sb.from('stories').insert({ author: me.name, author_name: me.name, author_avatar: me.avatar, content: txt, text: txt, media_url: med, image: med }).then(function(){
+    loadStories(); loadStoriesRow(); toast('Story posted');
+  });
+}
+
+function handleStoryFile(input){
+  var f = input.files && input.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(e){
+    document.getElementById('storyMedia').value = e.target.result;
+    toast('Photo picked - tap Post Story');
+  };
+  r.readAsDataURL(f);
+}
   if(!me){ toast('Login first'); return; }
   sb.from('stories').insert({ author: me.name, author_avatar: me.avatar, content: document.getElementById('storyText').value, media_url: document.getElementById('storyMedia').value }).then(function(){
     loadStories(); loadStoriesRow(); toast('Story posted');
