@@ -1,387 +1,78 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Funbook</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#0f172a;color:#fff}
-a{color:#38bdf8}
-.top{background:#1e293b;padding:12px;text-align:center;font-size:22px;font-weight:bold;position:sticky;top:0;z-index:10}
-.top span{color:#38bdf8}
-.wrap{max-width:520px;margin:auto;padding:12px;padding-bottom:80px}
-.card{background:#1e293b;border-radius:12px;padding:12px;margin-bottom:12px}
-input,textarea,select{width:100%;padding:10px;border-radius:8px;border:none;background:#334155;color:#fff;margin-bottom:8px}
-button{background:#0284c7;color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:bold}
-button.ghost{background:#475569}
-button.small{padding:6px 10px;font-size:13px}
-.row{display:flex;gap:8px;align-items:center}
-.story-row{display:flex;gap:10px;overflow-x:auto;padding:6px 0}
-.story-circle{width:62px;height:62px;border-radius:50%;border:3px solid #38bdf8;object-fit:cover;flex-shrink:0;cursor:pointer;background:#334155}
-.post-img,.story-img{width:100%;border-radius:10px;margin-top:8px;max-height:420px;object-fit:cover}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#1e293b;display:flex;justify-content:space-around;padding:10px 0;z-index:20}
-.nav button{background:none;font-size:14px}
-.nav button.active{color:#38bdf8}
-.hidden{display:none!important}
-.chip{background:#334155;padding:5px 10px;border-radius:20px;font-size:12px}
-.msg-bubble{padding:8px 12px;border-radius:12px;max-width:80%;display:inline-block;margin:4px 0}
-.me{background:#0284c7;float:right;clear:both}
-.them{background:#475569;float:left;clear:both}
-.clear{clear:both}
-#storyViewer{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column}
-#storyViewer img,#storyViewer video{width:100%;height:100%;object-fit:contain;background:#000}
-</style>
-</head>
-<body>
-
-<div class="top">Fun<span>book</span></div>
-
-<!-- ============ LOGIN ============ -->
-<div class="wrap" id="loginPage">
-  <div class="card">
-    <h2>Login to Funbook</h2>
-    <input id="loginName" placeholder="Name e.g Emeka">
-    <input id="loginPass" type="password" placeholder="Password">
-    <button onclick="doLogin()" style="width:100%">Login</button>
-    <p id="loginMsg"></p>
-  </div>
-</div>
-
-<!-- ============ MAIN APP ============ -->
-<div class="wrap hidden" id="appPage">
-
-  <!-- SEARCH -->
-  <div class="card">
-    <input id="searchInput" placeholder="Search people..." oninput="searchPeople(this.value)">
-    <div id="searchResults"></div>
-  </div>
-
-  <!-- STORIES -->
-  <div class="card">
-    <div class="row"><b>Stories</b><span id="myNameLabel"></span></div>
-    <div class="story-row" id="storyRow"></div>
-    <input id="storyText" placeholder="Story text - try [MUSIC:url|Title]">
-    <input id="storyMedia" placeholder="Or paste photo / video link">
-    <input type="file" id="storyFile" accept="image/*,video/*">
-    <button onclick="createStory()">Post Story</button>
-    <div id="storyFeed"></div>
-  </div>
-
-  <!-- FEED -->
-  <div class="card" id="feedSection">
-    <h3>Create Post</h3>
-    <textarea id="postText" placeholder="What's on your mind? Try [MUSIC:url|Title]"></textarea>
-    <input id="postMedia" placeholder="Photo / video link">
-    <input type="file" id="postFile" accept="image/*,video/*">
-    <button onclick="createPost()">Post</button>
-  </div>
-  <div id="feedList"></div>
-
-  <!-- REELS -->
-  <div class="card">
-    <h3>Reels</h3>
-    <input id="reelText" placeholder="Reel caption">
-    <input id="reelMedia" placeholder="Video link">
-    <input type="file" id="reelFile" accept="video/*,image/*">
-    <button onclick="createReel()">Post Reel</button>
-    <div id="reelList"></div>
-  </div>
-
-  <!-- MARKET -->
-  <div class="card">
-    <h3>Market</h3>
-    <input id="marketTitle" placeholder="Item title">
-    <input id="marketPrice" placeholder="Price">
-    <input id="marketMedia" placeholder="Item photo link">
-    <input type="file" id="marketFile" accept="image/*">
-    <button onclick="createMarket()">List Item</button>
-    <div id="marketList"></div>
-  </div>
-
-  <!-- MESSAGES -->
-  <div class="card">
-    <h3>Messages</h3>
-    <div id="chatList"></div>
-    <div id="chatBox" class="hidden">
-      <b id="chatTitle"></b>
-      <div id="chatMsgs" style="height:250px;overflow:auto;background:#0f172a;border-radius:8px;padding:8px;margin:8px 0"></div>
-      <div class="row"><input id="chatInput" placeholder="Type message..."><button onclick="sendChat()">Send</button></div>
-    </div>
-  </div>
-
-  <!-- PROFILE -->
-  <div class="card">
-    <h3>My Profile</h3>
-    <div id="profileBox"></div>
-    <button class="ghost" onclick="doLogout()">Logout</button>
-  </div>
-
-</div>
-
-<!-- STORY VIEWER -->
-<div id="storyViewer">
-  <div style="display:flex;justify-content:space-between;padding:12px"><b id="viewerName"></b><button onclick="closeStoryViewer()">X Close</button></div>
-  <div id="viewerMedia" style="flex:1;display:flex;align-items:center;justify-content:center"></div>
-  <div id="viewerText" style="padding:14px"></div>
-  <div style="padding:0 14px 20px;display:flex;gap:8px"><button onclick="prevStory()">Prev</button><button onclick="nextStory()">Next</button></div>
-</div>
-
-<div class="nav hidden" id="bottomNav">
-  <button class="active" onclick="scrollToId('feedSection')">Feed</button>
-  <button onclick="scrollToId('storyRow')">Stories</button>
-  <button onclick="scrollToId('reelList')">Reels</button>
-  <button onclick="scrollToId('marketList')">Market</button>
-  <button onclick="scrollToId('chatList')">Messages</button>
-</div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f0f2f5;color:#111}
+.top{background:#1877f2;color:#fff;padding:12px;text-align:center;font-size:22px;font-weight:900} .top b{color:#fff}.top i{font-style:normal;color:#a5ff7a}
+.wrap{max-width:520px;margin:0 auto;padding:10px;padding-bottom:80px}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+input,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin:5px 0}
+button{background:#1877f2;color:#fff;border:0;padding:9px 14px;border-radius:20px;font-weight:700;cursor:pointer}
+.row{display:flex;gap:8px;overflow:auto;padding:4px 0}.story{flex:0 0 78px;text-align:center}.story img{width:68px;height:68px;object-fit:cover;border-radius:50%;border:3px solid #1877f2}
+.post-head{display:flex;gap:10px;align-items:center}.ava{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#ddd}
+.post-head b{font-size:15px}.post-head span{font-size:12px;color:#888;display:block}
+.post img,.post video{width:100%;border-radius:10px;margin-top:8px;max-height:420px;object-fit:cover}
+.actions{display:flex;justify-content:space-between;border-top:1px solid #eee;margin-top:10px;padding-top:8px}.actions button{background:#f0f2f5;color:#333}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #ddd;font-weight:800}.nav b{color:#1877f2;cursor:pointer}
+audio{width:100%} .music{background:#f0f2f5;padding:8px;border-radius:10px;margin-top:8px;font-weight:700}
+.hidden{display:none}
+</style></head>
+<body>
+<div class="top">Fun<b>book</b></div>
+<div class="wrap">
+<div id="loginBox" class="card"><h3>Login to Funbook</h3><input id="lName" placeholder="Name e.g Emeka"><input id="lPass" type="password" placeholder="Password"><button onclick="login()">Login / Register</button><p id="lMsg"></p></div>
+<div id="app" class="hidden">
+<input id="search" placeholder="🔍 Search people..." oninput="doSearch(this.value)"><div id="searchRes"></div>
+
+<!-- FEED TAB -->
+<div id="tab-feed">
+<div class="card"><div class="post-head"><img class="ava" id="myAva" src="https://i.pravatar.cc/100"><b id="myName2">You</b></div>
+<textarea id="postText" placeholder="What's on your mind, Emeka?"></textarea>
+<input id="postMedia" placeholder="Paste photo / video link (optional)"><input type="file" id="postFile" accept="image/*,video/*"><button onclick="addPost()">Post to Feed →</button></div>
+
+<div class="card"><b>Stories</b><div class="row" id="storyRow"></div>
+<input id="storyText" placeholder="Story text - try [MUSIC:url|Title]"><input id="storyMedia" placeholder="Photo / video link"><input type="file" id="storyFile" accept="image/*,video/*"><button onclick="addStory()">Post Story</button></div>
+
+<div id="feedList"></div>
+</div>
+
+<!-- OTHER TABS -->
+<div id="tab-stories" class="hidden"><div class="card"><h3>All Stories</h3><div id="storyList"></div></div></div>
+<div id="tab-reels" class="hidden"><div class="card"><h3>Reels</h3><input id="reelText" placeholder="Reel caption"><input id="reelMedia" placeholder="Video link"><button onclick="addReel()">Post Reel</button></div><div id="reelList"></div></div>
+<div id="tab-market" class="hidden"><div class="card"><h3>Marketplace</h3><input id="mTitle" placeholder="Item name"><input id="mPrice" placeholder="Price"><input id="mMedia" placeholder="Photo link"><button onclick="addMarket()">List Item</button></div><div id="marketList"></div></div>
+<div id="tab-msg" class="hidden"><div class="card"><h3>Messages</h3><div id="userList"></div><div id="chatBox"></div><input id="msgText" placeholder="Type message..."><button onclick="sendMsg()">Send</button></div></div>
+
+</div>
+</div>
+<div class="nav"><b onclick="showTab('feed')">Feed</b><b onclick="showTab('stories')">Stories</b><b onclick="showTab('reels')">Reels</b><b onclick="showTab('market')">Market</b><b onclick="showTab('msg')">Messages</b></div>
+
 <script>
-// ===== CONFIG =====
-var SUPABASE_URL = "https://bqscdfkkcshiokijavlr.supabase.co";
-var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxc2NkZmtrY3NoaW9raWphdmxyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNTY0NjQsImV4cCI6MjExMjczMjQ2NH0.SsRgQ8pK8Vm9CCp85DwfrGaL4JI-jvclKsTnjzqrzb0";
-var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-var me = null;
-var currentStories = [];
-var currentStoryIndex = 0;
-var currentPartner = null;
-
-// ===== HELPERS =====
-function esc(s){ return String(s||"").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-function isVideoUrl(u){ u=String(u||"").toLowerCase(); return u.indexOf(".mp4")!==-1 || u.indexOf(".webm")!==-1 || u.indexOf(".mov")!==-1 || u.indexOf("video")!==-1; }
-function mediaHtml(url){
-  if(!url) return "";
-  if(url.indexOf("data:video")===0 || isVideoUrl(url)) return '<video class="post-img" controls src="'+url+'"></video>';
-  return '<img class="post-img" src="'+url+'" loading="lazy">';
+var SUPABASE_URL="https://bqscdfkkcshiokijavlr.supabase.co";
+var SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxc2NkZmtrY3NoaW9raWphdmxyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNTY0NjQsImV4cCI6MjExMjczMjQ2NH0.SsRgQ8pK8Vm9CCp85DwfrGaL4JI-jvclKsTnjzqrzb0";
+var supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+var me="", chatWith="Asino";
+function showTab(t){['feed','stories','reels','market','msg'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));document.getElementById('tab-'+t).classList.remove('hidden');loadAll();}
+async function login(){var n=document.getElementById('lName').value.trim(),p=document.getElementById('lPass').value.trim();if(!n||!p)return alert('Enter name + password');var {data}=await supabaseClient.from('profiles').select('*').eq('name',n).maybeSingle();if(!data){await supabaseClient.from('profiles').insert([{name:n,password:p}]);}else if(data.password!==p){document.getElementById('lMsg').innerText='Wrong password';return;}me=n;localStorage.setItem('funbook_me',n);document.getElementById('loginBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('myName2').innerText=n;loadAll();}
+function parseMusic(txt){var m=(txt||'').match(/\[MUSIC:(.*?)\|(.*?)\]/);if(!m)return{clean:txt,url:null,title:''};return{clean:txt.replace(m[0],'').trim(),url:m[1],title:m[2]}}
+function mediaHTML(url){if(!url)return'';if(url.match(/\.(mp4|mov|webm)/i))return '<video controls src="'+url+'"></video>';if(url.match(/\.(mp3|wav|ogg|m4a)/i))return '<audio controls src="'+url+'"></audio>';return '<img src="'+url+'">';}
+async function addPost(){var t=document.getElementById('postText').value,f=document.getElementById('postFile').files[0],link=document.getElementById('postMedia').value;var url=link;if(f)url=URL.createObjectURL(f);if(!t&&!url)return alert('Type something');await supabaseClient.from('posts').insert([{author:me,author_name:me,content:t,text:t,media_url:url,image:url}]);document.getElementById('postText').value='';loadAll();}
+async function addStory(){var t=document.getElementById('storyText').value,f=document.getElementById('storyFile').files[0],link=document.getElementById('storyMedia').value;var url=link;if(f)url=URL.createObjectURL(f);await supabaseClient.from('stories').insert([{author:me,author_name:me,content:t,text:t,media_url:url,image:url}]);loadAll();}
+async function addReel(){var t=document.getElementById('reelText').value,u=document.getElementById('reelMedia').value;await supabaseClient.from('reels').insert([{author:me,author_name:me,content:t,text:t,caption:t,media_url:u,video:u}]);loadAll();}
+async function addMarket(){var t=document.getElementById('mTitle').value,p=document.getElementById('mPrice').value,u=document.getElementById('mMedia').value;await supabaseClient.from('market').insert([{title:t,name:t,price:p,seller:me,author:me,media_url:u,image:u}]);loadAll();}
+async function loadAll(){
+var {data:posts}=await supabaseClient.from('posts').select('*').order('id',{ascending:false}).limit(30);
+document.getElementById('feedList').innerHTML=(posts||[]).map(p=>{var pm=parseMusic(p.content||p.text||'');return '<div class="card post"><div class="post-head"><img class="ava" src="https://i.pravatar.cc/100?u='+(p.author||'a')+'"><div><b>'+(p.author_name||p.author)+'</b><span>Just now • Funbook</span></div></div><p>'+pm.clean+'</p>'+(pm.url?'<div class="music">🎵 '+pm.title+'<audio controls src="'+pm.url+'"></audio></div>':'')+mediaHTML(p.media_url||p.image)+'<div class="actions"><button>👍 Like</button><button>💬 Comment</button><button>↗️ Share</button></div></div>'}).join('')||'<div class="card">No posts yet — be first to post!</div>';
+var {data:stories}=await supabaseClient.from('stories').select('*').order('id',{ascending:false}).limit(20);
+document.getElementById('storyRow').innerHTML=(stories||[]).map(s=>'<div class="story"><img src="'+(s.media_url||s.image||'https://i.pravatar.cc/100?u='+s.author)+'"><div>'+(s.author_name||s.author)+'</div></div>').join('');
+document.getElementById('storyList').innerHTML=(stories||[]).map(s=>{var pm=parseMusic(s.content||s.text||'');return '<div class="card post"><b>'+(s.author_name||s.author)+'</b><p>'+pm.clean+'</p>'+(pm.url?'<div class="music">🎵 '+pm.title+'<audio controls src="'+pm.url+'"></audio></div>':'')+mediaHTML(s.media_url||s.image)+'</div>'}).join('');
+var {data:reels}=await supabaseClient.from('reels').select('*').order('id',{ascending:false});document.getElementById('reelList').innerHTML=(reels||[]).map(r=>'<div class="card post"><b>'+(r.author_name||r.author)+'</b><p>'+(r.content||'')+'</p>'+mediaHTML(r.media_url||r.video)+'</div>').join('');
+var {data:mk}=await supabaseClient.from('market').select('*').order('id',{ascending:false});document.getElementById('marketList').innerHTML=(mk||[]).map(m=>'<div class="card post"><b>'+(m.title||m.name)+'</b> - '+m.price+'<br><small>Seller: '+m.seller+'</small>'+mediaHTML(m.media_url||m.image)+'</div>').join('');
+var {data:users}=await supabaseClient.from('profiles').select('*');document.getElementById('userList').innerHTML=(users||[]).map(u=>'<button style="margin:3px" onclick="chatWith=\''+u.name+'\';loadChat()">'+u.name+'</button>').join('');
+loadChat();
 }
-// [MUSIC:url|Title] -> audio player + text without code
-function parseMusic(text){
-  text = text || "";
-  var m = text.match(/\[MUSIC:([^\|\]]+)\|?([^\]]*)\]/i);
-  if(!m) return {text:text, player:""};
-  var url = m[1].trim();
-  var title = (m[2]||"Music").trim() || "Music";
-  var clean = text.replace(m[0],"").trim();
-  var player = '<div style="background:#0f172a;padding:10px;border-radius:10px;margin-top:8px"><b>🎵 '+esc(title)+'</b><br><audio controls style="width:100%;margin-top:6px"><source src="'+url+'"></audio></div>';
-  return {text:clean, player:player};
-}
-function fileToDataURL(input, targetId, done){
-  var f = input.files && input.files[0]; if(!f) return;
-  var r = new FileReader();
-  r.onload = function(e){ document.getElementById(targetId).value = e.target.result; if(done) done(); };
-  r.readAsDataURL(f);
-}
-function scrollToId(id){ var el=document.getElementById(id); if(el) el.scrollIntoView({behavior:"smooth"}); }
-
-// ===== LOGIN =====
-function doLogin(){
-  var n = document.getElementById("loginName").value.trim();
-  var p = document.getElementById("loginPass").value;
-  if(!n || !p){ document.getElementById("loginMsg").innerText="Enter name + password"; return; }
-  document.getElementById("loginMsg").innerText="Logging in...";
-  sb.from("profiles").upsert({name:n, password:p},{onConflict:"name"}).then(function(res){
-    if(res.error){ document.getElementById("loginMsg").innerText="Error: "+res.error.message; return; }
-    me = n;
-    document.getElementById("loginPage").classList.add("hidden");
-    document.getElementById("appPage").classList.remove("hidden");
-    document.getElementById("bottomNav").classList.remove("hidden");
-    document.getElementById("myNameLabel").innerText = " - " + me;
-    loadAll();
-  });
-}
-function doLogout(){ location.reload(); }
-function loadAll(){ loadStories(); loadPosts(); loadReels(); loadMarket(); loadChats(); loadProfile(); }
-
-// ===== SEARCH =====
-function searchPeople(q){
-  var box = document.getElementById("searchResults");
-  if(!q || q.length < 2){ box.innerHTML=""; return; }
-  sb.from("profiles").select("*").ilike("name","%"+q+"%").limit(10).then(function(res){
-    box.innerHTML="";
-    (res.data||[]).forEach(function(u){
-      box.innerHTML += '<div style="padding:8px;border-bottom:1px solid #334155;cursor:pointer" onclick="openChat(\''+esc(u.name)+'\')"><b>'+esc(u.name)+'</b> — Tap to Chat</div>';
-    });
-  });
-}
-
-// ===== STORIES =====
-function loadStories(){
-  sb.from("stories").select("*").order("created_at",{ascending:false}).limit(50).then(function(res){
-    var rows = res.data||[];
-    currentStories = rows;
-    var row = document.getElementById("storyRow"); row.innerHTML="";
-    var feed = document.getElementById("storyFeed"); feed.innerHTML="";
-    rows.forEach(function(s,i){
-      var author = s.author_name || s.author || "Unknown";
-      var raw = s.content || s.text || "";
-      var pm = parseMusic(raw);
-      var media = s.media_url || s.image || s.media || "";
-      var thumb = media || "https://via.placeholder.com/62";
-      row.innerHTML += '<img class="story-circle" src="'+thumb+'" onclick="openStoryViewer('+i+')" title="'+esc(author)+'">';
-      feed.innerHTML += '<div class="card" style="margin:8px 0"><b>'+esc(author)+'</b><br>'+esc(pm.text)+pm.player+mediaHtml(media)+'<br><button class="small" onclick="openStoryViewer('+i+')">View Fullscreen</button></div>';
-    });
-  });
-}
-function createStory(){
-  var txt = document.getElementById("storyText").value;
-  var med = document.getElementById("storyMedia").value;
-  if(!txt && !med){ alert("Add text or photo"); return; }
-  sb.from("stories").insert({author:me, author_name:me, content:txt, text:txt, media_url:med, image:med}).then(function(res){
-    if(res.error){ alert(res.error.message); return; }
-    document.getElementById("storyText").value=""; document.getElementById("storyMedia").value="";
-    loadStories();
-  });
-}
-function openStoryViewer(i){
-  currentStoryIndex = i;
-  var s = currentStories[i]; if(!s) return;
-  document.getElementById("storyViewer").style.display="flex";
-  document.getElementById("viewerName").innerText = s.author_name || s.author || "Unknown";
-  var raw = s.content || s.text || "";
-  var pm = parseMusic(raw);
-  document.getElementById("viewerText").innerHTML = esc(pm.text) + pm.player;
-  var media = s.media_url || s.image || s.media || "";
-  var box = document.getElementById("viewerMedia");
-  if(media){ box.innerHTML = mediaHtml(media); } else { box.innerHTML = "<div style='padding:20px'>"+esc(pm.text)+"</div>"; }
-}
-function closeStoryViewer(){ document.getElementById("storyViewer").style.display="none"; pauseAllVideos(); }
-function nextStory(){ if(currentStoryIndex < currentStories.length-1) openStoryViewer(currentStoryIndex+1); }
-function prevStory(){ if(currentStoryIndex > 0) openStoryViewer(currentStoryIndex-1); }
-
-// ===== FEED / POSTS =====
-function loadPosts(){
-  sb.from("posts").select("*").order("created_at",{ascending:false}).limit(50).then(function(res){
-    var el = document.getElementById("feedList"); el.innerHTML="";
-    (res.data||[]).forEach(function(p){
-      var author = p.author_name || p.author || "Unknown";
-      var pm = parseMusic(p.content || p.text || "");
-      var media = p.media_url || p.image || p.media || "";
-      el.innerHTML += '<div class="card"><b>'+esc(author)+'</b><br>'+esc(pm.text)+pm.player+mediaHtml(media)+'</div>';
-    });
-  });
-}
-function createPost(){
-  var txt = document.getElementById("postText").value;
-  var med = document.getElementById("postMedia").value;
-  if(!txt && !med){ alert("Write something"); return; }
-  sb.from("posts").insert({author:me, author_name:me, content:txt, text:txt, media_url:med, image:med}).then(function(res){
-    if(res.error){ alert(res.error.message); return; }
-    document.getElementById("postText").value=""; document.getElementById("postMedia").value="";
-    loadPosts();
-  });
-}
-
-// ===== REELS =====
-function loadReels(){
-  sb.from("reels").select("*").order("created_at",{ascending:false}).limit(30).then(function(res){
-    var el = document.getElementById("reelList"); el.innerHTML="";
-    (res.data||[]).forEach(function(r){
-      var author = r.author_name || r.author || "Unknown";
-      var pm = parseMusic(r.content || r.text || r.caption || "");
-      var media = r.media_url || r.video || r.image || r.media || "";
-      el.innerHTML += '<div class="card"><b>'+esc(author)+'</b><br>'+esc(pm.text)+pm.player+mediaHtml(media)+'</div>';
-    });
-  });
-}
-function createReel(){
-  var txt = document.getElementById("reelText").value;
-  var med = document.getElementById("reelMedia").value;
-  if(!med){ alert("Add video link"); return; }
-  sb.from("reels").insert({author:me, author_name:me, content:txt, text:txt, caption:txt, media_url:med, video:med}).then(function(res){
-    if(res.error){ alert(res.error.message); return; }
-    document.getElementById("reelText").value=""; document.getElementById("reelMedia").value="";
-    loadReels();
-  });
-}
-
-// ===== MARKET =====
-function loadMarket(){
-  sb.from("market").select("*").order("created_at",{ascending:false}).limit(50).then(function(res){
-    var el = document.getElementById("marketList"); el.innerHTML="";
-    (res.data||[]).forEach(function(it){
-      var title = it.title || it.name || "Item";
-      var price = it.price || "";
-      var media = it.media_url || it.image || it.media || "";
-      el.innerHTML += '<div class="card"><b>'+esc(title)+'</b> — '+esc(price)+'<br>'+mediaHtml(media)+'<br><button class="small" onclick="openChat(\''+esc(it.seller||it.author||"")+'\')">Chat Seller</button></div>';
-    });
-  });
-}
-function createMarket(){
-  var t = document.getElementById("marketTitle").value;
-  var pr = document.getElementById("marketPrice").value;
-  var med = document.getElementById("marketMedia").value;
-  if(!t){ alert("Add title"); return; }
-  sb.from("market").insert({title:t, name:t, price:pr, seller:me, author:me, media_url:med, image:med}).then(function(res){
-    if(res.error){ alert(res.error.message); return; }
-    document.getElementById("marketTitle").value=""; document.getElementById("marketPrice").value=""; document.getElementById("marketMedia").value="";
-    loadMarket();
-  });
-}
-
-// ===== MESSAGES =====
-function loadChats(){
-  sb.from("profiles").select("*").limit(50).then(function(res){
-    var el = document.getElementById("chatList"); el.innerHTML="";
-    (res.data||[]).forEach(function(u){
-      if(u.name === me) return;
-      el.innerHTML += '<div style="padding:10px;border-bottom:1px solid #334155;cursor:pointer" onclick="openChat(\''+esc(u.name)+'\')"><b>'+esc(u.name)+'</b><br><span style="color:#94a3b8">Tap to chat</span></div>';
-    });
-  });
-}
-function openChat(name){
-  if(!name) return;
-  currentPartner = name;
-  document.getElementById("chatBox").classList.remove("hidden");
-  document.getElementById("chatTitle").innerText = "Chat with " + name;
-  loadChatMsgs();
-}
-function loadChatMsgs(){
-  if(!currentPartner) return;
-  sb.from("messages").select("*").order("created_at",{ascending:true}).limit(100).then(function(res){
-    var box = document.getElementById("chatMsgs"); box.innerHTML="";
-    (res.data||[]).forEach(function(m){
-      if((m.sender===me && m.receiver===currentPartner) || (m.sender===currentPartner && m.receiver===me)){
-        var mine = m.sender===me;
-        box.innerHTML += '<div class="msg-bubble '+(mine?"me":"them")+'">'+esc(m.content||m.message||"")+'</div><div class="clear"></div>';
-      }
-    });
-    box.scrollTop = box.scrollHeight;
-  });
-}
-function sendChat(){
-  if(!currentPartner){ alert("Select a chat first"); return; }
-  var txt = document.getElementById("chatInput").value; if(!txt) return;
-  sb.from("messages").insert({sender:me, receiver:currentPartner, content:txt, message:txt}).then(function(res){
-    if(res.error){ alert(res.error.message); return; }
-    document.getElementById("chatInput").value="";
-    loadChatMsgs();
-  });
-}
-
-// ===== PROFILE =====
-function loadProfile(){
-  document.getElementById("profileBox").innerHTML = "<b>"+esc(me)+"</b><br>Funbook Member";
-}
-
-// ===== FILE PICKERS - ONE EACH, NO DUPLICATES =====
-document.getElementById("storyFile").addEventListener("change", function(){ fileToDataURL(this,"storyMedia"); });
-document.getElementById("postFile").addEventListener("change", function(){ fileToDataURL(this,"postMedia"); });
-document.getElementById("reelFile").addEventListener("change", function(){ fileToDataURL(this,"reelMedia"); });
-document.getElementById("marketFile").addEventListener("change", function(){ fileToDataURL(this,"marketMedia"); });
-
-// ===== VIDEO - CLEAN, NO INTERVALS =====
-function pauseAllVideos(){ document.querySelectorAll("video").forEach(function(v){ v.pause(); }); }
-document.addEventListener("play", function(e){
-  if(e.target.tagName === "VIDEO"){
-    document.querySelectorAll("video").forEach(function(v){ if(v!==e.target) v.pause(); });
-  }
-}, true);
-window.addEventListener("scroll", function(){
-  document.querySelectorAll("video").forEach(function(v){
-    var r = v.getBoundingClientRect();
-    if(r.bottom < 0 || r.top > window.innerHeight) v.pause();
-  });
-}, {passive:true});
-</script>
-</body>
-</html>
+async function loadChat(){var {data}=await supabaseClient.from('messages').select('*').order('id',{ascending:true}).limit(50);document.getElementById('chatBox').innerHTML=(data||[]).filter(m=>(m.sender===me&&m.receiver===chatWith)||(m.sender===chatWith&&m.receiver===me)).map(m=>'<div><b>'+m.sender+':</b> '+(m.content||m.message)+'</div>').join('');}
+async function sendMsg(){var t=document.getElementById('msgText').value;if(!t)return;await supabaseClient.from('messages').insert([{sender:me,receiver:chatWith,content:t,message:t}]);document.getElementById('msgText').value='';loadChat();}
+async function doSearch(q){if(!q)return document.getElementById('searchRes').innerHTML='';var {data}=await supabaseClient.from('profiles').select('*').ilike('name','%'+q+'%');document.getElementById('searchRes').innerHTML=(data||[]).map(u=>'<div class="card" onclick="chatWith=\''+u.name+'\';showTab(\'msg\')">'+u.name+' - tap to message</div>').join('');}
+var saved=localStorage.getItem('funbook_me');if(saved){document.getElementById('lName').value=saved;document.getElementById('lPass').value='';}
+</script></body></html>
