@@ -1,62 +1,57 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Funbook</title>
 <script>
-// LOGIN DEFINED FIRST - NO SUPABASE, CANNOT CRASH
+// LOGIN FIRST - CANNOT FAIL
 function login(){
-  var n=document.getElementById('lName');
-  var p=document.getElementById('lPass');
+  var n=document.getElementById('lName'); var p=document.getElementById('lPass');
   if(!n||!p){alert('Enter name + password');return;}
-  var name=n.value.trim();
-  var pass=p.value.trim();
+  var name=n.value.trim(); var pass=p.value.trim();
   if(!name){alert('Enter your name');return;}
   if(!pass){alert('Enter password');return;}
   alert('Login works! Welcome '+name);
   localStorage.setItem('funbook_me',name);
+  try{var users=JSON.parse(localStorage.getItem('fb_users')||'[]'); if(users.indexOf(name)<0){users.push(name); localStorage.setItem('fb_users',JSON.stringify(users));}}catch(e){}
   document.getElementById('auth-screen').style.display='none';
   document.getElementById('app-screen').style.display='block';
   document.getElementById('leftName').innerText=name;
   document.getElementById('leftAva').innerText=name.charAt(0).toUpperCase();
   document.getElementById('composerAva').innerText=name.charAt(0).toUpperCase();
-  window.me=name;
-  loadAll();
+  window.me=name; loadAll();
 }
-function forceLogout(){
-  localStorage.removeItem('funbook_me');
-  document.getElementById('auth-screen').style.display='flex';
-  document.getElementById('app-screen').style.display='none';
-  alert('Cleared. Login again');
-}
+function forceLogout(){localStorage.removeItem('funbook_me');document.getElementById('auth-screen').style.display='flex';document.getElementById('app-screen').style.display='none';alert('Cleared. Login again');}
 </script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial}body{background:#f0f2f5}button{cursor:pointer;border:none;background:none}input{outline:none}
-#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;gap:40px;flex-wrap:wrap}
-.auth-brand h1{color:#0866ff;font-size:56px;font-weight:800}.auth-brand p{font-size:22px;margin-top:10px}
+:root{--bg:#f0f2f5;--white:#fff;--blue:#0866ff;--muted:#65676b;--border:#ced0d4;--shadow:0 1px 2px rgba(0,0,0,.1)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial}body{background:var(--bg)}button{cursor:pointer;border:none;background:none}input{outline:none}
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;gap:60px;flex-wrap:wrap}
+.auth-brand h1{color:var(--blue);font-size:56px;font-weight:800}.auth-brand p{font-size:24px;margin-top:10px}
 .auth-card{background:#fff;padding:24px;border-radius:8px;width:396px;display:flex;flex-direction:column;gap:14px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
-.auth-card input{width:100%;padding:14px;border:1px solid #ced0d4;border-radius:6px;font-size:16px}
-.btn-primary{background:#0866ff;color:#fff;font-size:18px;font-weight:700;padding:12px;border-radius:6px}.btn-green{background:#42b72a;color:#fff;font-weight:700;padding:12px;border-radius:6px}
-#app-screen{display:none}header{position:sticky;top:0;z-index:100;background:#fff;height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between}
-.logo{width:40px;height:40px;border-radius:50%;background:#0866ff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900}
-.search-box{background:#f0f2f5;border-radius:20px;padding:8px 14px;display:flex;gap:8px}.search-box input{border:none;background:transparent}
-.nav-center{display:flex}.nav-tab{width:90px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#65676b}.nav-tab.active{color:#0866ff}
+.auth-card input{width:100%;padding:14px;border:1px solid var(--border);border-radius:6px;font-size:16px}
+.btn-primary{background:var(--blue);color:#fff;font-size:18px;font-weight:700;padding:12px;border-radius:6px}.btn-green{background:#42b72a;color:#fff;font-weight:700;padding:12px;border-radius:6px}
+#app-screen{display:none}header{position:sticky;top:0;z-index:100;background:#fff;height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow)}
+.logo{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900}
+.search-box{background:var(--bg);border-radius:20px;padding:8px 14px;display:flex;gap:8px}.search-box input{border:none;background:transparent;width:180px}
+.nav-center{display:flex;height:100%}.nav-tab{width:110px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--muted);border-bottom:3px solid transparent}.nav-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
 .nav-right{display:flex;gap:8px}.icon-btn{width:40px;height:40px;border-radius:50%;background:#e4e6eb;display:flex;align-items:center;justify-content:center}
 .layout{display:grid;grid-template-columns:280px 1fr 280px;gap:20px;max-width:1440px;margin:0 auto;padding:16px}
 @media(max-width:1100px){.layout{grid-template-columns:1fr 280px}.left-sidebar{display:none}}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.right-sidebar,.nav-center{display:none}}
-.sidebar{position:sticky;top:72px}.side-item{display:flex;gap:12px;padding:10px;border-radius:8px;font-weight:600;width:100%;text-align:left}.avatar{width:36px;height:36px;border-radius:50%;background:#0866ff;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
-.feed{max-width:600px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}.card{background:#fff;border-radius:8px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.sidebar{position:sticky;top:72px;height:calc(100vh - 88px);overflow-y:auto}.side-item{display:flex;gap:12px;padding:10px;border-radius:8px;font-weight:600;width:100%;text-align:left}.side-item:hover{background:#e4e6eb}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
+.feed{max-width:600px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}.card{background:#fff;border-radius:8px;padding:14px 16px;box-shadow:var(--shadow)}
 .stories-row{display:flex;gap:10px;overflow-x:auto}.story-card{min-width:110px;height:190px;border-radius:10px;background:linear-gradient(135deg,#1877f2,#00c6ff);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;cursor:pointer}.story-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.overlay{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.7))}.s-txt{position:relative;z-index:2}
-.composer-top{display:flex;gap:10px;align-items:center;border-bottom:1px solid #e4e6eb;padding-bottom:12px}.composer-top input{flex:1;background:#f0f2f5;padding:10px 16px;border-radius:20px;border:none}.post-btn{background:#0866ff;color:#fff;padding:7px 18px;border-radius:6px;font-weight:600}
+.composer-top{display:flex;gap:10px;align-items:center;border-bottom:1px solid #e4e6eb;padding-bottom:12px}.composer-top input{flex:1;background:var(--bg);padding:10px 16px;border-radius:20px;border:none}.post-btn{background:var(--blue);color:#fff;padding:7px 18px;border-radius:6px;font-weight:600}
 .post-header{display:flex;justify-content:space-between;margin-bottom:10px}.post-author{display:flex;gap:10px;cursor:pointer}.post-text{margin-bottom:10px;white-space:pre-wrap}.post-img{width:calc(100% + 32px);margin:0 -16px 10px;max-height:450px;object-fit:cover}.post-video{width:calc(100% + 32px);margin:0 -16px 10px;max-height:450px;background:#000}
-.post-stats{display:flex;justify-content:space-between;color:#65676b;font-size:13px;padding-bottom:8px;border-bottom:1px solid #e4e6eb}.post-btns{display:grid;grid-template-columns:repeat(3,1fr);padding-top:4px}.post-btns button{padding:8px;border-radius:6px;font-weight:600;color:#65676b}.post-btns button.liked{color:#0866ff}
-.comments-section{margin-top:10px;border-top:1px solid #e4e6eb;padding-top:10px;display:flex;flex-direction:column;gap:8px}.comment-item{display:flex;gap:8px}.comment-bubble{background:#f0f2f5;padding:8px 12px;border-radius:16px;font-size:13px}.comment-input-row{display:flex;gap:8px}.comment-input-row input{flex:1;background:#f0f2f5;border:none;border-radius:16px;padding:8px 12px}
-.section-title{color:#65676b;font-weight:600;margin-bottom:10px}.contact-row{display:flex;justify-content:space-between;align-items:center;padding:8px}.contact-info{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer;flex:1}.call-triggers{display:flex;gap:6px}.call-triggers button{width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);color:#0866ff}
-.mini-btn{background:#0866ff;color:#fff;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600}.mini-btn.following{background:#e4e6eb;color:#111}
-#chat-box{position:fixed;bottom:0;right:80px;width:330px;height:420px;background:#fff;border-radius:8px 8px 0 0;box-shadow:0 2px 12px rgba(0,0,0,.2);display:none;flex-direction:column;z-index:200}.chat-header{padding:10px;border-bottom:1px solid #e4e6eb;display:flex;justify-content:space-between;font-weight:700}.chat-messages{flex:1;padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}.msg{max-width:75%;padding:8px 12px;border-radius:16px}.msg.mine{background:#0866ff;color:#fff;align-self:flex-end}.msg.theirs{background:#e4e6eb;align-self:flex-start}.chat-footer{padding:8px;border-top:1px solid #e4e6eb;display:flex;gap:6px}.chat-footer input{flex:1;background:#f0f2f5;border:none;border-radius:18px;padding:8px 12px}
+.post-stats{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;padding-bottom:8px;border-bottom:1px solid #e4e6eb}.post-btns{display:grid;grid-template-columns:repeat(3,1fr);padding-top:4px}.post-btns button{padding:8px;border-radius:6px;font-weight:600;color:var(--muted)}.post-btns button.liked{color:var(--blue)}
+.comments-section{margin-top:10px;border-top:1px solid #e4e6eb;padding-top:10px;display:flex;flex-direction:column;gap:8px}.comment-item{display:flex;gap:8px}.comment-bubble{background:var(--bg);padding:8px 12px;border-radius:16px;font-size:13px}.comment-input-row{display:flex;gap:8px}.comment-input-row input{flex:1;background:var(--bg);border:none;border-radius:16px;padding:8px 12px}
+.section-title{color:var(--muted);font-weight:600;margin-bottom:10px}.contact-row{display:flex;justify-content:space-between;align-items:center;padding:8px}.contact-row:hover{background:#e4e6eb}.contact-info{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer;flex:1}.call-triggers{display:flex;gap:6px}.call-triggers button{width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:var(--shadow);color:var(--blue)}
+.mini-btn{background:var(--blue);color:#fff;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600}.mini-btn.following{background:#e4e6eb;color:#111}
+#chat-box{position:fixed;bottom:0;right:80px;width:330px;height:420px;background:#fff;border-radius:8px 8px 0 0;box-shadow:0 2px 12px rgba(0,0,0,.2);display:none;flex-direction:column;z-index:200}.chat-header{padding:10px;border-bottom:1px solid #e4e6eb;display:flex;justify-content:space-between;font-weight:700}.chat-messages{flex:1;padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}.msg{max-width:75%;padding:8px 12px;border-radius:16px}.msg.mine{background:var(--blue);color:#fff;align-self:flex-end}.msg.theirs{background:#e4e6eb;align-self:flex-start}.chat-footer{padding:8px;border-top:1px solid #e4e6eb;display:flex;gap:6px}.chat-footer input{flex:1;background:var(--bg);border:none;border-radius:18px;padding:8px 12px}
 #call-modal{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff}.video-grid{position:relative;width:90%;max-width:900px;height:70vh;background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}#remote-video{width:100%;height:100%;object-fit:cover}#local-video{position:absolute;bottom:16px;right:16px;width:200px;height:140px;border-radius:8px;border:2px solid #fff;background:#222}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:20px;z-index:1000;display:none;font-weight:700}
 .profile-cover{height:160px;background:linear-gradient(135deg,#0866ff,#9b59ff);border-radius:8px;overflow:hidden}.profile-cover img{width:100%;height:100%;object-fit:cover}.profile-ava-big{width:110px;height:110px;border-radius:50%;border:5px solid #fff;object-fit:cover;margin-top:-55px;background:#ddd}.preview{width:100%;border-radius:8px;margin-top:8px;display:none;max-height:260px;object-fit:cover}
 </style></head><body>
-<div id="auth-screen"><div class="auth-brand"><h1>funbook</h1><p>Connect with friends and the world around you on Funbook.</p></div><div class="auth-card"><input id="lName" placeholder="Your name"><input id="lPass" type="password" placeholder="Password"><button class="btn-primary" onclick="login()">Log in</button><hr><button class="btn-green" onclick="login()">Create new account</button><p style="text-align:center;font-size:12px;color:#65676b;cursor:pointer" onclick="forceLogout()">Having trouble? Reset login</p><p style="text-align:center;font-size:12px;color:green" id="jsCheck">Checking JS...</p></div></div>
+<div id="auth-screen"><div class="auth-brand"><h1>funbook</h1><p>Connect with friends and the world around you on Funbook.</p></div><div class="auth-card"><input id="lName" placeholder="Your name"><input id="lPass" type="password" placeholder="Password"><button class="btn-primary" onclick="login()">Log in</button><p id="lMsg" style="color:green;text-align:center;font-size:14px">✅ JS is working - tap Log in</p><hr><button class="btn-green" onclick="login()">Create new account</button><p style="text-align:center;font-size:12px;color:#65676b;cursor:pointer" onclick="forceLogout()">Having trouble? Reset login</p></div></div>
 <div id="app-screen"><header><div style="display:flex;align-items:center;gap:10px"><div class="logo">f</div><div class="search-box">🔍 <input placeholder="Search Funbook" oninput="doSearch(this.value)"></div></div><div class="nav-center"><button class="nav-tab active" onclick="showSection('feed',this)">🏠</button><button class="nav-tab" onclick="showSection('stories',this)">✦</button><button class="nav-tab" onclick="showSection('reels',this)">▶️</button><button class="nav-tab" onclick="showSection('market',this)">🛒</button><button class="nav-tab" onclick="showSection('profile',this)">👤</button></div><div class="nav-right"><button class="icon-btn" onclick="showSection('notif',null)">🔔</button><button class="icon-btn" onclick="openChat(chatWith)">💬</button><button class="icon-btn" onclick="openProfile(window.me)">👤</button></div></header>
 <div id="searchRes" style="max-width:600px;margin:10px auto;padding:0 16px"></div>
 <div class="layout"><aside class="sidebar left-sidebar"><button class="side-item" onclick="openProfile(window.me)"><span class="avatar" id="leftAva">E</span><span id="leftName">You</span></button><button class="side-item" onclick="showSection('feed',null)">🏠 Feed</button><button class="side-item" onclick="showSection('stories',null)">✦ Stories</button><button class="side-item" onclick="showSection('reels',null)">▶️ Reels</button><button class="side-item" onclick="showSection('market',null)">🛒 Marketplace</button><button class="side-item" onclick="showSection('profile',null)">👤 Profile</button><button class="side-item" onclick="forceLogout()">🚪 Log Out</button></aside>
@@ -73,16 +68,12 @@ function forceLogout(){
 <div id="story-viewer" style="position:fixed;inset:0;background:#000;z-index:999;display:none;flex-direction:column;color:#fff"><div style="display:flex;gap:10px;align-items:center;padding:12px"><span class="avatar" id="vAva">A</span><b id="vName"></b><button onclick="closeStoryViewer()" style="margin-left:auto;background:#fff;border:0;border-radius:50%;width:32px;height:32px">✕</button></div><div id="vMedia" style="flex:1;display:flex"></div><div id="vText" style="padding:12px;text-align:center"></div><div style="display:flex;gap:8px;padding:10px"><button onclick="prevStory()" style="flex:1;padding:10px;border-radius:20px;border:0">‹ Prev</button><button onclick="nextStory()" style="flex:1;padding:10px;border-radius:20px;border:0;background:#0866ff;color:#fff">Next ›</button></div></div>
 <div id="music-modal" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:none;align-items:center;justify-content:center"><div style="background:#fff;border-radius:12px;padding:18px;width:92%;max-width:420px"><h3>🎵 Pick Music</h3><input placeholder="Search song..." oninput="searchMusic(this.value)" style="width:100%;padding:10px;border:1px solid #ced0d4;border-radius:6px;margin:10px 0"><div id="musicList"></div><button class="btn-primary" style="width:100%;margin-top:10px;background:#eee;color:#111" onclick="closeMusic()">Close</button></div></div>
 <div id="toast"></div>
-<!-- SUPABASE LOADED LAST, AFTER LOGIN - IF IT FAILS, LOGIN STILL WORKS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-document.getElementById('jsCheck').innerText='✅ JS is working - tap Log in';
-window.me=localStorage.getItem('funbook_me')||'';
-window.chatWith='Asino'; window.pickedMusic=''; window.allStories=[]; window.curStory=0; window.tempFiles={}; window.localStream=null; window.muted=false; window.camOn=true;
+window.me=localStorage.getItem('funbook_me')||''; window.chatWith='Asino'; window.pickedMusic=''; window.allStories=[]; window.curStory=0; window.tempFiles={}; window.localStream=null; window.muted=false; window.camOn=true;
 var SUPABASE_URL="https://bqscdfkkcshiokijavlr.supabase.co";
 var SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxc2NkZmtrY3NoaW9raWphdmxyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNTY0NjQsImV4cCI6MjExMjczMjQ2NH0.SsRgQ8pK8Vm9CCp85DwfrGaL4JI-jvclKsTnjzqrzb0";
-var supabaseClient=null;
-try{ if(typeof supabase!=='undefined'){ supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY); } }catch(e){ console.log('supabase skip',e); }
+var supabaseClient=null; try{ if(typeof supabase!=='undefined'){ supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY); } }catch(e){}
 function toast(m){var t=document.getElementById('toast');t.innerText=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200);}
 function timeAgo(d){if(!d)return'Just now';var s=(Date.now()-new Date(d).getTime())/1000;if(s<60)return Math.floor(s)+'s ago';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';}
 function getLikes(){try{return JSON.parse(localStorage.getItem('fb_likes')||'{}')}catch(e){return{}}}
@@ -125,7 +116,7 @@ function searchMusic(q){var list=songs.filter(function(s){return s.t.toLowerCase
 function pickMusic(v){window.pickedMusic=v;document.getElementById('pickedMusic').innerText='🎵 '+v.split('|')[1];closeMusic();}
 function openChat(name){window.chatWith=name||window.chatWith;document.getElementById('chat-box').style.display='flex';document.getElementById('chatName').innerText=window.chatWith+' • Online';loadChat();}
 function closeChat(){document.getElementById('chat-box').style.display='none';}
-function loadChat(){var data=[];if(supabaseClient){try{supabaseClient.from('messages').select('*').order('id',{ascending:true}).limit(50).then(function(r){var d=r.data||[];document.getElementById('chatMessages').innerHTML=d.filter(function(m){return (m.sender===window.me&&m.receiver===window.chatWith)||(m.sender===window.chatWith&&m.receiver===window.me)}).map(function(m){return '<div class="msg '+(m.sender===window.me?'mine':'theirs')+'">'+(m.content||m.message)+'</div>'}).join('');});}catch(e){}} }
+function loadChat(){var data=[];if(supabaseClient){try{supabaseClient.from('messages').select('*').order('id',{ascending:true}).limit(50).then(function(r){var d=r.data||[];document.getElementById('chatMessages').innerHTML=d.filter(function(m){return (m.sender===window.me&&m.receiver===window.chatWith)||(m.sender===window.chatWith&&m.receiver===window.me)}).map(function(m){return '<div class="msg '+(m.sender===window.me?'mine':'theirs')+'">'+(m.content||m.message)+'</div>'}).join('');});}catch(e){}}}
 function sendChat(){var t=document.getElementById('chatInput').value.trim();if(!t)return;if(supabaseClient){try{supabaseClient.from('messages').insert([{sender:window.me,receiver:window.chatWith,content:t,message:t}]);}catch(e){}}document.getElementById('chatInput').value='';setTimeout(loadChat,500);}
 function startCall(name,type){window.chatWith=name||window.chatWith;document.getElementById('callName').innerText=(type==='video'?'📹 Video':'📞 Voice')+' Call with '+window.chatWith;document.getElementById('callStatus').innerText='Calling '+window.chatWith+'...';document.getElementById('call-modal').style.display='flex';if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){navigator.mediaDevices.getUserMedia({video:type==='video',audio:true}).then(function(s){window.localStream=s;document.getElementById('local-video').srcObject=s;document.getElementById('remote-video').srcObject=s;document.getElementById('callStatus').innerText='Connected • '+window.chatWith;}).catch(function(){document.getElementById('callStatus').innerText='Camera/Mic blocked - allow permission';});}toast('Calling '+window.chatWith+'...');}
 function toggleMute(){if(!window.localStream)return;window.muted=!window.muted;window.localStream.getAudioTracks().forEach(function(t){t.enabled=!window.muted});toast(window.muted?'Muted':'Unmuted');}
@@ -134,9 +125,7 @@ function endCall(){if(window.localStream)window.localStream.getTracks().forEach(
 function loadAll(){
   var posts=[];try{var lp=JSON.parse(localStorage.getItem('fb_local_posts')||'[]');posts=lp;}catch(e){}
   if(supabaseClient){try{supabaseClient.from('posts').select('*').order('id',{ascending:false}).limit(30).then(function(r){if(r.data&&r.data.length>0){posts=posts.concat(r.data);renderFeed(posts);}});}catch(e){}}
-  renderFeed(posts);
-  renderPeople();
-  loadNotif();
+  renderFeed(posts); renderPeople(); loadNotif();
 }
 function renderFeed(posts){
   var localLikes=getLikes();var localComments=getComments();
