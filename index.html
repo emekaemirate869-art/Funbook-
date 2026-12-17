@@ -909,7 +909,7 @@ function addStoryViewer(){
     var r = el.getBoundingClientRect();
     if(r.height <= 350 || r.width <= 150) return;
     var p = el, isFixed = false, isFeed = false;
-    for(var i = 0; i < 6 && p; i++){
+    for(var i = 0; i < 2 && p; i++){
       if(getComputedStyle(p).position === "fixed") isFixed = true;
       if(p.textContent && p.textContent.includes("Like") && p.textContent.includes("Share")) isFeed = true;
       p = p.parentElement;
