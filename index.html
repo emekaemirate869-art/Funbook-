@@ -1186,7 +1186,7 @@ setInterval(setupAvatarUpload, 800);async function openUserProfile(author){
 
   document.getElementById("closeUserProfile").onclick = function(){ box.remove(); };
 
-  var postsRes = await sb.from("posts").select("*").eq("author", author).order("created_at", {ascending:false});
+  var postsRes = await sb.from("posts").select("*").ilike("author", "%"+author+"%").order("created_at", {ascending:false});
   var posts = postsRes.data || [];alert("author=["+author+"] posts="+(postsRes.data?postsRes.data.length:"null")+" error="+(postsRes.error?postsRes.error.message:"none"));
   var photos = posts.filter(function(p){ return p.image; }).length;
 
