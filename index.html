@@ -737,13 +737,26 @@ function playPop(){
     o.start(); o.stop(ctx.currentTime + 0.18);
   }catch(e){}
 }
-
+function updateLikeUI(id, delta, emoji){
+  document.querySelectorAll("button").forEach(function(b){
+    var oc = b.getAttribute("onclick") || "";
+    if(!oc.includes("toggleLike") || !oc.includes(String(id))) return;
+    b.style.color = delta > 0 ? "#1877f2" : "";
+    b.style.fontWeight = delta > 0 ? "bold" : "";
+    var m = b.textContent.match(/\d+/);
+    if(m){
+      var n = Math.max(0, parseInt(m[0]) + delta);
+      b.textContent = b.textContent.replace(/\d+/, n);
+    }
+    if(delta > 0 && emoji) b.textContent = b.textContent.replace(/^[^\w]+/, emoji + " ");
+  });
+  }
 async function toggleLike(id){
   var check = await sb.from("post_likes").select("*").eq("post_id", id).eq("user_id", currentUser.id);
   if(check.data && check.data.length){
     await sb.from("post_likes").delete().eq("post_id", id).eq("user_id", currentUser.id);
     playPop();
-    loadPosts();
+    updateLikeUI(id, -1, "👍");
     return;
   }
   var old = document.getElementById("emojiPop");
@@ -759,7 +772,7 @@ async function toggleLike(id){
       playPop();
       pop.remove();
       await sb.from("post_likes").insert({post_id:id, user_id:currentUser.id, reaction:e});
-      loadPosts();
+    updateLikeUI(id, 1, e);
     };
     pop.appendChild(b);
   });
