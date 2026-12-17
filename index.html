@@ -891,10 +891,17 @@ async function getLiveStories(){
 }
 
 function addStoryViewer(){
-  var big = null;
+    var big = null;
   document.querySelectorAll("img,video").forEach(function(el){
     var r = el.getBoundingClientRect();
-    if(r.height > 350 && r.width > 150) big = el;
+    if(r.height <= 350 || r.width <= 150) return;
+    var p = el, isFixed = false, isFeed = false;
+    for(var i = 0; i < 6 && p; i++){
+      if(getComputedStyle(p).position === "fixed") isFixed = true;
+      if(p.textContent && p.textContent.includes("Like") && p.textContent.includes("Share")) isFeed = true;
+      p = p.parentElement;
+    }
+    if(isFixed && !isFeed) big = el;
   });
   if(!big || document.getElementById("storyNextBtn")) return;
   var box = big.parentElement;
