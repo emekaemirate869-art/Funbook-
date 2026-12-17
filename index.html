@@ -698,6 +698,73 @@ function endCall(notify){
   document.getElementById("local-video").srcObject = null;
 }
 initSession();
-</script>
+async function sharePost(id){
+  var post = allPosts.filter(function(p){ return p.id == id; })[0];
+  if(!post) return;
+  await sb.from("post_shares").insert({post_id:id, user_id:currentUser.id});
+  if(confirm("Share to your Funbook feed?\n\nOK = Share to feed\nCancel = Share to WhatsApp")){
+    var author = post._author || "Funbook User";
+    await sb.from("posts").insert({
+      user_id: currentUser.id,
+      content: "↗️ Shared " + author + "'s post:\n" + (post.content || ""),
+      media_url: post.media_url || null,
+      media_type: post.media_type || null
+    });
+    alert("Shared to your feed!");
+    loadPosts();
+    window.scrollTo(0,0);
+  }else{
+    var text = post.content || "Check this post on Funbook";
+    var url = location.href.split("?")[0] + "?post=" + id;
+    if(navigator.share){
+      try{ await navigator.share({title:"Funbook", text:text, url:url}); }catch(e){}
+    }else{
+      await navigator.clipboard.writeText(text + " " + url);
+      alert("Link copied!");
+    }
+  }
+}
+
+function playPop(){
+  try{
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.setValueAtTime(600, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.12);
+    g.gain.setValueAtTime(0.25, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+    o.start(); o.stop(ctx.currentTime + 0.18);
+  }catch(e){}
+}
+
+async function toggleLike(id){
+  var check = await sb.from("post_likes").select("*").eq("post_id", id).eq("user_id", currentUser.id);
+  if(check.data && check.data.length){
+    await sb.from("post_likes").delete().eq("post_id", id).eq("user_id", currentUser.id);
+    playPop();
+    loadPosts();
+    return;
+  }
+  var old = document.getElementById("emojiPop");
+  if(old) old.remove();
+  var pop = document.createElement("div");
+  pop.id = "emojiPop";
+  pop.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;border-radius:40px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:10px 14px;z-index:9999;display:flex;gap:8px";
+  ["👍","❤️","😂","😮","😢","😡"].forEach(function(e){
+    var b = document.createElement("button");
+    b.textContent = e;
+    b.style.cssText = "font-size:32px;background:none;border:none;cursor:pointer";
+    b.onclick = async function(){
+      playPop();
+      pop.remove();
+      await sb.from("post_likes").insert({post_id:id, user_id:currentUser.id, reaction:e});
+      loadPosts();
+    };
+    pop.appendChild(b);
+  });
+  document.body.appendChild(pop);
+  setTimeout(function(){ if(pop.parentNode) pop.remove(); }, 6000);
+      }</script>
 </body>
 </html>
