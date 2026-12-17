@@ -1189,7 +1189,6 @@ setInterval(setupAvatarUpload, 800);async function openUserProfile(author){
 var profId = null;
 if(window._postProfs){ Object.keys(window._postProfs).forEach(function(k){ var pr = window._postProfs[k] || {}; if(pr.full_name === author || pr.username === author) profId = k; }); }
 var posts = (typeof allPosts !== "undefined" ? allPosts : []).filter(function(p){ return profId && String(p.user_id) === String(profId); });
-alert("author=["+author+"] id="+profId+" posts="+posts.length);
   var photos = posts.filter(function(p){ return p.image; }).length;
 
   var followersRes = await sb.from("follows").select("*").eq("following", author);
@@ -1211,7 +1210,7 @@ alert("author=["+author+"] id="+profId+" posts="+posts.length);
     card.innerHTML =
       "<b>" + p.author + "</b>" +
       "<div style='color:#777;font-size:13px'>" + new Date(p.created_at).toLocaleString() + "</div>" +
-      "<p>" + (p.text || "") + "</p>" +
+      "<p>" + ((p.content && p.content !== "null") ? p.content : "") + "</p>" +
       (p.image ? "<img src='" + p.image + "' style='width:100%;border-radius:12px'>" : "") +
       "<div style='margin-top:10px;color:#555'>❤️ " + (p.likes || 0) + "</div>";
     postsBox.appendChild(card);
