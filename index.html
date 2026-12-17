@@ -1208,7 +1208,7 @@ var posts = (typeof allPosts !== "undefined" ? allPosts : []).filter(function(p)
     var card = document.createElement("div");
     card.style.cssText = "background:#fff;border-radius:14px;padding:16px;margin-bottom:12px";
     card.innerHTML =
-      "<b>" + p.author + "</b>" +
+      "<b>" + author + "</b>" +
       "<div style='color:#777;font-size:13px'>" + new Date(p.created_at).toLocaleString() + "</div>" +
       "<p>" + ((p.content && p.content !== "null") ? p.content : "") + "</p>" +
       (p.image ? "<img src='" + p.image + "' style='width:100%;border-radius:12px'>" : "") +
