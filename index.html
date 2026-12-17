@@ -880,6 +880,118 @@ setInterval(fixStoryQuality, 500);function fixVideoScroll(){
     obs.observe(v);
   });
 }
-setInterval(fixVideoScroll, 800);</script>
+setInterval(fixVideoScroll, 800);window._storyIndex = 0;
+window._storyTimer = null;
+window._currentStory = null;
+
+async function getLiveStories(){
+  await sb.from("stories").delete().lt("expires_at", new Date().toISOString());
+  var r = await sb.from("stories").select("*").gt("expires_at", new Date().toISOString()).order("created_at", {ascending:true});
+  return r.data || [];
+}
+
+function addStoryViewer(){
+  var big = null;
+  document.querySelectorAll("img,video").forEach(function(el){
+    var r = el.getBoundingClientRect();
+    if(r.height > 350 && r.width > 150) big = el;
+  });
+  if(!big || document.getElementById("storyNextBtn")) return;
+  var box = big.parentElement;
+  box.style.cssText += ";position:relative;width:min(100vw,430px);aspect-ratio:9/16;max-height:100dvh;margin:0 auto;overflow:hidden;background:#000";
+  big.style.cssText += ";width:100%;height:100%;object-fit:cover";
+
+  var bar = document.createElement("div");
+  bar.style.cssText = "position:absolute;top:8px;left:8px;right:45px;height:4px;background:rgba(255,255,255,.4);border-radius:4px;z-index:9998;overflow:hidden";
+  bar.innerHTML = '<div id="storyProgress" style="height:100%;width:0;background:#fff"></div>';
+  box.appendChild(bar);
+
+  var label = document.createElement("div");
+  label.id = "storyTimeLabel";
+  label.style.cssText = "position:absolute;top:18px;left:55px;color:#fff;font-weight:bold;text-shadow:0 1px 3px #000;z-index:9998;font-size:13px";
+  box.appendChild(label);
+
+  var bottom = document.createElement("div");
+  bottom.style.cssText = "position:absolute;left:8px;right:8px;bottom:8px;z-index:9999";
+  bottom.innerHTML =
+    '<div id="storyComments" style="color:#fff;text-shadow:0 1px 3px #000;font-size:13px;max-height:70px;overflow:auto;margin-bottom:6px"></div>' +
+    '<div style="display:flex;gap:6px;justify-content:center;margin-bottom:6px">' +
+    ["👍","❤️","😂","🔥","😮","😢"].map(function(e){
+      return '<button class="storyEmoji" data-e="' + e + '" style="font-size:26px;background:rgba(0,0,0,.35);border:none;border-radius:50%;width:44px;height:44px">' + e + '</button>';
+    }).join("") + '</div>' +
+    '<div style="display:flex;gap:6px">' +
+    '<input id="storyCommentInput" placeholder="Reply to story..." style="flex:1;padding:11px;border-radius:24px;border:1px solid #fff;background:rgba(0,0,0,.35);color:#fff">' +
+    '<button id="storyCommentSend" style="background:#1877f2;color:#fff;border:none;border-radius:24px;padding:0 16px;font-weight:bold">Send</button></div>';
+  box.appendChild(bottom);
+
+  async function loadStoryComments(){
+    if(!window._currentStory) return;
+    var r = await sb.from("story_comments").select("*").eq("story_id", String(window._currentStory.id)).order("created_at", {ascending:true});
+    var reacts = await sb.from("story_reactions").select("*").eq("story_id", String(window._currentStory.id));
+    var html = "";
+    if(reacts.data && reacts.data.length) html += reacts.data.map(function(x){ return x.reaction; }).join(" ") + "<br>";
+    (r.data || []).slice(-3).forEach(function(c){ html += "💬 " + c.content + "<br>"; });
+    document.getElementById("storyComments").innerHTML = html;
+  }
+
+  bottom.querySelectorAll(".storyEmoji").forEach(function(b){
+    b.onclick = async function(){
+      if(!window._currentStory) return;
+      playPop();
+      await sb.from("story_reactions").upsert({story_id:String(window._currentStory.id), user_id:currentUser.id, reaction:b.dataset.e});
+      loadStoryComments();
+    };
+  });
+  document.getElementById("storyCommentSend").onclick = async function(){
+    var input = document.getElementById("storyCommentInput");
+    if(!input.value.trim() || !window._currentStory) return;
+    await sb.from("story_comments").insert({story_id:String(window._currentStory.id), user_id:currentUser.id, content:input.value.trim()});
+    input.value = "";
+    loadStoryComments();
+  };
+
+  async function showStory(list, idx){
+    if(idx < 0) idx = 0;
+    if(idx >= list.length){
+      clearTimeout(window._storyTimer);
+      box.querySelectorAll("button").forEach(function(b){ if(b.textContent.trim() === "×") b.click(); });
+      return;
+    }
+    window._storyIndex = idx;
+    var s = list[idx];
+    window._currentStory = s;
+    if(s.media_url && big.tagName === "IMG") big.src = s.media_url;
+    var ms = new Date(s.expires_at) - Date.now();
+    var hrs = Math.floor(ms / 3600000), mins = Math.floor(ms % 3600000 / 60000);
+    label.textContent = (s.music_title ? "🎵 " + s.music_title + " · " : "") + hrs + "h " + mins + "m left";
+    if(window._storyAudio) window._storyAudio.pause();
+    if(s.music_url){ window._storyAudio = new Audio(s.music_url); window._storyAudio.play().catch(function(){}); }
+    loadStoryComments();
+    var p = document.getElementById("storyProgress");
+    if(p){ p.style.transition = "none"; p.style.width = "0"; setTimeout(function(){ p.style.transition = "width 10s linear"; p.style.width = "100%"; }, 50); }
+    clearTimeout(window._storyTimer);
+    window._storyTimer = setTimeout(function(){ showStory(list, idx + 1); }, 10000);
+  }
+
+  var next = document.createElement("button");
+  next.id = "storyNextBtn"; next.textContent = "›";
+  next.style.cssText = "position:absolute;right:5px;top:42%;width:42px;height:42px;border-radius:50%;border:none;background:rgba(0,0,0,.45);color:#fff;font-size:28px;z-index:9999";
+  next.onclick = async function(){ showStory(await getLiveStories(), window._storyIndex + 1); };
+  box.appendChild(next);
+
+  var prev = document.createElement("button");
+  prev.textContent = "‹";
+  prev.style.cssText = "position:absolute;left:5px;top:42%;width:42px;height:42px;border-radius:50%;border:none;background:rgba(0,0,0,.45);color:#fff;font-size:28px;z-index:9999";
+  prev.onclick = async function(){ showStory(await getLiveStories(), window._storyIndex - 1); };
+  box.appendChild(prev);
+
+  getLiveStories().then(function(list){
+    var idx = 0;
+    list.forEach(function(s,i){ if(s.media_url && big.src && big.src.includes(s.media_url.split("/").pop())) idx = i; });
+    showStory(list, idx);
+  });
+}
+setInterval(addStoryViewer, 700);
+setInterval(getLiveStories, 60000);</script>
 </body>
 </html>
