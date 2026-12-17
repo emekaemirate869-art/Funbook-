@@ -1268,15 +1268,8 @@ function makeAuthorsClickable(){
   });
 }
 setInterval(makeAuthorsClickable, 1000);document.addEventListener("click", function(e){
-  if(e.target.closest("#userProfileOverlay")) return;
-  var t = e.target;
-  alert(
-    "TAG: " + t.tagName + "\n" +
-    "CLASS: " + t.className + "\n" +
-    "TEXT: [" + t.textContent.trim() + "]\n" +
-    "PARENT: " + t.parentElement.tagName + "." + t.parentElement.className + "\n" +
-    "PARENT TEXT: [" + t.parentElement.textContent.trim().slice(0,120) + "]"
-  );
+  var card = e.target.closest(".card");
+  if(card) alert(card.innerHTML.slice(0,900));
 }, true);</script>
 </body>
 </html>
