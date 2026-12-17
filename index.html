@@ -285,7 +285,43 @@ async function editBio(){
   currentProfile.bio = bio;
   document.getElementById("profile-bio").textContent = bio;
 }
-async function uploadToMedia(file){
+async function compressVideo(file, br){
+  br = br || 2500000;
+  alert("Video big ("+Math.round(file.size/1048576)+"MB), compressing... no close app");
+  var v = document.createElement("video");
+  v.src = URL.createObjectURL(file);
+  await new Promise(function(r){ v.onloadedmetadata = r; });
+  var s = Math.min(1, 1280/v.videoWidth, 720/v.videoHeight);
+  var c = document.createElement("canvas");
+  c.width = Math.round(v.videoWidth*s/2)*2;
+  c.height = Math.round(v.videoHeight*s/2)*2;
+  var ctx = c.getContext("2d");
+  var stream = c.captureStream(30);
+  try{
+    var ac = new AudioContext();
+    var src = ac.createMediaElementSource(v);
+    var dest = ac.createMediaStreamDestination();
+    src.connect(dest);
+    dest.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); });
+  }catch(e){}
+  var mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+  var rec = new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond:br, audioBitsPerSecond:128000});
+  var chunks = [];
+  rec.ondataavailable = function(e){ if(e.data.size) chunks.push(e.data); };
+  var done = new Promise(function(r){ rec.onstop = r; });
+  rec.start(1000);
+  await v.play();
+  (function draw(){
+    if(v.ended){ rec.stop(); return; }
+    ctx.drawImage(v,0,0,c.width,c.height);
+    requestAnimationFrame(draw);
+  })();
+  await done;
+  var out = new File(chunks, file.name.replace(/\.[^.]+$/,"")+".webm", {type:"video/webm"});
+  alert("Compressed: "+Math.round(file.size/1048576)+"MB -> "+Math.round(out.size/1048576)+"MB, uploading...");
+  if(out.size > 45*1048576 && br > 800000) return compressVideo(out, Math.round(br/2));
+  return out;
+}async function uploadToMedia(file){if(file.type.startsWith("video") && file.size > 45*1048576) file = await compressVideo(file);
   var cleanName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
   var path = Date.now() + "-" + cleanName;
   var up = await sb.storage.from("media").upload(path, file, {upsert:true, contentType:file.type});
