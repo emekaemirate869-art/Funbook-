@@ -1188,8 +1188,8 @@ setInterval(setupAvatarUpload, 800);async function openUserProfile(author){
 
 var profId = null;
 if(window._postProfs){ Object.keys(window._postProfs).forEach(function(k){ var pr = window._postProfs[k] || {}; if(pr.full_name === author || pr.username === author) profId = k; }); }
-var posts = (typeof allPosts !== "undefined" ? allPosts : []).filter(function(p){ return profId && String(p.user_id) === String(profId); });
-  var photos = posts.filter(function(p){ return p.image; }).length;
+var posts = (typeof allPosts !== "undefined" ? allPosts : []).filter(function(p){ return profId && String(p.user_id) === String(profId); });alert(posts.length ? Object.keys(posts[0]).join(", ") : "no posts");
+  alert(posts.length ? Object.keys(posts[0]).join(", ") : "no posts");var photos = posts.filter(function(p){ return p.image; }).length;
 
   var followersRes = await sb.from("follows").select("*").eq("following", author);
   var followingRes = await sb.from("follows").select("*").eq("follower", author);
