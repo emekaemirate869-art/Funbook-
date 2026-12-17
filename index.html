@@ -909,12 +909,12 @@ function addStoryViewer(){
     var r = el.getBoundingClientRect();
     if(r.height <= 350 || r.width <= 150) return;
     var p = el, isFixed = false, isFeed = false;
-    for(var i = 0; i < 2 && p; i++){
+    for(var i = 0; i < 8 && p; i++){
       if(getComputedStyle(p).position === "fixed") isFixed = true;
-      if(p.textContent && p.textContent.includes("Like") && p.textContent.includes("Share")) isFeed = true;
+      if(i < 2 && p.textContent && ...(p.textContent && p.textContent.includes("Like") && p.textContent.includes("Share")) isFeed = true;
       p = p.parentElement;
     }
-    if(!isFeed) big = el;
+    if(isFixed && !isFeed) big = el;
   });
   if(!big) return;
   var box = big.parentElement; if(box.dataset.storySrc === big.src) return; box.dataset.storySrc = big.src; ["storyProgress","storyNextBtn","storyPrevBtn","storyMusicLabel","storyBottom"].forEach(function(id){ var e = document.getElementById(id); if(e) e.remove(); });
