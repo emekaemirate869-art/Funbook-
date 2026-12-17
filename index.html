@@ -1112,6 +1112,55 @@ setInterval(getLiveStories, 60000);async function upgradeProfile(){
     "<div><b style='font-size:20px'>" + photos + "</b><br>Photos</div>" +
     "<div><b style='font-size:20px'>" + videos + "</b><br>Videos</div>";
 }
-setInterval(upgradeProfile, 800);</script>
+setInterval(upgradeProfile, 800);function setupAvatarUpload(){
+  var avatar = document.getElementById("profile-avatar");
+  if(!avatar || avatar.dataset.uploadReady || !currentUser) return;
+  avatar.dataset.uploadReady = "1";
+  avatar.style.cursor = "pointer";
+  avatar.title = "Tap to change profile photo";
+
+  var input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.style.display = "none";
+  document.body.appendChild(input);
+
+  avatar.onclick = function(){ input.click(); };
+
+  input.onchange = function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var img = new Image();
+    img.onload = async function(){
+      var size = Math.min(img.width, img.height);
+      var canvas = document.createElement("canvas");
+      canvas.width = 500;
+      canvas.height = 500;
+      canvas.getContext("2d").drawImage(
+        img,
+        (img.width - size) / 2,
+        (img.height - size) / 2,
+        size, size,
+        0, 0, 500, 500
+      );
+      var dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      avatar.src = dataUrl;
+
+      var r = await sb.from("profiles")
+        .update({avatar_url: dataUrl})
+        .eq("id", currentUser.id);
+
+      if(r.error) alert(r.error.message);
+      else alert("Profile photo saved ✅");
+    };
+    img.src = URL.createObjectURL(file);
+  };
+
+  sb.from("profiles").select("avatar_url").eq("id", currentUser.id).single()
+    .then(function(r){
+      if(r.data && r.data.avatar_url) avatar.src = r.data.avatar_url;
+    });
+}
+setInterval(setupAvatarUpload, 800);</script>
 </body>
 </html>
