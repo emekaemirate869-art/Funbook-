@@ -911,7 +911,7 @@ function addStoryViewer(){
     var p = el, isFixed = false, isFeed = false;
     for(var i = 0; i < 8 && p; i++){
       if(getComputedStyle(p).position === "fixed") isFixed = true;
-      if(i < 2 && p.textContent && ...(p.textContent && p.textContent.includes("Like") && p.textContent.includes("Share")) isFeed = true;
+      if(i < 2 && p.textContent && p.textContent.includes("Like") && p.textContent.includes("Share")) isFeed = true;
       p = p.parentElement;
     }
     if(isFixed && !isFeed) big = el;
