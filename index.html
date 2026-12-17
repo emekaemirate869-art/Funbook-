@@ -1189,7 +1189,7 @@ setInterval(setupAvatarUpload, 800);async function openUserProfile(author){
 var profId = null;
 if(window._postProfs){ Object.keys(window._postProfs).forEach(function(k){ var pr = window._postProfs[k] || {}; if(pr.full_name === author || pr.username === author) profId = k; }); }
 var posts = (typeof allPosts !== "undefined" ? allPosts : []).filter(function(p){ return profId && String(p.user_id) === String(profId); });alert(posts.length ? Object.keys(posts[0]).join(", ") : "no posts");
-  alert(posts.length ? Object.keys(posts[0]).join(", ") : "no posts");var photos = posts.filter(function(p){ return p.image; }).length;
+  var photos = posts.filter(function(p){ var m = p.media_url || p.image_url || p.image; return m && m !== "null" && p.media_type !== "video"; }).length;
 
   var followersRes = await sb.from("follows").select("*").eq("following", author);
   var followingRes = await sb.from("follows").select("*").eq("follower", author);
@@ -1211,7 +1211,7 @@ var posts = (typeof allPosts !== "undefined" ? allPosts : []).filter(function(p)
       "<b>" + author + "</b>" +
       "<div style='color:#777;font-size:13px'>" + new Date(p.created_at).toLocaleString() + "</div>" +
       "<p>" + ((p.content && p.content !== "null") ? p.content : "") + "</p>" +
-      (p.image ? "<img src='" + p.image + "' style='width:100%;border-radius:12px'>" : "") +
+      ((p.media_url || p.image_url || p.image) && (p.media_url || p.image_url || p.image) !== "null" ? (p.media_type === "video" ? "<video src='" + (p.media_url || p.image_url || p.image) + "' controls style='width:100%;border-radius:12px'></video>" : "<img src='" + (p.media_url || p.image_url || p.image) + "' style='width:100%;border-radius:12px'>") : "") +
       "<div style='margin-top:10px;color:#555'>❤️ " + (p.likes || 0) + "</div>";
     postsBox.appendChild(card);
   });
