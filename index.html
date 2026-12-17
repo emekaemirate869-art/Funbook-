@@ -765,6 +765,74 @@ async function toggleLike(id){
   });
   document.body.appendChild(pop);
   setTimeout(function(){ if(pop.parentNode) pop.remove(); }, 6000);
-      }</script>
+      window.selectedStoryMusic = null;
+
+async function cleanExpiredStories(){
+  try{ await sb.from("stories").delete().lt("expires_at", new Date().toISOString()); }catch(e){}
+}
+setTimeout(cleanExpiredStories, 2000);
+
+function addMusicSearch(){
+  if(document.getElementById("musicSearchBox")) return;
+  var btns = document.querySelectorAll("button");
+  var shareBtn = null;
+  btns.forEach(function(b){ if(b.textContent.trim() === "Share Story") shareBtn = b; });
+  if(!shareBtn) return;
+
+  var box = document.createElement("div");
+  box.id = "musicSearchBox";
+  box.style.cssText = "margin:10px 0";
+  box.innerHTML =
+    '<div style="display:flex;gap:6px">' +
+    '<input id="musicQuery" placeholder="🔍 Search Davido, Wizkid, Burna Boy..." style="flex:1;padding:11px;border:1px solid #ccc;border-radius:8px">' +
+    '<button id="musicSearchBtn" style="background:#e91e63;color:#fff;border:none;padding:0 16px;border-radius:8px;font-weight:bold">Search</button></div>' +
+    '<div id="musicSelected" style="color:#e91e63;font-weight:bold;margin-top:6px"></div>' +
+    '<div id="musicResults"></div>';
+  shareBtn.parentNode.insertBefore(box, shareBtn);
+
+  document.getElementById("musicSearchBtn").onclick = async function(){
+    var q = document.getElementById("musicQuery").value.trim();
+    if(!q){ alert("Type artist name, e.g. Davido"); return; }
+    var resBox = document.getElementById("musicResults");
+    resBox.innerHTML = "Searching...";
+    var r = await fetch("https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&media=music&limit=10");
+    var data = await r.json();
+    resBox.innerHTML = "";
+    data.results.forEach(function(song){
+      if(!song.previewUrl) return;
+      var row = document.createElement("div");
+      row.style.cssText = "display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid #eee;cursor:pointer";
+      row.innerHTML = '<img src="' + song.artworkUrl60 + '" style="width:45px;height:45px;border-radius:6px">' +
+        '<div><b>' + song.trackName + '</b><br><small>' + song.artistName + '</small></div><div style="margin-left:auto">▶️</div>';
+      row.onclick = function(){
+        window.selectedStoryMusic = {url:song.previewUrl, title:song.trackName, artist:song.artistName};
+        document.getElementById("musicSelected").textContent = "🎵 Selected: " + song.trackName + " - " + song.artistName;
+        resBox.innerHTML = "";
+        new Audio(song.previewUrl).play();
+      };
+      resBox.appendChild(row);
+    });
+    if(!resBox.innerHTML) resBox.innerHTML = "No song found, try another name";
+  };
+
+  shareBtn.addEventListener("click", function(){
+    if(!window.selectedStoryMusic) return;
+    var music = window.selectedStoryMusic;
+    setTimeout(async function(){
+      var latest = await sb.from("stories").select("*").eq("user_id", currentUser.id).order("created_at", {ascending:false}).limit(1);
+      if(latest.data && latest.data.length){
+        await sb.from("stories").update({
+          music_url: music.url,
+          music_title: music.title,
+          music_artist: music.artist,
+          expires_at: new Date(Date.now() + 24*60*60*1000).toISOString()
+        }).eq("id", latest.data[0].id);
+        alert("🎵 " + music.title + " added to your status for 24 hours!");
+      }
+      window.selectedStoryMusic = null;
+    }, 3500);
+  });
+}
+setInterval(addMusicSearch, 1000);}</script>
 </body>
 </html>
