@@ -35,7 +35,24 @@ function forceLogout(){localStorage.removeItem('funbook_me');document.getElement
 @media(max-width:800px){.layout{grid-template-columns:1fr}.right-sidebar,.nav-center{display:none}}
 .sidebar{position:sticky;top:72px;height:calc(100vh - 88px);overflow-y:auto}.side-item{display:flex;gap:12px;padding:10px;border-radius:8px;font-weight:600;width:100%;text-align:left}.avatar{width:36px;height:36px;border-radius:50%;background:#0866ff;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
 .feed{max-width:600px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}.card{background:#fff;border-radius:8px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.1)}
-.stories-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.story-card{min-width:110px;height:190px;border-radius:10px;background:#ddd;color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;cursor:pointer}.story-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.overlay{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.75))}.s-txt{position:relative;z-index:2}.s-ava{position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;border:3px solid #0866ff;object-fit:cover;z-index:3}
+<!-- STORIES -->
+<div id="stories" class="section">
+<div class="card">
+<h3>Your Story</h3>
+<textarea id="storyText" placeholder="Write something on your story..."></textarea>
+<img id="storyPreview" class="preview">
+<video id="storyPreviewVideo" class="preview" controls style="display:none"></video>
+<div id="storyMusicPicked" style="font-size:13px;color:#1877f2;margin:5px 0"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+<button class="post-btn" onclick="document.getElementById('storyPhoto').click()">📷 Photo</button>
+<button class="post-btn" style="background:#111" onclick="document.getElementById('storyVideo').click()">🎥 Video</button>
+<button class="post-btn" style="background:#e91e63" onclick="openMusic('story')">🎵 Add Music</button>
+</div>
+<input type="file" id="storyPhoto" accept="image/*" style="display:none" onchange="previewFile(this,'storyPreview')">
+<input type="file" id="storyVideo" accept="video/*" style="display:none" onchange="previewFile(this,'storyPreview')">
+<button class="post-btn" style="width:100%;margin-top:10px" onclick="addStory()">Share Story</button>
+</div>
+</div>
 .composer-top{display:flex;gap:10px;align-items:center;border-bottom:1px solid #e4e6eb;padding-bottom:12px}.composer-top input{flex:1;background:#f0f2f5;padding:10px 16px;border-radius:20px;border:none}.post-btn{background:#0866ff;color:#fff;padding:7px 18px;border-radius:6px;font-weight:600}
 .post-header{display:flex;justify-content:space-between;margin-bottom:10px}.post-author{display:flex;gap:10px;cursor:pointer}.post-text{margin-bottom:10px;white-space:pre-wrap}.post-img{width:calc(100% + 32px);margin:0 -16px 10px;max-height:450px;object-fit:cover}.post-video{width:calc(100% + 32px);margin:0 -16px 10px;max-height:450px;background:#000}
 .post-stats{display:flex;justify-content:space-between;color:#65676b;font-size:13px;padding-bottom:8px;border-bottom:1px solid #e4e6eb}.post-btns{display:grid;grid-template-columns:repeat(3,1fr);padding-top:4px}.post-btns button{padding:8px;border-radius:6px;font-weight:600;color:#65676b;position:relative}.post-btns button.liked{color:#0866ff}
@@ -217,7 +234,30 @@ function addPost(){
   try{var lp=JSON.parse(localStorage.getItem('fb_local_posts')||'[]');lp.unshift({id:Date.now(),author:window.me,author_name:window.me,content:t,text:t,media_url:url,image:url,created_at:new Date().toISOString()});localStorage.setItem('fb_local_posts',JSON.stringify(lp).slice(0,800000));}catch(e){}
   document.getElementById('postText').value='';window.tempFiles['postPreview']='';document.getElementById('postPreview').style.display='none';document.getElementById('postPreviewVideo').style.display='none';document.getElementById('postFileName').innerText='';document.getElementById('postFile').value='';window.pickedMusic='';document.getElementById('pickedMusic').innerText='';toast('Posted');loadAll();
 }
-function addStory(){
+window.musicTarget='post';
+function openMusic(target){ window.musicTarget=target||'post'; var list=['Afrobeats Mix','Amapiano Vibes','Worship Song','Hip Hop Beat','Love Song','Party Mix']; var pick=prompt('Choose Music:\n'+list.map(function(x,i){return (i+1)+'. '+x}).join('\n')+'\n\nType number or write your own song name:'); if(!pick) return; var song=list[parseInt(pick)-1]||pick; if(window.musicTarget==='story'){ window.storyMusic=song; document.getElementById('storyMusicPicked').innerText='🎵 '+song; } else { window.pickedMusic=song; document.getElementById('pickedMusic').innerText='🎵 '+song; } toast('Music added: '+song); }
+
+async function addStory(){
+  var t=document.getElementById('storyText').value;
+  if(window.storyMusic) t=t+' [MUSIC:'+window.storyMusic+']';
+  var url=window.tempFiles['storyPreview']||'';
+  var file=window._lastFile;
+  var myPic=getProfiles()[window.me]?.avatar||('https://i.pravatar.cc/300?u='+window.me);
+  if(!t&&!url){alert('Choose Photo/Video or write something');return;}
+  if(file && window._lastFileIsVideo){
+    toast('Uploading story video...');
+    var uploaded=await uploadVideoToStorage(file);
+    if(!uploaded) return;
+    url=uploaded;
+  }
+  if(supabaseClient){try{await supabaseClient.from('stories').insert([{author:window.me,author_name:window.me,content:t,text:t,media_url:url,image:url,author_pic:myPic}]);}catch(e){}}
+  try{var ls=JSON.parse(localStorage.getItem('fb_local_stories')||'[]');ls.unshift({id:Date.now(),author:window.me,author_name:window.me,content:t,text:t,media_url:url,image:url,author_pic:myPic,created_at:new Date().toISOString()});localStorage.setItem('fb_local_stories',JSON.stringify(ls).slice(0,800000));}catch(e){}
+  window.tempFiles['storyPreview']='';window._lastFile=null;window.storyMusic='';
+  document.getElementById('storyPreview').style.display='none';document.getElementById('storyPreviewVideo').style.display='none';
+  document.getElementById('storyText').value='';document.getElementById('storyMusicPicked').innerText='';
+  document.getElementById('storyPhoto').value='';document.getElementById('storyVideo').value='';
+  toast('Story shared'); showSection('feed',null); loadAll();
+}
   var t=document.getElementById('storyText').value; var url=window.tempFiles['storyPreview']||'';
   var myPic=getProfiles()[window.me]?.avatar||('https://i.pravatar.cc/300?u='+window.me);
   if(!t&&!url){alert('Write something or choose photo/video');return;}
@@ -369,6 +409,49 @@ function loadStories(){
   renderStories(stories);
 }
 function renderStories(stories){
+  var row=document.getElementById('storiesRow'); if(!row) return;
+  var profiles=getProfiles();
+  var myPic=profiles[window.me]?.avatar||('https://i.pravatar.cc/300?u='+window.me);
+  var html='';
+  // Your Story - your profile pic as background
+  html+='<div class="story-item" onclick="showSection(\'stories\',null)" style="background-image:url('+myPic+')"><div class="story-avatar"><img src="'+myPic+'"></div><span>Create Story +</span></div>';
+  stories.forEach(function(s,i){
+    var author=s.author||s.author_name||'User';
+    var authorPic=s.author_pic||profiles[author]?.avatar||('https://i.pravatar.cc/300?u='+author);
+    var media=s.media_url||s.image||'';
+    var isVideo=media.indexOf('.mp4')>-1||media.indexOf('.mov')>-1||media.indexOf('.webm')>-1||media.indexOf('video')>-1;
+    // RULE: If story get photo/video, use am as background. If na only text/music, use PROFILE PIC as background.
+    var bg = (media && !isVideo) ? media : authorPic;
+    html+='<div class="story-item" onclick="openStory('+i+')" style="background-image:url('+bg+')">';
+    if(isVideo && media){ html+='<video src="'+media+'" muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>'; }
+    html+='<div class="story-avatar"><img src="'+authorPic+'"></div><span>'+author+'</span>';
+    if(s.content && s.content.indexOf('[MUSIC:')>-1){ html+='<div style="position:absolute;top:35px;left:5px;font-size:11px">🎵</div>'; }
+    html+='</div>';
+  });
+  row.innerHTML=html;
+  window._storiesCache=stories;
+}
+function openStory(i){
+  var s=window._storiesCache[i]; if(!s) return;
+  var profiles=getProfiles(); var author=s.author||s.author_name;
+  var authorPic=s.author_pic||profiles[author]?.avatar||('https://i.pravatar.cc/300?u='+author);
+  var media=s.media_url||s.image||'';
+  var text=(s.content||s.text||'');
+  var music=''; var m=text.match(/\[MUSIC:(.*?)\]/); if(m){ music=m[1]; text=text.replace(m[0],''); }
+  var isVideo=media.indexOf('.mp4')>-1||media.indexOf('.mov')>-1||media.indexOf('.webm')>-1;
+  var bg=(!media||isVideo)?authorPic:media;
+  var modal=document.createElement('div');
+  modal.style.cssText='position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center';
+  modal.innerHTML='<div style="position:relative;width:100%;max-width:420px;height:90vh;background:url('+bg+') center/cover;border-radius:15px;overflow:hidden">'
+  +(isVideo&&media?'<video src="'+media+'" autoplay controls loop style="width:100%;height:100%;object-fit:cover"></video>':'')
+  +'<div style="position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:8px;color:#fff;text-shadow:0 1px 3px #000"><img src="'+authorPic+'" style="width:40px;height:40px;border-radius:50%;border:2px solid #1877f2"><b>'+author+'</b></div>'
+  +'<button onclick="this.closest(\'div[style*=fixed]\').remove()" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.5);color:#fff;border:none;width:35px;height:35px;border-radius:50%;font-size:18px">×</button>'
+  +(text?'<div style="position:absolute;bottom:60px;left:10px;right:10px;color:#fff;text-align:center;font-size:18px;font-weight:bold;text-shadow:0 1px 4px #000">'+text+'</div>':'')
+  +(music?'<div style="position:absolute;bottom:15px;left:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;padding:8px;border-radius:20px;text-align:center;font-size:13px">🎵 '+music+'<audio autoplay loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" style="display:none"></audio></div>':'')
+  +'</div>';
+  document.body.appendChild(modal);
+  modal.onclick=function(e){ if(e.target===modal) modal.remove(); };
+}
   var now=Date.now();
   window.allStories=stories.filter(function(s){ if(!s.created_at) return true; return (now-new Date(s.created_at).getTime())<24*3600*1000; });
   document.getElementById('storyRow').innerHTML='<div class="story-card" onclick="showSection(\'stories\',null)" style="background:#e7f3ff;color:#0866ff;align-items:center;justify-content:center;text-align:center"><div style="font-size:32px;position:relative;z-index:2">＋</div><div class="s-txt">Create Story</div></div>'+window.allStories.map(function(s,i){
