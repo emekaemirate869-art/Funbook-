@@ -1012,6 +1012,106 @@ function addStoryViewer(){
   });
 }
 setInterval(addStoryViewer, 700);
-setInterval(getLiveStories, 60000);</script>
+setInterval(getLiveStories, 60000);async function upgradeProfile(){
+  var view = document.getElementById("view-profile");
+  if(!view || view.style.display === "none" || document.getElementById("profilePro")) return;
+  var avatar = document.getElementById("profile-avatar");
+  if(!avatar || !currentUser) return;
+
+  await sb.from("profiles").upsert(
+    {id: currentUser.id, username: (currentUser.email || "user").split("@")[0]},
+    {onConflict: "id", ignoreDuplicates: true}
+  );
+
+  var pro = document.createElement("div");
+  pro.id = "profilePro";
+  pro.innerHTML =
+    '<div id="coverBox" style="height:160px;border-radius:14px;background:linear-gradient(135deg,#1877f2,#7b2ff7);background-size:cover;background-position:center;margin-bottom:-45px"></div>' +
+    '<label style="position:relative;z-index:2;float:right;margin:-38px 10px 0 0;background:rgba(0,0,0,.55);color:#fff;padding:7px 12px;border-radius:20px;font-size:13px;cursor:pointer">📷 Cover' +
+    '<input type="file" id="coverInput" accept="image/*" style="display:none"></label>' +
+    '<div style="clear:both"></div>';
+  avatar.parentElement.insertBefore(pro, avatar);
+  avatar.style.cssText += ";position:relative;z-index:2;border:4px solid #fff";
+
+  var bio = document.getElementById("profile-bio");
+
+  var stats = document.createElement("div");
+  stats.id = "profileStats";
+  stats.style.cssText = "display:flex;justify-content:space-around;background:#fff;border-radius:14px;padding:14px;margin:14px 0;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.12)";
+  stats.innerHTML = "Loading real counts...";
+  bio.parentElement.insertBefore(stats, bio.nextSibling);
+
+  var editBtn = document.createElement("button");
+  editBtn.textContent = "✏️ Edit Bio";
+  editBtn.style.cssText = "background:#e4e6eb;border:none;padding:9px 18px;border-radius:9px;font-weight:bold;margin:6px 0";
+  editBtn.onclick = async function(){
+    var newBio = prompt("Write your bio:", bio.textContent || "");
+    if(newBio === null) return;
+    var r = await sb.from("profiles").update({bio:newBio}).eq("id", currentUser.id);
+    if(r.error){ alert(r.error.message); return; }
+    bio.textContent = newBio;
+  };
+  stats.parentElement.insertBefore(editBtn, stats);
+
+  var tabs = document.createElement("div");
+  tabs.style.cssText = "display:flex;gap:8px;margin:10px 0";
+  ["Posts","Photos","Videos"].forEach(function(t){
+    var b = document.createElement("button");
+    b.textContent = t;
+    b.style.cssText = "flex:1;padding:10px;border:none;border-radius:9px;font-weight:bold;background:" + (t === "Posts" ? "#1877f2;color:#fff" : "#e4e6eb");
+    b.onclick = function(){
+      tabs.querySelectorAll("button").forEach(function(x){ x.style.background = "#e4e6eb"; x.style.color = "#000"; });
+      b.style.background = "#1877f2"; b.style.color = "#fff";
+      document.querySelectorAll("#profile-posts > *").forEach(function(card){
+        var hasVideo = !!card.querySelector("video");
+        var hasPhoto = !!card.querySelector("img");
+        card.style.display =
+          t === "Posts" ? "" :
+          t === "Videos" ? (hasVideo ? "" : "none") :
+          (hasPhoto && !hasVideo ? "" : "none");
+      });
+    };
+    tabs.appendChild(b);
+  });
+  var postsBox = document.getElementById("profile-posts");
+  postsBox.parentElement.insertBefore(tabs, postsBox);
+
+  var prof = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
+  if(prof.data && prof.data.cover_url)
+    document.getElementById("coverBox").style.backgroundImage = "url(" + prof.data.cover_url + ")";
+  if(prof.data && prof.data.bio) bio.textContent = prof.data.bio;
+
+  document.getElementById("coverInput").onchange = function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var img = new Image();
+    img.onload = async function(){
+      var canvas = document.createElement("canvas");
+      var scale = Math.min(1, 1200 / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      var dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      document.getElementById("coverBox").style.backgroundImage = "url(" + dataUrl + ")";
+      var r = await sb.from("profiles").update({cover_url:dataUrl}).eq("id", currentUser.id);
+      if(r.error) alert(r.error.message);
+    };
+    img.src = URL.createObjectURL(file);
+  };
+
+  var posts = await sb.from("posts").select("*").eq("user_id", currentUser.id);
+  if(posts.error){
+    stats.innerHTML = "Posts table error: " + posts.error.message;
+    return;
+  }
+  var list = posts.data || [];
+  var photos = list.filter(function(p){ return p.image_url && !p.video_url; }).length;
+  var videos = list.filter(function(p){ return p.video_url; }).length;
+  stats.innerHTML =
+    "<div><b style='font-size:20px'>" + list.length + "</b><br>Posts</div>" +
+    "<div><b style='font-size:20px'>" + photos + "</b><br>Photos</div>" +
+    "<div><b style='font-size:20px'>" + videos + "</b><br>Videos</div>";
+}
+setInterval(upgradeProfile, 800);</script>
 </body>
 </html>
