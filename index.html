@@ -916,8 +916,8 @@ function addStoryViewer(){
     }
     if(isFixed && !isFeed) big = el;
   });
-  if(!big || document.getElementById("storyNextBtn")) return;
-  var box = big.parentElement;
+  if(!big) return;
+  var box = big.parentElement; if(box.dataset.storySrc === big.src) return; box.dataset.storySrc = big.src; ["storyProgress","storyNextBtn","storyPrevBtn","storyMusicLabel","storyBottom"].forEach(function(id){ var e = document.getElementById(id); if(e) e.remove(); });
   box.style.cssText += ";position:relative;width:min(100vw,430px);aspect-ratio:9/16;max-height:100dvh;margin:0 auto;overflow:hidden;background:#000";
   big.style.cssText += ";width:100%;height:100%;object-fit:cover";
 
