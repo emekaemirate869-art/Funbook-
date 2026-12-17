@@ -469,8 +469,8 @@ function renderPosts(posts, boxId){
     html += '<div style="display:flex;justify-content:space-between;color:#65676b"><span>👍 ' + postLikes.length + '</span><span>' + postComments.length + ' Comments</span></div>';
     html += '<div class="row"><button class="action ' + (liked ? "liked" : "") + '" onclick="toggleLike(\'' + post.id + '\',' + liked + ')">👍 Like</button>';
     html += '<button class="action" onclick="document.getElementById(\'c-' + post.id + '\').focus()">💬 Comment</button></div>';
-    postComments.forEach(function(c){
-      var ca = (window._postProfs || {})[c.user_id] || {};
+html += '<div class="row"><button class="action" onclick="sharePost(' + post.id + ')">↗️ Share</button></div>';
+   postComments.forEach(function(c){   var ca = (window._postProfs || {})[c.user_id] || {};
       html += '<div class="comment"><b>' + (ca.full_name || "User") + ':</b> ' + c.content + '</div>';
     });
     html += '<form onsubmit="addComment(event,\'' + post.id + '\')" style="display:flex;gap:6px;margin-top:8px"><input type="text" id="c-' + post.id + '" placeholder="Write a comment..."><button class="btn-primary" style="padding:0 14px">Send</button></form>';
@@ -478,7 +478,18 @@ function renderPosts(posts, boxId){
     box.appendChild(card);
   });
 }
-async function toggleLike(id, liked){
+async function sharePost(id){
+  var post = allPosts.filter(function(p){ return p.id == id; })[0];
+  var text = post ? (post.content || "Check this post on Funbook") : "Funbook post";
+  var url = location.href.split("?")[0] + "?post=" + id;
+  await sb.from("post_shares").insert({post_id:id, user_id:currentUser.id});
+  if(navigator.share){
+    try{ await navigator.share({title:"Funbook", text:text, url:url}); }catch(e){}
+  }else{
+    await navigator.clipboard.writeText(text + " " + url);
+    alert("Link copied!");
+  }
+      }async function toggleLike(id, liked){
   if(liked) await sb.from("post_likes").delete().match({post_id:id, user_id:currentUser.id});
   else await sb.from("post_likes").insert({post_id:id, user_id:currentUser.id});
   loadPosts();
