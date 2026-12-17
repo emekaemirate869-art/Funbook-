@@ -833,6 +833,31 @@ function addMusicSearch(){
     }, 3500);
   });
 }
-setInterval(addMusicSearch, 1000);}</script>
+setInterval(addMusicSearch, 1000);}function fixStoryQuality(){
+  document.querySelectorAll("img").forEach(function(img){
+    var r = img.getBoundingClientRect();
+    if(r.height > 350 && r.width > 150){
+      img.style.objectFit = "cover";
+      img.style.width = "100%";
+      img.style.height = "100%";
+      img.style.imageRendering = "auto";
+      var box = img.parentElement;
+      if(box){
+        box.style.width = "min(100vw, 430px)";
+        box.style.height = "min(100dvh, 760px)";
+        box.style.margin = "0 auto";
+      }
+    }
+  });
+  document.querySelectorAll("video").forEach(function(v){
+    var r = v.getBoundingClientRect();
+    if(r.height > 350){
+      v.style.objectFit = "cover";
+      v.style.width = "100%";
+      v.style.height = "100%";
+    }
+  });
+}
+setInterval(fixStoryQuality, 500);</script>
 </body>
 </html>
