@@ -1173,11 +1173,11 @@ setInterval(setupAvatarUpload, 800);async function openUserProfile(author){
   box.style.cssText = "position:fixed;inset:0;background:#f0f2f5;z-index:9999;overflow-y:auto;padding:14px";
   box.innerHTML =
     '<button id="closeUserProfile" style="background:#e4e6eb;border:none;padding:9px 16px;border-radius:9px;font-weight:bold">← Back</button>' +
-    '<div style="background:#fff;border-radius:16px;padding:22px;margin-top:14px;text-align:center">' +
-      '<div style="width:96px;height:96px;border-radius:50%;background:#1877f2;color:#fff;font-size:42px;font-weight:bold;display:flex;align-items:center;justify-content:center;margin:0 auto">' +
+    '<div id="userCover" style="height:160px;margin:60px 12px 0;border-radius:16px 16px 0 0;background:#ccd0d5;background-size:cover;background-position:center"></div>' +'<div style="background:#fff;border-radius:16px;padding:22px;margin-top:14px;text-align:center">' +
+      '<div id="userAvatarBox" style="width:96px;height:96px;border-radius:50%;background:#1877f2;color:#fff;font-size:42px;font-weight:bold;display:flex;align-items:center;justify-content:center;margin:0 auto">' +
         author.charAt(0).toUpperCase() +
       '</div>' +
-      '<h2 style="margin:12px 0 4px">' + author + '</h2>' +
+      '<h2 style="margin:12px 0 4px">' + author + '</h2>' +'<div id="userBio" style="color:#555;margin:4px 0"></div>' +
       '<div id="userCounts" style="color:#555">Loading real counts...</div>' +
       '<button id="followBtn" style="display:none;margin-top:16px;background:#1877f2;color:#fff;border:none;padding:11px 34px;border-radius:9px;font-weight:bold;font-size:16px"></button>' +
     '</div>' +
@@ -1187,7 +1187,13 @@ setInterval(setupAvatarUpload, 800);async function openUserProfile(author){
   document.getElementById("closeUserProfile").onclick = function(){ box.remove(); };
 
 var profId = null;
-if(window._postProfs){ Object.keys(window._postProfs).forEach(function(k){ var pr = window._postProfs[k] || {}; if(pr.full_name === author || pr.username === author) profId = k; }); }
+if(window._postProfs){ Object.keys(window._postProfs).forEach(function(k){ var pr = window._postProfs[k] || {}; if(pr.full_name === author || pr.username === author) profId = k; }); }var prof = (window._postProfs && profId && window._postProfs[profId]) || {};
+var prof = (window._postProfs && profId && window._postProfs[profId]) || {};if(profId){ var profRes = await sb.from("profiles").select("*").eq("id", profId).maybeSingle(); if(profRes.data) prof = profRes.data; }if(profId){ var profRes = await sb.from("profiles").select("*").eq("id", profId).maybeSingle(); if(profRes.data) prof = profRes.data; } if(profId){ var profRes = await sb.from("profiles").select("*").eq("id", profId).maybeSingle(); if(profRes.data) prof = profRes.data; }
+var av = prof.avatar_url || prof.avatar || prof.profile_pic || prof.photo_url;
+if(av && av !== "null") document.getElementById("userAvatarBox").innerHTML = "<img src='" + av + "' style='width:100%;height:100%;object-fit:cover;border-radius:50%'>";
+var cv = prof.cover_url || prof.cover || prof.cover_photo;
+if(cv && cv !== "null") document.getElementById("userCover").style.backgroundImage = "url('" + cv + "')";
+if(prof.bio && prof.bio !== "null") document.getElementById("userBio").textContent = prof.bio;
 var posts = (typeof allPosts !== "undefined" ? allPosts : []).filter(function(p){ return profId && String(p.user_id) === String(profId); });alert(posts.length ? Object.keys(posts[0]).join(", ") : "no posts");
   var photos = posts.filter(function(p){ var m = p.media_url || p.image_url || p.image; return m && m !== "null" && p.media_type !== "video"; }).length;
 
