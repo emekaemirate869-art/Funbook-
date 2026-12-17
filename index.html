@@ -858,6 +858,28 @@ setInterval(addMusicSearch, 1000);}function fixStoryQuality(){
     }
   });
 }
-setInterval(fixStoryQuality, 500);</script>
+setInterval(fixStoryQuality, 500);function fixVideoScroll(){
+  document.querySelectorAll("video").forEach(function(v){
+    if(v._scrollFixed) return;
+    v._scrollFixed = true;
+    v.playsInline = true;
+    v.addEventListener("play", function(){
+      document.querySelectorAll("video").forEach(function(other){
+        if(other !== v) other.pause();
+      });
+    });
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.intersectionRatio >= 0.6){
+          v.play().catch(function(){});
+        }else{
+          v.pause();
+        }
+      });
+    }, {threshold:[0, 0.6, 1]});
+    obs.observe(v);
+  });
+}
+setInterval(fixVideoScroll, 800);</script>
 </body>
 </html>
