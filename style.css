@@ -31,3 +31,8 @@ input,select{outline:none;font-family:inherit}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;height:62px;background:#fff;border-top:1px solid #dddfe2;display:flex;justify-content:space-around;align-items:center;z-index:100}.bottom-nav button{background:transparent;border:none;font-size:14px;cursor:pointer;padding:6px;color:#65676B}.bottom-nav button.active{color:#1877F2;border-bottom:3px solid #1877F2}
 #uploadProgress{margin-top:10px;background:#E4E6EB;height:6px;border-radius:999px;overflow:hidden}#uploadBar{height:100%;width:0%;background:#1877F2}
 @media(max-width:700px){.fb-wrap{gap:20px}.fb-left h1{font-size:48px;text-align:center}.fb-left p{font-size:20px;text-align:center}.fb-box{width:100%}}
+.topbar{flex-wrap:nowrap!important;overflow:hidden;gap:8px!important;padding:0 10px!important}
+.topbar>*{flex-shrink:0}
+.topbar img{width:32px!important;height:32px!important;border-radius:50%;object-fit:cover}
+.app-container{max-width:100%!important}
+.profile-top img{width:90px!important;height:90px!important;border-radius:50%;object-fit:cover}
