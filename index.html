@@ -626,7 +626,16 @@ async function sendMessage(event){
   await sb.from("messages").insert({sender_id:currentUser.id, receiver_id:activeChatPeer.id, content:content});
   loadMessages();
 }
-function setupRealtime(){
+function notifyMe(t,b){if(!("Notification" in window))return;if(Notification.permission==="granted"){try{new Notification(t,{body:b})}catch(e){}}}
+function checkMyPost(postId,msg){var p=(allPosts||[]).filter(function(x){return x.id==postId})[0];if(p){if(p.user_id===currentUser.id)notifyMe("Funbook",msg);return}sb.from("posts").select("user_id").eq("id",postId).single().then(function(r){if(r.data&&r.data.user_id===currentUser.id)notifyMe("Funbook",msg)})}
+function setupNotify(){if(window._notifyOn)return;window._notifyOn=true;document.addEventListener("click",function(){if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()},{once:true});
+sb.channel("notify-"+currentUser.id)
+.on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},function(p){if(p.new.receiver_id===currentUser.id)notifyMe("New message",p.new.content||"You get new message")})
+.on("postgres_changes",{event:"INSERT",schema:"public",table:"friendships"},function(p){if(p.new.receiver_id===currentUser.id)notifyMe("Funbook","New friend request")})
+.on("postgres_changes",{event:"INSERT",schema:"public",table:"follows"},function(p){if(p.new.following===currentUser.id)notifyMe("Funbook","Person don follow you")})
+.on("postgres_changes",{event:"INSERT",schema:"public",table:"post_likes"},function(p){if(p.new.user_id!==currentUser.id)checkMyPost(p.new.post_id,"Person like your post")})
+.on("postgres_changes",{event:"INSERT",schema:"public",table:"comments"},function(p){if(p.new.user_id!==currentUser.id)checkMyPost(p.new.post_id,"Person comment for your post")})
+.subscribe()}function setupRealtime(){setupNotify();
   sb.channel("funbook-db")
     .on("postgres_changes", {event:"*", schema:"public", table:"posts"}, function(){ loadPosts(); })
     .on("postgres_changes", {event:"*", schema:"public", table:"stories"}, function(){ loadStories(); })
