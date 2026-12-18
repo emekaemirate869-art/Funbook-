@@ -54,7 +54,14 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-r
 #call-modal{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff}
 #remote-video{width:92%;max-width:900px;height:66vh;background:#000;border-radius:14px;object-fit:cover}
 #local-video{position:absolute;bottom:115px;right:22px;width:165px;height:118px;border-radius:12px;object-fit:cover;border:2px solid #fff;background:#222}
-</style>
+header{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;overflow:hidden!important;gap:6px!important;padding:0 8px!important}
+header>*{flex-shrink:0}
+.logo{font-size:22px!important}
+.nav-tab{padding:8px 6px!important;font-size:16px!important}
+header .avatar{width:32px!important;height:32px!important}
+.card{padding:10px!important}
+.post-img{max-height:360px!important}
+.story-card{min-width:96px!important;height:170px!important}</style>
 </head>
 <body>
 <div id="auth-screen">
