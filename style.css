@@ -40,3 +40,4 @@ input,select{outline:none;font-family:inherit}
 .profile-pic-wrap img{width:100%!important;height:100%!important;border-radius:50%;object-fit:cover}
 .profile-header{padding:0 12px 12px!important}
 .profile-header>img{width:100%!important;height:150px!important;object-fit:cover;border-radius:0 0 12px 12px}
+body{background:red!important}
