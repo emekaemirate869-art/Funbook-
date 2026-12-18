@@ -36,3 +36,7 @@ input,select{outline:none;font-family:inherit}
 .topbar img{width:32px!important;height:32px!important;border-radius:50%;object-fit:cover}
 .app-container{max-width:100%!important}
 .profile-top img{width:90px!important;height:90px!important;border-radius:50%;object-fit:cover}
+.profile-pic-wrap{width:96px!important;height:96px!important;margin:-48px auto 0!important}
+.profile-pic-wrap img{width:100%!important;height:100%!important;border-radius:50%;object-fit:cover}
+.profile-header{padding:0 12px 12px!important}
+.profile-header>img{width:100%!important;height:150px!important;object-fit:cover;border-radius:0 0 12px 12px}
