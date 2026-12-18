@@ -1214,9 +1214,9 @@ setInterval(upgradeProfile, 800);function setupAvatarUpload(){
     .then(function(r){
       if(r.data && r.data.avatar_url) avatar.src = r.data.avatar_url;
     });
-}
+}async function sendProfileMsg(){var inp=document.getElementById("profMsgInput");var txt=inp?inp.value.trim():"";if(!txt)return;var r=await sb.from("profiles").select("*").eq("full_name",window._profAuthor).single();if(r.error||!r.data){alert("No fit find user");return}var ov=document.getElementById("userProfileOverlay");if(ov)ov.remove();openChat(r.data);var ci=document.getElementById("chat-input");if(ci){ci.value=txt;sendMessage({preventDefault:function(){}})}}
 setInterval(setupAvatarUpload, 800);async function openUserProfile(author){
-  var old = document.getElementById("userProfileOverlay");
+  window._profAuthor=author;var old = document.getElementById("userProfileOverlay");
   if(old) old.remove();
 
   var myNameEl = document.getElementById("profile-name");
@@ -1233,8 +1233,8 @@ setInterval(setupAvatarUpload, 800);async function openUserProfile(author){
       '</div>' +
       '<h2 style="margin:12px 0 4px">' + author + '</h2>' +'<div id="userBio" style="color:#555;margin:4px 0"></div>' +
       '<div id="userCounts" style="color:#555">Loading real counts...</div>' +
-      '<button id="followBtn" style="display:none;margin-top:16px;background:#1877f2;color:#fff;border:none;padding:11px 34px;border-radius:9px;font-weight:bold;font-size:16px"></button>' +
-    '</div>' +
+      '<button id="followBtn" style="display:none;margin-top:16px;background:#1877f2;color:#fff;border:none;padding:12px 24px;border-radius:8px;font-weight:bold">Follow</button>' +'<button id="followBtn" style="display:none;margin-top:16px;background:#1877f2;color:#fff;border:none;padding:11px 34px;border-radius:9px;font-weight:bold;font-size:16px"></button>' +'<div style="display:flex;gap:8px;margin-top:12px"><input id="profMsgInput" placeholder="Message..." style="flex:1;padding:12px;border:1px solid #ccc;border-radius:20px"><button onclick="sendProfileMsg()" style="background:#1877f2;color:#fff;border:none;padding:12px 18px;border-radius:20px;font-weight:bold">Send</button></div>' +'<div style="display:flex;gap:8px;margin-top:12px"><input id="profMsgInput" placeholder="Message..." style="flex:1;padding:12px;border:1px solid #ccc;border-radius:20px"><button onclick="sendProfileMsg()" style="background:#1877f2;color:#fff;border:none;padding:12px 18px;border-radius:20px;font-weight:bold">Send</button></div>' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><input id="profMsgInput" placeholder="Message..." style="flex:1;padding:12px;border:1px solid #ccc;border-radius:20px"><button onclick="sendProfileMsg()" style="background:#1877f2;color:#fff;border:none;padding:12px 18px;border-radius:20px;font-weight:bold">Send</button></div>' +'</div>' +
     '<h3>Posts</h3><div id="userPosts">Loading...</div>';
   document.body.appendChild(box);
 
