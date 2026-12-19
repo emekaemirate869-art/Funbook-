@@ -1367,13 +1367,7 @@ if(passed>=7*60*1000){nextStory();}
 function nextStory(){storyIndex++;showStory();}
 function prevStory(){storyIndex--;if(storyIndex<0)storyIndex=0;showStory();}
 function closeStory(){if(storyTimer)clearInterval(storyTimer);document.getElementById('storyViewer').classList.add('hidden');}</script>
-// Feed stories
-document.addEventListener("click", async function(e){
-  var el = e.target.closest(".story-card");
-  if(!el || !el.dataset.idx) return;
-  var list = await getLiveStories();
-  showStory(list, parseInt(el.dataset.idx));
-});</script><div id="storyViewer" class="story-viewer hidden">
+</script><div id="storyViewer" class="story-viewer hidden">
   <div class="story-view-top">
     <div class="story-progress"><div id="storyProgress"></div></div>
     <div class="story-view-head">
