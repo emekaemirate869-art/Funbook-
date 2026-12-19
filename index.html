@@ -443,6 +443,8 @@ async function loadStories(){
   });
 }
 function openStory(i){
+  alert("tapped " + i + " stories=" + (window._stories ? window._stories.length : "none"));
+  var s = window._stories[i];
   var s = window._stories[i]; if(!s) return;
   var author = window._storyProfs[s.user_id] || {};
   var authorPic = s.author_pic || author.avatar_url || "";
