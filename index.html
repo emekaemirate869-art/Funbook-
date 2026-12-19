@@ -1072,7 +1072,6 @@ function addStoryViewer(){
     showStory(list, idx);
   });
 }
-setInterval(addStoryViewer, 700);
 setInterval(getLiveStories, 60000);async function upgradeProfile(){
   var view = document.getElementById("view-profile");
   if(!view || view.style.display === "none" || document.getElementById("profilePro")) return;
