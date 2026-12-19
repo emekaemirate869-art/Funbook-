@@ -1377,7 +1377,7 @@ var nameEl = c.querySelector('.story-author');
 var txt = c.innerText || '';
 return {name: nameEl ? nameEl.innerText : 'Story', text: txt, leftH: 24};
 });
-var idx = cards.indexOf(card);
+var idx = cards.indexOf(card) - 1; if(idx < 0) return;
 openStory(idx);
 });</script><div id="storyViewer" class="story-viewer hidden">
   <div class="story-view-top">
