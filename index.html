@@ -242,6 +242,9 @@ async function handleSignup(){
   initSession();
 }
 async function handleLogin(){
+alert("login clicked");
+var e=document.getElementById('login-email').value.trim();
+var e=document.getElementById('login-email').value.trim();
   var email = document.getElementById("login-email").value.trim();
   var password = document.getElementById("login-password").value;
   if(!email || !password){ showAuthMsg("Enter email and password"); return; }
