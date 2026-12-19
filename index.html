@@ -442,7 +442,7 @@ async function loadStories(){
     box.appendChild(div);
   });
 }
-function openStory(i){ alert("story tapped "+i);
+function openStory(i){ 
   
   var s = window._stories[i];
   var s = window._stories[i]; if(!s) return;
@@ -1350,7 +1350,7 @@ setInterval(makeAuthorsClickable, 1000);document.addEventListener("click", funct
     openUserProfile(b.textContent.trim());
   }
 }, true);let allStories=[];let storyIndex=0;let storyTimer=null;let storyStart=0;
-function openStory(i){storyIndex=i;document.getElementById('storyViewer').classList.remove('hidden');showStory();}
+function openStory(i){storyIndex=i;document.getElementById('storyViewer').classList.remove('hidden');showStory();}function openStory2(i){storyIndex=i;
 function showStory(){
 if(storyIndex>=allStories.length){closeStory();return;}
 var s=allStories[storyIndex];
