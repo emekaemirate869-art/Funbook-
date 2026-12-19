@@ -63,7 +63,14 @@ header .avatar{width:32px!important;height:32px!important}
 .post-img{max-height:360px!important}
 .story-card{min-width:96px!important;height:170px!important}#profile-avatar{width:96px!important;height:96px!important;object-fit:cover!important}
 #profile-name{font-size:22px!important;margin:8px 0 2px!important}
-#profile-bio{font-size:14px!important;margin:2px 0 10px!important}</style>
+#profile-bio{font-size:14px!important;margin:2px 0 10px!important}.story-viewer{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;color:#fff;z-index:9999;padding:16px;display:flex;flex-direction:column}
+.story-progress{height:5px;background:#555;border-radius:5px;overflow:hidden;margin-bottom:12px}
+.story-progress div{height:100%;background:#fff;width:0%}
+.story-view-head{display:flex;gap:10px;align-items:center}
+.story-view-head button{margin-left:auto;background:#fff;color:#000;border:none;border-radius:50%;width:32px;height:32px}
+#storyViewText{flex:1;display:flex;align-items:center;justify-content:center;font-size:28px;text-align:center;padding:20px}
+.story-view-btns{display:flex;gap:10px}
+.story-view-btns button{flex:1;padding:14px;border:none;border-radius:10px;font-weight:bold}</style>
 </head>
 <body>
 <div id="auth-screen">
@@ -1341,6 +1348,39 @@ setInterval(makeAuthorsClickable, 1000);document.addEventListener("click", funct
     e.stopPropagation();
     openUserProfile(b.textContent.trim());
   }
-}, true);</script>
-</body>
+}, true);let allStories=[];let storyIndex=0;let storyTimer=null;let storyStart=0;
+function openStory(i){storyIndex=i;document.getElementById('storyViewer').classList.remove('hidden');showStory();}
+function showStory(){
+if(storyIndex>=allStories.length){closeStory();return;}
+var s=allStories[storyIndex];
+document.getElementById('storyViewName').textContent=s.name||'Story';
+document.getElementById('storyViewTime').textContent='⏳ '+s.leftH+'h left • Expires in 24hrs';
+document.getElementById('storyViewText').textContent=s.text||'';
+if(storyTimer) clearInterval(storyTimer);
+storyStart=Date.now();
+storyTimer=setInterval(function(){
+var passed=Date.now()-storyStart;
+var pct=Math.min(100,(passed/(7*60*1000))*100);
+document.getElementById('storyProgress').style.width=pct+'%';
+if(passed>=7*60*1000){nextStory();}
+},500);
+}
+function nextStory(){storyIndex++;showStory();}
+function prevStory(){storyIndex--;if(storyIndex<0)storyIndex=0;showStory();}
+function closeStory(){if(storyTimer)clearInterval(storyTimer);document.getElementById('storyViewer').classList.add('hidden');}</script>
+</script><div id="storyViewer" class="story-viewer hidden">
+  <div class="story-view-top">
+    <div class="story-progress"><div id="storyProgress"></div></div>
+    <div class="story-view-head">
+      <b id="storyViewName"></b>
+      <span id="storyViewTime"></span>
+      <button onclick="closeStory()">✕</button>
+    </div>
+  </div>
+  <div id="storyViewText"></div>
+  <div class="story-view-btns">
+    <button onclick="prevStory()">⬅ Prev</button>
+    <button onclick="nextStory()">Next ➡</button>
+  </div>
+</div></body>
 </html>
