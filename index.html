@@ -680,7 +680,7 @@ function setupSignaling(){
       await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdp));
       document.getElementById("call-substatus").textContent = "Connected";
     } else if(payload.type === "ice" && peerConnection){
-      try { await peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch(e){}
+  try { await peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch(e){ console.log("ICE late, ignore", e); }
     } else if(payload.type === "end"){
       endCall(false);
     }
