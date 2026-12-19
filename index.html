@@ -1367,18 +1367,13 @@ if(passed>=7*60*1000){nextStory();}
 function nextStory(){storyIndex++;showStory();}
 function prevStory(){storyIndex--;if(storyIndex<0)storyIndex=0;showStory();}
 function closeStory(){if(storyTimer)clearInterval(storyTimer);document.getElementById('storyViewer').classList.add('hidden');}</script>
-// Feed stories - make any story-card clickable
-document.addEventListener('click', function(e){
-var card = e.target.closest('.story-card');
-if(!card) return;
-var cards = Array.from(document.querySelectorAll('.story-card'));
-allStories = cards.map(function(c){
-var nameEl = c.querySelector('.story-author');
-var txt = c.innerText || '';
-return {name: nameEl ? nameEl.innerText : 'Story', text: txt, leftH: 24};
-});
-var idx = cards.indexOf(card) - 1; if(idx < 0) return;
-openStory(idx);
+// Feed stories
+document.addEventListener("click", function(e){
+  var el = e.target.closest(".story-card");
+  if(!el || !el.dataset.idx) return;
+  if(window.__liveStories && window.__liveStories[el.dataset.idx]){
+    openStory(window.__liveStories[el.dataset.idx], el.dataset.idx);
+  }
 });</script><div id="storyViewer" class="story-viewer hidden">
   <div class="story-view-top">
     <div class="story-progress"><div id="storyProgress"></div></div>
