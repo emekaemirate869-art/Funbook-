@@ -432,7 +432,7 @@ async function loadStories(){
     var isVid = s.media_type === "video" || /\.(mp4|mov|webm)/i.test(media);
     var bg = (media && !isVid) ? media : authorPic;
     var div = document.createElement("div");
-    div.className = "story-card";
+    div.className = "story-card";div.dataset.idx = i;
     div.onclick = function(){ openStory(i); };
     var html = isVid ? '<video class="bg" src="' + media + '" muted loop playsinline></video>' : '<img class="bg" src="' + bg + '">';
     html += '<div class="story-avatar"><img src="' + authorPic + '"></div>';
@@ -1367,7 +1367,12 @@ if(passed>=7*60*1000){nextStory();}
 function nextStory(){storyIndex++;showStory();}
 function prevStory(){storyIndex--;if(storyIndex<0)storyIndex=0;showStory();}
 function closeStory(){if(storyTimer)clearInterval(storyTimer);document.getElementById('storyViewer').classList.add('hidden');}</script>
-</script><div id="storyViewer" class="story-viewer hidden">
+document.addEventListener("click", function(e){
+  var el = e.target.closest(".story-card");
+  if(!el || el.dataset.idx === undefined) return;
+  if(el.querySelector("button")) return;
+  openStory(parseInt(el.dataset.idx));
+});</script><div id="storyViewer" class="story-viewer hidden">
   <div class="story-view-top">
     <div class="story-progress"><div id="storyProgress"></div></div>
     <div class="story-view-head">
