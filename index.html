@@ -1368,7 +1368,19 @@ if(passed>=7*60*1000){nextStory();}
 function nextStory(){storyIndex++;showStory();}
 function prevStory(){storyIndex--;if(storyIndex<0)storyIndex=0;showStory();}
 function closeStory(){if(storyTimer)clearInterval(storyTimer);document.getElementById('storyViewer').classList.add('hidden');}</script>
-</script><div id="storyViewer" class="story-viewer hidden">
+// Feed stories - make any story-card clickable
+document.addEventListener('click', function(e){
+var card = e.target.closest('.story-card');
+if(!card) return;
+var cards = Array.from(document.querySelectorAll('.story-card'));
+allStories = cards.map(function(c){
+var nameEl = c.querySelector('.story-author');
+var txt = c.innerText || '';
+return {name: nameEl ? nameEl.innerText : 'Story', text: txt, leftH: 24};
+});
+var idx = cards.indexOf(card);
+openStory(idx);
+});</script><div id="storyViewer" class="story-viewer hidden">
   <div class="story-view-top">
     <div class="story-progress"><div id="storyProgress"></div></div>
     <div class="story-view-head">
