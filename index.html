@@ -1362,9 +1362,9 @@ if(storyTimer) clearInterval(storyTimer);
 storyStart=Date.now();
 storyTimer=setInterval(function(){
 var passed=Date.now()-storyStart;
-var pct=Math.min(100,(passed/(7*60*1000))*100);
+var pct=Math.min(100,(passed/(5*1000))*100);
 document.getElementById('storyProgress').style.width=pct+'%';
-if(passed>=7*60*1000){nextStory();}
+if(passed>=5*1000){nextStory();}
 },500);
 }
 function nextStory(){storyIndex++;showStory();}
