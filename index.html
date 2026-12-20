@@ -1,51 +1,96 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FunBook DEBUG 2</title>
-<style>*{box-sizing:border-box;font-family:Arial}body{background:#f0f2f5;margin:0}.card{background:#fff;max-width:420px;margin:20px auto;padding:20px;border-radius:16px}input{width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:12px}button{width:100%;padding:12px;background:#1877f2;color:#fff;border:none;border-radius:12px;font-weight:800;margin-bottom:8px}</style>
-</head><body>
-<div class="card"><h1 style="color:#1877f2;text-align:center">FunBook DEBUG 2</h1>
-<p id="loadStatus">Loading JS...</p>
-<input id="username" placeholder="Username"><input id="email" placeholder="Email"><input id="password" type="password" placeholder="Password">
-<button onclick="doLogin()">Login / Create Account</button>
-<button onclick="testConn()" style="background:#22c55e">TEST CONNECTION ONLY</button>
-<p id="msg"></p></div>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FunBook</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,Arial}body{margin:0;background:#f0f2f5;color:#111}
+header{background:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;position:sticky;top:0;box-shadow:0 1px 8px rgba(0,0,0,.08);z-index:10}
+.logo{font-size:24px;font-weight:900;color:#1877f2;letter-spacing:-.5px}
+.btn{background:#1877f2;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer}
+.btn-ghost{background:#e4e6eb;color:#111}
+.wrap{max-width:620px;margin:18px auto;padding:0 12px}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:15px}
+.post{border-top:1px solid #eee;padding:14px 0}
+.post b{font-size:15px}.muted{color:#65676b;font-size:13px}
+#status{font-size:13px;color:#1877f2;text-align:center;margin:8px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">FunBook</div>
+<div><button class="btn btn-ghost" onclick="testConn()">Test Connection</button> <button class="btn" id="logoutBtn" onclick="logout()" style="display:none">Logout</button></div>
+</header>
+<div class="wrap">
+<div id="status">Ready</div>
+
+<div class="card" id="authCard">
+<h2 style="margin:0 0 6px">Welcome to FunBook</h2>
+<p class="muted" style="margin:0 0 10px">Connect, share and discover.</p>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<input id="username" placeholder="Username (for sign up)">
+<button class="btn" style="width:100%;margin-top:6px" onclick="signup()">Create Account</button>
+<button class="btn btn-ghost" style="width:100%;margin-top:6px" onclick="login()">Login</button>
+</div>
+
+<div class="card hidden" id="appCard">
+<textarea id="content" rows="3" placeholder="What's on your mind?"></textarea>
+<button class="btn" style="width:100%" onclick="createPost()">Post</button>
+<div id="feed"></div>
+</div>
+</div>
+
 <script>
-alert('Page loaded - JS dey work ✅');
-document.getElementById('loadStatus').textContent='JS loaded ✅ - No CDN needed';
-const URL='https://sfvtvawzrxrnuyvwzqcd.supabase.co';
-const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo';
+const SUPABASE_URL = "https://sftvmawsxrxnuyvzcqcd.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+function setStatus(t){ $("status").textContent = t; }
 
 async function testConn(){
- alert('TEST button clicked ✅');
- document.getElementById('msg').textContent='Testing...';
- try{
-   let r=await fetch(URL+'/rest/v1/profiles?select=*&limit=1',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
-   alert('Fetch done. Status: '+r.status);
-   let t=await r.text();
-   alert('Response: '+t.substring(0,200));
-   document.getElementById('msg').textContent='Connected ✅ Status '+r.status;
- }catch(e){ alert('Fetch FAIL: '+e.message); document.getElementById('msg').textContent='Fail: '+e.message; }
+  setStatus("Testing...");
+  try{
+    const { error } = await supabaseClient.from("profiles").select("id").limit(1);
+    setStatus(error ? "Fetch done. Error: "+error.message : "Fetch done. Status: 200 - Connected to FunBook");
+  }catch(e){ setStatus("Fetch failed: "+e.message); }
 }
-async function doLogin(){
- alert('Login button clicked ✅');
- let u=document.getElementById('username').value.trim();
- let e=document.getElementById('email').value.trim();
- let p=document.getElementById('password').value;
- if(!u||!e||!p){alert('Fill all');return}
- document.getElementById('msg').textContent='Trying login...';
- try{
-   let r=await fetch(URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});
-   let j=await r.json();
-   alert('Login response: '+JSON.stringify(j).substring(0,300));
-   if(j.error){
-     alert('Login fail, trying signup...');
-     let r2=await fetch(URL+'/auth/v1/signup',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});
-     let j2=await r2.json();
-     alert('Signup response: '+JSON.stringify(j2).substring(0,300));
-     if(j2.error){document.getElementById('msg').textContent=j2.msg||j2.message;return}
-     alert('Signup OK ✅');
-   } else { alert('Login OK ✅'); }
-   document.getElementById('msg').textContent='Login/Signup worked ✅ - Next step na profile';
- }catch(err){ alert('Login catch: '+err.message); }
+async function signup(){
+  setStatus("Creating account...");
+  const { data, error } = await supabaseClient.auth.signUp({email:$("email").value,password:$("password").value});
+  if(error) return setStatus(error.message);
+  if(data.user){
+    await supabaseClient.from("profiles").insert({id:data.user.id, username:$("username").value||$("email").value.split("@")[0], full_name:$("username").value||""});
+    setStatus("Account created. Please login.");
+  }
 }
-</script></body></html>
+async function login(){
+  setStatus("Logging in...");
+  const { error } = await supabaseClient.auth.signInWithPassword({email:$("email").value,password:$("password").value});
+  if(error) return setStatus(error.message);
+  checkUser();
+}
+async function logout(){ await supabaseClient.auth.signOut(); location.reload(); }
+async function checkUser(){
+  const { data } = await supabaseClient.auth.getUser();
+  if(data.user){ $("authCard").classList.add("hidden"); $("appCard").classList.remove("hidden"); $("logoutBtn").style.display="inline-block"; loadFeed(); }
+}
+async function createPost(){
+  const text = $("content").value.trim(); if(!text) return;
+  const { data } = await supabaseClient.auth.getUser();
+  const { error } = await supabaseClient.from("posts").insert({user_id:data.user.id, content:text});
+  if(error) return setStatus(error.message);
+  $("content").value=""; loadFeed();
+}
+async function loadFeed(){
+  const { data } = await supabaseClient.from("posts").select("*").order("created_at",{ascending:false}).limit(20);
+  $("feed").innerHTML = (data||[]).map(p=>`<div class="post"><b>${p.user_id ? p.user_id.slice(0,8) : "User"}</b><div class="muted">${new Date(p.created_at).toLocaleString()}</div><div style="margin-top:6px">${p.content||""}</div></div>`).join("") || "<p class='muted'>No posts yet. Be the first to post.</p>";
+}
+checkUser();
+</script>
+</body>
+</html>
