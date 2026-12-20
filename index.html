@@ -1,56 +1,51 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FunBook - 2026 DEBUG</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>*{box-sizing:border-box;font-family:Arial}body{background:#f0f2f5;margin:0}.card{background:#fff;max-width:420px;margin:20px auto;padding:20px;border-radius:16px}input{width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:12px}button{width:100%;padding:12px;background:#1877f2;color:#fff;border:none;border-radius:12px;font-weight:800}</style>
+<title>FunBook DEBUG 2</title>
+<style>*{box-sizing:border-box;font-family:Arial}body{background:#f0f2f5;margin:0}.card{background:#fff;max-width:420px;margin:20px auto;padding:20px;border-radius:16px}input{width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:12px}button{width:100%;padding:12px;background:#1877f2;color:#fff;border:none;border-radius:12px;font-weight:800;margin-bottom:8px}</style>
 </head><body>
-<div class="card"><h1 style="color:#1877f2;text-align:center">FunBook DEBUG</h1>
-<p id="loadStatus" style="text-align:center;font-size:13px">Loading...</p>
+<div class="card"><h1 style="color:#1877f2;text-align:center">FunBook DEBUG 2</h1>
+<p id="loadStatus">Loading JS...</p>
 <input id="username" placeholder="Username"><input id="email" placeholder="Email"><input id="password" type="password" placeholder="Password">
-<button onclick="doLogin()">Login / Create Account</button><p id="msg"></p>
-<button onclick="testSupabase()" style="background:#22c55e;margin-top:10px">TEST CONNECTION ONLY</button>
-</div>
+<button onclick="doLogin()">Login / Create Account</button>
+<button onclick="testConn()" style="background:#22c55e">TEST CONNECTION ONLY</button>
+<p id="msg"></p></div>
 <script>
-const SUPABASE_URL="https://sfvtvawzrxrnuyvwzqcd.supabase.co";
-const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
-document.getElementById('loadStatus').textContent = typeof supabase !== 'undefined' ? 'Supabase library LOADED ✅' : 'Supabase library FAILED ❌ - check internet / CDN';
-let sb=null;
-try{ sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){ alert('CreateClient fail: '+e.message); }
+alert('Page loaded - JS dey work ✅');
+document.getElementById('loadStatus').textContent='JS loaded ✅ - No CDN needed';
+const URL='https://sfvtvawzrxrnuyvwzqcd.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo';
 
-async function testSupabase(){
- alert('Test pressed');
+async function testConn(){
+ alert('TEST button clicked ✅');
+ document.getElementById('msg').textContent='Testing...';
  try{
-   let {data,error}=await sb.from('profiles').select('*').limit(1);
-   if(error) alert('Supabase ERROR: '+error.message);
-   else alert('Supabase CONNECTED ✅ - profiles table reachable. Rows: '+(data?data.length:0));
- }catch(e){ alert('Test catch: '+e.message); }
+   let r=await fetch(URL+'/rest/v1/profiles?select=*&limit=1',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
+   alert('Fetch done. Status: '+r.status);
+   let t=await r.text();
+   alert('Response: '+t.substring(0,200));
+   document.getElementById('msg').textContent='Connected ✅ Status '+r.status;
+ }catch(e){ alert('Fetch FAIL: '+e.message); document.getElementById('msg').textContent='Fail: '+e.message; }
 }
 async function doLogin(){
- alert('Button clicked ✅');
- let username=document.getElementById('username').value.trim();
- let email=document.getElementById('email').value.trim();
- let password=document.getElementById('password').value;
- alert('Username:'+username+' Email:'+email);
- if(!username||!email||!password){document.getElementById('msg').textContent='Fill all';return}
- document.getElementById('msg').textContent='Checking...';
- alert('Trying sign in...');
- let {data:sign,[STRIPPED] sb.auth.signInWithPassword({email,password});
- alert('SignIn done. Error:'+(signErr?signErr.message:'none'));
- if(signErr){
-   alert('Trying signup...');
-   let {data:up,[STRIPPED] sb.auth.signUp({email,password});
-   alert('Signup done. Error:'+(upErr?upErr.message:'none'));
-   if(upErr){document.getElementById('msg').textContent=upErr.message;return}
-   sign=up;
- }
- alert('Login success, checking profile...');
- let {data:prof,error:perr}=await sb.from('profiles').select('*').eq('id',sign.user.id).single();
- alert('Profile check. Error:'+(perr?perr.message:'none')+' Found:'+(prof?'yes':'no'));
- if(!prof && !perr){
-   alert('Creating profile...');
-   await sb.from('profiles').insert({id:sign.user.id,username:username,avatar_url:'',bio:'',cover_url:''});
- }
- alert('DONE ✅ Login worked!');
- document.getElementById('msg').textContent='Login worked ✅';
+ alert('Login button clicked ✅');
+ let u=document.getElementById('username').value.trim();
+ let e=document.getElementById('email').value.trim();
+ let p=document.getElementById('password').value;
+ if(!u||!e||!p){alert('Fill all');return}
+ document.getElementById('msg').textContent='Trying login...';
+ try{
+   let r=await fetch(URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});
+   let j=await r.json();
+   alert('Login response: '+JSON.stringify(j).substring(0,300));
+   if(j.error){
+     alert('Login fail, trying signup...');
+     let r2=await fetch(URL+'/auth/v1/signup',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});
+     let j2=await r2.json();
+     alert('Signup response: '+JSON.stringify(j2).substring(0,300));
+     if(j2.error){document.getElementById('msg').textContent=j2.msg||j2.message;return}
+     alert('Signup OK ✅');
+   } else { alert('Login OK ✅'); }
+   document.getElementById('msg').textContent='Login/Signup worked ✅ - Next step na profile';
+ }catch(err){ alert('Login catch: '+err.message); }
 }
 </script></body></html>
