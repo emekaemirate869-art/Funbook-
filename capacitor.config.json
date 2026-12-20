@@ -1,0 +1,8 @@
+{
+  "appId": "com.funbook.app",
+  "appName": "Funbook",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}
