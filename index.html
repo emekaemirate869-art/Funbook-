@@ -524,7 +524,7 @@ function renderPosts(posts, boxId){
     html += '</div>';
     html += '<p style="margin:10px 0;white-space:pre-wrap">' + (post.content || "") + '</p>';
     if(post.music) html += '<div>🎵 ' + post.music + '</div>';
-    if(media) html += isVid ? '<div style="position:relative"><video class="post-img" src="' + media + '" controls></video><button onclick="openVideoViewer(\'' + post.id + '\',\'' + media + '\')" style="position:absolute;top:8px;right:8px;z-index:5;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:38px;height:38px;font-size:18px">⛶</button></div>' : (media ? '<img class="post-img" src="' + media + '" onclick="openImageViewer(\'' + media + '\')">':'') ;
+    if(media) html += isVid ? '<div style="position:relative"><video class="post-img" src="' + media + '" controls controlsList="nofullscreen"></video><button onclick="openVideoViewer(\'' + post.id + '\',\'' + media + '\')" style="position:absolute;top:8px;right:8px;z-index:5;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:38px;height:38px;font-size:18px">⛶</button></div>' : (media ? '<img class="post-img" src="' + media + '" onclick="openImageViewer(\'' + media + '\')">':'') ;
     html += '<div style="display:flex;justify-content:space-between;color:#65676b"><span>👍 ' + postLikes.length + '</span><span>' + postComments.length + ' Comments</span></div>';
     html += '<div class="row"><button class="action ' + (liked ? "liked" : "") + '" onclick="toggleLike(\'' + post.id + '\',' + liked + ')">👍 Like</button>';
     html += '<button class="action" onclick="document.getElementById(\'c-' + post.id + '\').focus()">💬 Comment</button></div>';
