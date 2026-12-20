@@ -1,96 +1,54 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FunBook</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box;font-family:Inter,system-ui,Arial}body{margin:0;background:#f0f2f5;color:#111}
-header{background:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;position:sticky;top:0;box-shadow:0 1px 8px rgba(0,0,0,.08);z-index:10}
-.logo{font-size:24px;font-weight:900;color:#1877f2;letter-spacing:-.5px}
-.btn{background:#1877f2;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer}
-.btn-ghost{background:#e4e6eb;color:#111}
-.wrap{max-width:620px;margin:18px auto;padding:0 12px}
-.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:15px}
-.post{border-top:1px solid #eee;padding:14px 0}
-.post b{font-size:15px}.muted{color:#65676b;font-size:13px}
-#status{font-size:13px;color:#1877f2;text-align:center;margin:8px}
-.hidden{display:none}
-</style>
-</head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>FunBook</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>*{box-sizing:border-box;font-family:Inter,system-ui,Arial}body{margin:0;background:#f0f2f5;color:#111}header{background:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;position:sticky;top:0;z-index:20;box-shadow:0 1px 6px rgba(0,0,0,.08)}.logo{font-size:24px;font-weight:900;color:#1877f2}.nav{display:flex;gap:6px;flex-wrap:wrap}.nav button{border:0;background:#e4e6eb;padding:8px 10px;border-radius:20px;font-weight:700;cursor:pointer}.nav button.active{background:#1877f2;color:#fff}.wrap{max-width:620px;margin:12px auto;padding:0 10px}.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:5px 0;font-size:15px}img,video{max-width:100%;object-fit:contain;border-radius:12px}.btn{background:#1877f2;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}.ghost{background:#e4e6eb;color:#111}.small{font-size:13px;color:#65676b}.stories{display:flex;gap:10px;overflow-x:auto;padding:4px}.story{flex:0 0 68px;text-align:center;cursor:pointer}.story img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid #1877f2;padding:2px;background:#fff}.user-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.user-row .name{font-weight:800;cursor:pointer;color:#111}.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#ddd}.follow{border:0;background:#1877f2;color:#fff;padding:6px 12px;border-radius:20px;font-weight:700;cursor:pointer}.follow.following{background:#e4e6eb;color:#111}.post{border-top:1px solid #eee;padding:12px 0}.call-box{background:#111;color:#fff;border-radius:14px;padding:14px;text-align:center}.call-box video{width:100%;background:#222;height:220px}.hidden{display:none}</style></head>
 <body>
-<header>
-<div class="logo">FunBook</div>
-<div><button class="btn btn-ghost" onclick="testConn()">Test Connection</button> <button class="btn" id="logoutBtn" onclick="logout()" style="display:none">Logout</button></div>
-</header>
+<header><div class="logo">FunBook</div><div><span id="meName" class="small"></span> <button class="btn ghost" onclick="logout()">Logout</button></div></header>
 <div class="wrap">
-<div id="status">Ready</div>
+<div class="card" id="authCard"><h2 style="margin:0">Welcome to FunBook</h2><p class="small">Connect, share and discover.</p><input id="email" placeholder="Email"><input id="password" type="password" placeholder="Password"><input id="username" placeholder="Username e.g emekadollar"><button class="btn" style="width:100%" onclick="signup()">Create Account</button><button class="btn ghost" style="width:100%" onclick="login()">Login</button><div id="authMsg" class="small"></div></div>
 
-<div class="card" id="authCard">
-<h2 style="margin:0 0 6px">Welcome to FunBook</h2>
-<p class="muted" style="margin:0 0 10px">Connect, share and discover.</p>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<input id="username" placeholder="Username (for sign up)">
-<button class="btn" style="width:100%;margin-top:6px" onclick="signup()">Create Account</button>
-<button class="btn btn-ghost" style="width:100%;margin-top:6px" onclick="login()">Login</button>
-</div>
+<div id="app" class="hidden">
+<div class="nav"><button class="active" onclick="showTab('feed',this)">Feed</button><button onclick="showTab('reels',this)">Reels</button><button onclick="showTab('market',this)">Marketplace</button><button onclick="showTab('messages',this)">Messages</button><button onclick="showTab('friends',this)">Friends</button><button onclick="showTab('notif',this)">Notifications</button><button onclick="showTab('music',this)">Music</button><button onclick="showTab('calls',this)">Calls</button><button onclick="showTab('profile',this)">Profile</button></div>
 
-<div class="card hidden" id="appCard">
-<textarea id="content" rows="3" placeholder="What's on your mind?"></textarea>
-<button class="btn" style="width:100%" onclick="createPost()">Post</button>
-<div id="feed"></div>
-</div>
-</div>
+<div id="tab-feed"><div class="card"><div class="stories" id="stories"></div><textarea id="content" rows="2" placeholder="What's on your mind, Emeka Dollar?"></textarea><input id="imgUrl" placeholder="Image URL (optional)"><button class="btn" style="width:100%" onclick="createPost()">Post</button></div><div class="card"><div id="feed"></div></div></div>
+
+<div id="tab-reels" class="hidden"><div class="card"><h3>Reels</h3><input id="reelUrl" placeholder="Video URL"><input id="reelCap" placeholder="Caption"><button class="btn" onclick="addReel()">Add Reel</button><div id="reelsList"></div></div></div>
+<div id="tab-market" class="hidden"><div class="card"><h3>Marketplace</h3><input id="mTitle" placeholder="Item title"><input id="mPrice" type="number" placeholder="Price"><input id="mImg" placeholder="Image URL"><button class="btn" onclick="addMarket()">Add Item</button><div id="marketList"></div></div></div>
+<div id="tab-messages" class="hidden"><div class="card"><h3>Messages</h3><input id="msgTo" placeholder="Receiver username"><input id="msgText" placeholder="Message..."><button class="btn" onclick="sendMsg()">Send</button><div id="msgs"></div></div></div>
+<div id="tab-friends" class="hidden"><div class="card"><h3>Friends / People</h3><div id="people"></div></div></div>
+<div id="tab-notif" class="hidden"><div class="card"><h3>Notifications</h3><div id="notifs">No new notifications. Follow people to get updates.</div></div></div>
+<div id="tab-music" class="hidden"><div class="card"><h3>Music</h3><audio controls style="width:100%" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio><p class="small">Sample track — upload your own link soon.</p></div></div>
+<div id="tab-calls" class="hidden"><div class="card call-box"><h3 style="margin:0">Audio / Video Call</h3><video id="localVideo" autoplay muted playsinline></video><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="btn" onclick="startCall(true)">Video Call</button><button class="btn ghost" style="color:#111" onclick="startCall(false)">Audio Call</button><button class="btn" onclick="toggleMute()">Mute / Unmute</button><button class="btn" onclick="toggleVideo()">Video On / Off</button><button class="btn" style="background:#e0245e" onclick="endCall()">End Call</button></div><div id="callStatus" class="small" style="color:#fff;margin-top:8px">Ready</div></div></div>
+<div id="tab-profile" class="hidden"><div class="card"><h3 id="profileName">Profile</h3><img id="profileImg" style="width:90px;height:90px;border-radius:50%;object-fit:cover" src="https://i.pravatar.cc/150?u=funbook"><input id="avatarUrl" placeholder="Profile photo URL"><input id="bio" placeholder="Bio"><button class="btn" onclick="saveProfile()">Save Profile</button><div id="myPosts"></div></div></div>
+</div></div>
 
 <script>
-const SUPABASE_URL = "https://sftvmawsxrxnuyvzcqcd.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const $ = id => document.getElementById(id);
-function setStatus(t){ $("status").textContent = t; }
-
-async function testConn(){
-  setStatus("Testing...");
-  try{
-    const { error } = await supabaseClient.from("profiles").select("id").limit(1);
-    setStatus(error ? "Fetch done. Error: "+error.message : "Fetch done. Status: 200 - Connected to FunBook");
-  }catch(e){ setStatus("Fetch failed: "+e.message); }
-}
-async function signup(){
-  setStatus("Creating account...");
-  const { data, error } = await supabaseClient.auth.signUp({email:$("email").value,password:$("password").value});
-  if(error) return setStatus(error.message);
-  if(data.user){
-    await supabaseClient.from("profiles").insert({id:data.user.id, username:$("username").value||$("email").value.split("@")[0], full_name:$("username").value||""});
-    setStatus("Account created. Please login.");
-  }
-}
-async function login(){
-  setStatus("Logging in...");
-  const { error } = await supabaseClient.auth.signInWithPassword({email:$("email").value,password:$("password").value});
-  if(error) return setStatus(error.message);
-  checkUser();
-}
-async function logout(){ await supabaseClient.auth.signOut(); location.reload(); }
-async function checkUser(){
-  const { data } = await supabaseClient.auth.getUser();
-  if(data.user){ $("authCard").classList.add("hidden"); $("appCard").classList.remove("hidden"); $("logoutBtn").style.display="inline-block"; loadFeed(); }
-}
-async function createPost(){
-  const text = $("content").value.trim(); if(!text) return;
-  const { data } = await supabaseClient.auth.getUser();
-  const { error } = await supabaseClient.from("posts").insert({user_id:data.user.id, content:text});
-  if(error) return setStatus(error.message);
-  $("content").value=""; loadFeed();
-}
-async function loadFeed(){
-  const { data } = await supabaseClient.from("posts").select("*").order("created_at",{ascending:false}).limit(20);
-  $("feed").innerHTML = (data||[]).map(p=>`<div class="post"><b>${p.user_id ? p.user_id.slice(0,8) : "User"}</b><div class="muted">${new Date(p.created_at).toLocaleString()}</div><div style="margin-top:6px">${p.content||""}</div></div>`).join("") || "<p class='muted'>No posts yet. Be the first to post.</p>";
-}
+const SUPABASE_URL="https://sftvmawsxrxnuyvzcqcd.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id); let me=null, stream=null, muted=false, videoOn=true;
+function showTab(name,btn){document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active')); if(btn)btn.classList.add('active'); ['feed','reels','market','messages','friends','notif','music','calls','profile'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==name)); if(name==='feed')loadFeed(); if(name==='friends')loadPeople(); if(name==='reels')loadReels(); if(name==='market')loadMarket(); if(name==='profile')loadMyPosts();}
+function userRow(u){return `<div class="user-row"><div style="display:flex;gap:10px;align-items:center"><img class="avatar" src="${u.avatar_url||'https://i.pravatar.cc/100?u='+u.username}"><span class="name" onclick="openProfile('${u.id}','${u.username}')">${u.username||'User'}</span></div><button class="follow" onclick="toggleFollow(this,'${u.id}')">Follow</button></div>`}
+function toggleFollow(btn,id){btn.classList.toggle('following'); btn.textContent=btn.classList.contains('following')?'Following':'Follow';}
+function openProfile(id,name){showTab('profile'); $('profileName').textContent=name; loadMyPosts();}
+async function signup(){const {data,error}=await sb.auth.signUp({email:$('email').value,password:$('password').value}); if(error)return $('authMsg').textContent=error.message; if(data.user){await sb.from('profiles').insert({id:data.user.id,username:$('username').value||'user',full_name:$('username').value}); $('authMsg').textContent='Account created. Please Login.'}}
+async function login(){const {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value}); if(error)return $('authMsg').textContent=error.message; checkUser();}
+async function logout(){await sb.auth.signOut(); location.reload();}
+async function checkUser(){const {data}=await sb.auth.getUser(); if(data.user){me=data.user; $('authCard').classList.add('hidden'); $('app').classList.remove('hidden'); $('meName').textContent='Hi, Emeka Dollar'; loadFeed(); loadPeople(); loadReels(); loadMarket();}}
+async function createPost(){const t=$('content').value.trim(); if(!t)return; const {error}=await sb.from('posts').insert({user_id:me.id,content:t,image_url:$('imgUrl').value||null}); if(error)return alert(error.message); $('content').value=''; loadFeed();}
+async function loadFeed(){const {data:posts}=await sb.from('posts').select('*').order('created_at',{ascending:false}).limit(20); const {data:profiles}=await sb.from('profiles').select('*'); const map={}; (profiles||[]).forEach(p=>map[p.id]=p); $('stories').innerHTML=(profiles||[]).slice(0,8).map(p=>`<div class="story" onclick="openProfile('${p.id}','${p.username}')"><img src="${p.avatar_url||'https://i.pravatar.cc/100?u='+p.username}"><div class="small">${p.username||'User'}</div><button class="follow" onclick="event.stopPropagation();toggleFollow(this,'${p.id}')">Follow</button></div>`).join('')||'No stories yet'; $('feed').innerHTML=(posts||[]).map(p=>{const u=map[p.user_id]||{username:'User'}; return `<div class="post">${userRow(u)}<div style="margin-top:8px">${p.content||''}</div>${p.image_url?`<img src="${p.image_url}">`:''}<div class="small">${new Date(p.created_at).toLocaleString()} • <button onclick="likePost()">❤️ Like</button> <button onclick="alert('Comment soon')">💬 Comment</button></div></div>`}).join('')||'<p class="small">No posts yet. Be the first.</p>';}
+function likePost(){alert('Liked ❤️')}
+async function loadPeople(){const {data}=await sb.from('profiles').select('*').limit(20); $('people').innerHTML=(data||[]).map(userRow).join('')||'No people yet';}
+async function loadReels(){const {data}=await sb.from('reels').select('*').order('created_at',{ascending:false}).limit(10); $('reelsList').innerHTML=(data||[]).map(r=>`<div class="post"><b onclick="openProfile('${r.user_id}','User')">${r.user_id?r.user_id.slice(0,8):'User'}</b> <button class="follow" onclick="toggleFollow(this,'${r.user_id}')">Follow</button><div>${r.caption||''}</div>${r.video_url?`<video controls src="${r.video_url}"></video>`:''}</div>`).join('')||'No reels yet';}
+async function addReel(){if(!me)return alert('Login first'); await sb.from('reels').insert({user_id:me.id,video_url:$('reelUrl').value,caption:$('reelCap').value}); loadReels();}
+async function loadMarket(){const {data}=await sb.from('marketplace').select('*').order('created_at',{ascending:false}); $('marketList').innerHTML=(data||[]).map(m=>`<div class="post"><b>${m.title||''}</b> - $${m.price||0}<br>${m.image_url?`<img src="${m.image_url}">`:''}</div>`).join('')||'No items yet';}
+async function addMarket(){if(!me)return; await sb.from('marketplace').insert({user_id:me.id,title:$('mTitle').value,price:Number($('mPrice').value||0),image_url:$('mImg').value}); loadMarket();}
+async function sendMsg(){if(!me)return; const {data}=await sb.from('profiles').select('*').eq('username',$('msgTo').value).single(); if(!data)return alert('User not found'); await sb.from('messages').insert({sender_id:me.id,receiver_id:data.id,content:$('msgText').value}); $('msgs').innerHTML+='<div>Sent: '+$('msgText').value+'</div>';}
+async function saveProfile(){if(!me)return; await sb.from('profiles').update({avatar_url:$('avatarUrl').value,bio:$('bio').value}).eq('id',me.id); if($('avatarUrl').value)$('profileImg').src=$('avatarUrl').value; alert('Profile saved');}
+async function loadMyPosts(){if(!me)return; const {data}=await sb.from('posts').select('*').eq('user_id',me.id).order('created_at',{ascending:false}); $('myPosts').innerHTML=(data||[]).map(p=>`<div class="post">${p.content||''}</div>`).join('')||'No posts yet';}
+async function startCall(withVideo){try{stream=await navigator.mediaDevices.getUserMedia({audio:true,video:withVideo}); $('localVideo').srcObject=stream; $('callStatus').textContent=withVideo?'Video call started':'Audio call started';}catch(e){$('callStatus').textContent='Call needs camera/mic permission: '+e.message;}}
+function toggleMute(){if(!stream)return; muted=!muted; stream.getAudioTracks().forEach(t=>t.enabled=!muted); $('callStatus').textContent=muted?'Muted':'Unmuted';}
+function toggleVideo(){if(!stream)return; videoOn=!videoOn; stream.getVideoTracks().forEach(t=>t.enabled=videoOn); $('callStatus').textContent=videoOn?'Video On':'Video Off';}
+function endCall(){if(stream)stream.getTracks().forEach(t=>t.stop()); $('localVideo').srcObject=null; $('callStatus').textContent='Call ended';}
 checkUser();
-</script>
-</body>
-</html>
+</script></body></html>
