@@ -1,82 +1,56 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FunBook - 2026</title>
+<title>FunBook - 2026 DEBUG</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>*{box-sizing:border-box;font-family:Arial}body{background:#f0f2f5;margin:0}.card{background:#fff;max-width:420px;margin:20px auto;padding:20px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.1)}input{width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:12px}button{width:100%;padding:12px;background:#1877f2;color:#fff;border:none;border-radius:12px;font-weight:800;cursor:pointer}.avatar{width:90px;height:90px;border-radius:50%;object-fit:cover}.cover{width:100%;height:140px;object-fit:cover;border-radius:12px;background:#ddd}#msg{font-size:13px;color:#e41e3f;text-align:center}</style>
+<style>*{box-sizing:border-box;font-family:Arial}body{background:#f0f2f5;margin:0}.card{background:#fff;max-width:420px;margin:20px auto;padding:20px;border-radius:16px}input{width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:12px}button{width:100%;padding:12px;background:#1877f2;color:#fff;border:none;border-radius:12px;font-weight:800}</style>
 </head><body>
-<div id="auth" class="card"><h1 style="color:#1877f2;text-align:center">FunBook</h1><p style="text-align:center;color:#666;font-size:13px">2026 Edition • Small Small Build</p>
-<input id="username" placeholder="Username e.g emeka">
-<input id="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="doLogin()">Login / Create Account</button><p id="msg"></p></div>
-
-<div id="profile" class="card" style="display:none">
-<img id="coverImg" class="cover" src="https://via.placeholder.com/800x300?text=FunBook+Cover">
-<img id="avatarImg" class="avatar" src="https://via.placeholder.com/150" style="margin-top:-45px;border:4px solid #fff">
-<h2 id="pName"></h2><p id="pBio" style="color:#666"></p>
-<input id="bioInput" placeholder="Write your bio..."><button onclick="saveBio()">Save Bio</button>
-<br><br><input id="avatarInput" placeholder="Paste avatar image URL">
-<button onclick="saveAvatar()" style="background:#22c55e">Save Avatar URL</button>
-<br><br><button onclick="doLogout()" style="background:#666">Logout</button>
-<p id="pMsg" style="font-size:12px;color:#1877f2"></p></div>
-
+<div class="card"><h1 style="color:#1877f2;text-align:center">FunBook DEBUG</h1>
+<p id="loadStatus" style="text-align:center;font-size:13px">Loading...</p>
+<input id="username" placeholder="Username"><input id="email" placeholder="Email"><input id="password" type="password" placeholder="Password">
+<button onclick="doLogin()">Login / Create Account</button><p id="msg"></p>
+<button onclick="testSupabase()" style="background:#22c55e;margin-top:10px">TEST CONNECTION ONLY</button>
+</div>
 <script>
 const SUPABASE_URL="https://sfvtvawzrxrnuyvwzqcd.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null;
+document.getElementById('loadStatus').textContent = typeof supabase !== 'undefined' ? 'Supabase library LOADED ✅' : 'Supabase library FAILED ❌ - check internet / CDN';
+let sb=null;
+try{ sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){ alert('CreateClient fail: '+e.message); }
 
+async function testSupabase(){
+ alert('Test pressed');
+ try{
+   let {data,error}=await sb.from('profiles').select('*').limit(1);
+   if(error) alert('Supabase ERROR: '+error.message);
+   else alert('Supabase CONNECTED ✅ - profiles table reachable. Rows: '+(data?data.length:0));
+ }catch(e){ alert('Test catch: '+e.message); }
+}
 async function doLogin(){
+ alert('Button clicked ✅');
  let username=document.getElementById('username').value.trim();
  let email=document.getElementById('email').value.trim();
  let password=document.getElementById('password').value;
- if(!username||!email||!password){document.getElementById('msg').textContent='Fill username, email, password';return}
+ alert('Username:'+username+' Email:'+email);
+ if(!username||!email||!password){document.getElementById('msg').textContent='Fill all';return}
  document.getElementById('msg').textContent='Checking...';
+ alert('Trying sign in...');
  let {data:sign,[STRIPPED] sb.auth.signInWithPassword({email,password});
+ alert('SignIn done. Error:'+(signErr?signErr.message:'none'));
  if(signErr){
+   alert('Trying signup...');
    let {data:up,[STRIPPED] sb.auth.signUp({email,password});
+   alert('Signup done. Error:'+(upErr?upErr.message:'none'));
    if(upErr){document.getElementById('msg').textContent=upErr.message;return}
    sign=up;
  }
- currentUser=sign.user;
- let {data:prof}=await sb.from('profiles').select('*').eq('id',currentUser.id).single();
- if(!prof){
-   await sb.from('profiles').insert({id:currentUser.id,username:username,avatar_url:'',bio:'',cover_url:''});
-   prof={username:username,bio:'',avatar_url:'',cover_url:''};
+ alert('Login success, checking profile...');
+ let {data:prof,error:perr}=await sb.from('profiles').select('*').eq('id',sign.user.id).single();
+ alert('Profile check. Error:'+(perr?perr.message:'none')+' Found:'+(prof?'yes':'no'));
+ if(!prof && !perr){
+   alert('Creating profile...');
+   await sb.from('profiles').insert({id:sign.user.id,username:username,avatar_url:'',bio:'',cover_url:''});
  }
- showProfile(prof);
+ alert('DONE ✅ Login worked!');
+ document.getElementById('msg').textContent='Login worked ✅';
 }
-function showProfile(p){
- document.getElementById('auth').style.display='none';
- document.getElementById('profile').style.display='block';
- document.getElementById('pName').textContent=p.username;
- document.getElementById('pBio').textContent=p.bio||'No bio yet';
- document.getElementById('bioInput').value=p.bio||'';
- if(p.avatar_url) document.getElementById('avatarImg').src=p.avatar_url;
- if(p.cover_url) document.getElementById('coverImg').src=p.cover_url;
- document.getElementById('pMsg').textContent='Connected to Supabase ✅ • Table: profiles';
-}
-async function saveBio(){
- let bio=document.getElementById('bioInput').value;
- let {error}=await sb.from('profiles').update({bio}).eq('id',currentUser.id);
- if(error){document.getElementById('pMsg').textContent=error.message;return}
- document.getElementById('pBio').textContent=bio;
- document.getElementById('pMsg').textContent='Bio saved ✅';
-}
-async function saveAvatar(){
- let url=document.getElementById('avatarInput').value.trim();
- if(!url) return;
- let {error}=await sb.from('profiles').update({avatar_url:url}).eq('id',currentUser.id);
- if(error){document.getElementById('pMsg').textContent=error.message;return}
- document.getElementById('avatarImg').src=url;
- document.getElementById('pMsg').textContent='Avatar saved ✅';
-}
-async function doLogout(){await sb.auth.signOut();location.reload()}
-sb.auth.getSession().then(async({data})=>{
- if(data.session){
-   currentUser=data.session.user;
-   let {data:prof}=await sb.from('profiles').select('*').eq('id',currentUser.id).single();
-   if(prof) showProfile(prof);
- }
-});
 </script></body></html>
