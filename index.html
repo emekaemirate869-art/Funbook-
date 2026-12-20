@@ -555,7 +555,7 @@ async function sharePost(id){
 }
 async function addComment(event, id){
   event.preventDefault();
-  var input = document.getElementById("c-" + id);
+  var input = document.getElementById("c-" + id) || document.getElementById("vvCommentInput");
   if(!input.value.trim()) return;
   await sb.from("comments").insert({post_id:id, user_id:currentUser.id, content:input.value.trim()});
   loadPosts();
