@@ -40,7 +40,7 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #ddd;border-r
 .preview{width:100%;max-height:320px;object-fit:cover;border-radius:8px;display:none;margin-top:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .row button{flex:1;padding:10px}
-.post-img{width:100%;max-height:480px;object-fit:cover;border-radius:8px;margin:8px 0}
+.post-img{width:100%;max-height:520px;object-fit:contain;background:#000;border-radius:8px;margin:8px 0}
 .action{flex:1;background:none;padding:9px;color:#65676b}
 .action.liked{color:#1877f2}
 .comment{background:#f0f2f5;padding:8px 12px;border-radius:14px;margin:6px 0;font-size:14px}
@@ -60,8 +60,8 @@ header>*{flex-shrink:0}
 .nav-tab{padding:8px 6px!important;font-size:16px!important}
 header .avatar{width:32px!important;height:32px!important}
 .card{padding:10px!important}
-.post-img{width:100%!important;height:auto!important;max-height:480px!important;aspect-ratio:1/1!important;object-fit:cover!important;border-radius:8px;margin:8px 0;display:block;background:#000}
-video.post-img{aspect-ratio:1/1!important;object-fit:cover!important;object-position:center!important}#videoViewer{position:fixed!important;inset:0!important;background:#000!important;z-index:9999!important;display:none;flex-direction:column}
+.post-img{width:100%!important;height:auto!important;max-height:520px!important;object-fit:contain!important;background:#000!important;border-radius:8px!important;margin:8px 0!important}
+video.post-img{aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;background:#000!important}
 #videoViewer{position:fixed!important;inset:0!important;background:#000!important;z-index:9999!important;display:none;flex-direction:column}#videoViewer.open{display:flex!important}#videoViewer.open{display:flex!important}
 #videoViewer video{width:100%!important;flex:1!important;object-fit:contain!important;background:#000}
 .vv-actions{position:absolute;right:10px;bottom:110px;display:flex;flex-direction:column;gap:16px;align-items:center}
