@@ -524,7 +524,7 @@ function renderPosts(posts, boxId){
     html += '</div>';
     html += '<p style="margin:10px 0;white-space:pre-wrap">' + (post.content || "") + '</p>';
     if(post.music) html += '<div>🎵 ' + post.music + '</div>';
-    if(media) html += isVid ? '<video class="post-img" src="' + media + '" controls>onclick="openVideoViewer(\'' + post.id + '\',this.src)"</video>' : '<img class="post-img" src="' + media + '">';
+    if(media) html += isVid ? '<div onclick="openVideoViewer(\'' + post.id + '\',\'' + media + '\')"><video class="post-img" src="' + media + '" controls></video></div>' : (media ? '<img class="post-img" src="' + media + '" onclick="openImageViewer(\'' + media + '\')">':'') ;
     html += '<div style="display:flex;justify-content:space-between;color:#65676b"><span>👍 ' + postLikes.length + '</span><span>' + postComments.length + ' Comments</span></div>';
     html += '<div class="row"><button class="action ' + (liked ? "liked" : "") + '" onclick="toggleLike(\'' + post.id + '\',' + liked + ')">👍 Like</button>';
     html += '<button class="action" onclick="document.getElementById(\'c-' + post.id + '\').focus()">💬 Comment</button></div>';
