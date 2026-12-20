@@ -1,6 +1,0 @@
-      - name: Install Capacitor
-        run: |
-          npm install
-          npx cap init Funbook com.funbook.app --web-dir=www --npm-client npm
-          npx cap add android
-          npx cap sync android
