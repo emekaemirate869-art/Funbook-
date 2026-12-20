@@ -37,7 +37,10 @@ jobs:
       - name: Generate Icons
         run: |
           npm install @capacitor/assets --save-dev
-          npx @capacitor/assets generate --android --icon icon.png --splash icon.png
+          mkdir -p assets
+          cp icon.png assets/icon.png
+          cp icon.png assets/splash.png
+          npx @capacitor/assets generate --android
 
       - name: Build APK
         run: |
