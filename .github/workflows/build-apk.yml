@@ -26,7 +26,11 @@ jobs:
         run: |
           if [ ! -f package.json ]; then npm init -y; fi
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init Funbook com.funbook.app --web-dir=. || true
+          mkdir -p www
+          cp *.html www/ 2>/dev/null || true
+          cp *.css www/ 2>/dev/null || true
+          cp *.js www/ 2>/dev/null || true
+          npx cap init Funbook com.funbook.app --web-dir=www || true
           npx cap add android || true
           npx cap sync android
 
