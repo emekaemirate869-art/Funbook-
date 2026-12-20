@@ -61,7 +61,12 @@ header>*{flex-shrink:0}
 header .avatar{width:32px!important;height:32px!important}
 .card{padding:10px!important}
 .post-img{width:100%!important;height:auto!important;max-height:480px!important;aspect-ratio:1/1!important;object-fit:cover!important;border-radius:8px;margin:8px 0;display:block;background:#000}
-video.post-img{aspect-ratio:1/1!important;object-fit:cover!important;object-position:center!important}
+video.post-img{aspect-ratio:1/1!important;object-fit:cover!important;object-position:center!important}#videoViewer{position:fixed!important;inset:0!important;background:#000!important;z-index:9999!important;display:none;flex-direction:column}
+#videoViewer{position:fixed!important;inset:0!important;background:#000!important;z-index:9999!important;display:none;flex-direction:column}#videoViewer.open{display:flex!important}#videoViewer.open{display:flex!important}
+#videoViewer video{width:100%!important;flex:1!important;object-fit:contain!important;background:#000}
+.vv-actions{position:absolute;right:10px;bottom:110px;display:flex;flex-direction:column;gap:16px;align-items:center}
+.vv-btn{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;border:none;font-size:22px;display:flex;align-items:center;justify-content:center}
+.vv-btn small{display:block;font-size:11px;text-align:center;color:#fff}
 #profile-name{font-size:22px!important;margin:8px 0 2px!important}
 #profile-bio{font-size:14px!important;margin:2px 0 10px!important}.story-viewer{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;color:#fff;z-index:9999;padding:16px;display:flex;flex-direction:column}
 .story-progress{height:5px;background:#555;border-radius:5px;overflow:hidden;margin-bottom:12px}
@@ -519,7 +524,7 @@ function renderPosts(posts, boxId){
     html += '</div>';
     html += '<p style="margin:10px 0;white-space:pre-wrap">' + (post.content || "") + '</p>';
     if(post.music) html += '<div>🎵 ' + post.music + '</div>';
-    if(media) html += isVid ? '<video class="post-img" src="' + media + '" controls></video>' : '<img class="post-img" src="' + media + '">';
+    if(media) html += isVid ? '<video class="post-img" src="' + media + '" controls>onclick="openVideoViewer(\'' + post.id + '\',this.src)"</video>' : '<img class="post-img" src="' + media + '">';
     html += '<div style="display:flex;justify-content:space-between;color:#65676b"><span>👍 ' + postLikes.length + '</span><span>' + postComments.length + ' Comments</span></div>';
     html += '<div class="row"><button class="action ' + (liked ? "liked" : "") + '" onclick="toggleLike(\'' + post.id + '\',' + liked + ')">👍 Like</button>';
     html += '<button class="action" onclick="document.getElementById(\'c-' + post.id + '\').focus()">💬 Comment</button></div>';
@@ -761,7 +766,19 @@ function endCall(notify){
   document.getElementById("local-video").srcObject = null;
 }
 initSession();
-async function sharePost(id){
+function openVideoViewer(id,src){
+window._vvId=id;
+var p=allPosts.filter(function(x){return x.id==id})[0];
+var v=document.getElementById("vvVideo"); v.src=src; v.play();
+document.getElementById("vvUser").textContent=(window._postProfs||{})[p.user_id]?.full_name||"User";
+document.getElementById("vvCaption").textContent=p.content||"";
+document.getElementById("vvLikes").textContent=(window._likes||[]).filter(function(l){return l.post_id==id}).length;
+document.getElementById("vvComments").textContent=(window._comments||[]).filter(function(c){return c.post_id==id}).length;
+document.getElementById("videoViewer").classList.add("open");
+}
+function closeVideoViewer(){document.getElementById("vvVideo").pause();document.getElementById("videoViewer").classList.remove("open");}
+function vvLike(){var liked=(window._likes||[]).some(function(l){return l.post_id==window._vvId&&l.user_id==currentUser.id});toggleLike(window._vvId,liked);}
+function savePost(id){var s=JSON.parse(localStorage.getItem("savedPosts")||"[]");if(s.includes(id)){localStorage.setItem("savedPosts",JSON.stringify(s.filter(function(x){return x!=id})));document.getElementById("vvSaveTxt").textContent="Save";}else{s.push(id);localStorage.setItem("savedPosts",JSON.stringify(s));document.getElementById("vvSaveTxt").textContent="Saved";}}async function sharePost(id){
   var post = allPosts.filter(function(p){ return p.id == id; })[0];
   if(!post) return;
   await sb.from("post_shares").insert({post_id:id, user_id:currentUser.id});
@@ -1383,6 +1400,22 @@ function closeStory(){if(storyTimer)clearInterval(storyTimer);document.getElemen
   <div class="story-view-btns">
     <button onclick="prevStory()">⬅ Prev</button>
     <button onclick="nextStory()">Next ➡</button>
-  </div>
+  </div></div><div id="videoViewer">
+<button onclick="closeVideoViewer()" style="position:absolute;top:10px;left:10px;z-index:2;background:rgba(0,0,0,.5);color:#fff;border:none;font-size:24px;border-radius:50%;width:40px;height:40px">✕</button>
+<video id="vvVideo" controls autoplay playsinline></video>
+<div class="vv-actions">
+<button class="vv-btn" onclick="vvLike()">👍</button><small id="vvLikes">0</small>
+<button class="vv-btn" onclick="document.getElementById('vvCommentInput').focus()">💬</button><small id="vvComments">0</small>
+<button class="vv-btn" onclick="sharePost(window._vvId)">↗️</button><small>Share</small>
+<button class="vv-btn" onclick="savePost(window._vvId)">🔖</button><small id="vvSaveTxt">Save</small>
+</div>
+<div style="position:absolute;left:10px;bottom:60px;color:#fff;max-width:75%">
+<b id="vvUser"></b><p id="vvCaption" style="margin:4px 0"></p>
+</div>
+<form onsubmit="addComment(event,window._vvId)" style="position:absolute;bottom:10px;left:10px;right:10px;display:flex;gap:6px">
+<input id="vvCommentInput" placeholder="Add a comment..." style="flex:1;padding:10px;border-radius:20px;border:none">
+<button style="background:#1877f2;color:#fff;border:none;border-radius:20px;padding:0 14px">Send</button>
+</form>
+</div>
 </div></body>
 </html>
