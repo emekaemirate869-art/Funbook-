@@ -213,11 +213,11 @@ function renderFeed(){
       </div>
       <div class="video-actions">
         <button class="action-btn" onclick="likePost('${p.id}',this)">
-          <span class="icon">💥</span><span>${p.likes_count || 0}</span></button>
+          <span class="icon">👍</span><span>${p.likes_count || 0}</span></button>
         <button class="action-btn" onclick="openComments('${p.id}')">
-          <span class="icon">💬</span><span>${p.comments_count || 0}</span></button>
+          <span class="icon">📨</span><span>${p.comments_count || 0}</span></button>
         <button class="action-btn" onclick="sharePost('${p.id}')">
-          <span class="icon">✈️</span><span>Share</span></button>
+          <span class="icon">🏹</span><span>Share</span></button>
       </div>
     </article>`;
   }).join("");
