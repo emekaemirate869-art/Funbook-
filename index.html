@@ -776,8 +776,8 @@ function sendStoryMsg(){
   if(!v) return;
   $('story-msg').value='';
   alert('Message sent: '+v);
-function isFollowing(id){try{return JSON.parse(localStorage.getItem('fb_following')||'[]').indexOf(id)>-1}catch(e){return false}}
-function toggleFollow(id,btn){var a=[];try{a=JSON.parse(localStorage.getItem('fb_following')||'[]')}catch(e){}var i=a.indexOf(id);if(i>-1)a.splice(i,1);else a.push(id);localStorage.setItem('fb_following',JSON.stringify(a));document.querySelectorAll('[data-follow="'+id+'"]').forEach(function(b){b.textContent=i>-1?'Follow':'Following'});}} }checkUser();
+}function isFollowing(id){try{return JSON.parse(localStorage.getItem('fb_following')||'[]').indexOf(id)>-1}catch(e){return false}}
+function toggleFollow(id,btn){var a=[];try{a=JSON.parse(localStorage.getItem('fb_following')||'[]')}catch(e){}var i=a.indexOf(id);if(i>-1)a.splice(i,1);else a.push(id);localStorage.setItem('fb_following',JSON.stringify(a));document.querySelectorAll('[data-follow="'+id+'"]').forEach(function(b){b.textContent=i>-1?'Follow':'Following'});}} checkUser();
 checkUser();</script>
 </body>
 </html>
