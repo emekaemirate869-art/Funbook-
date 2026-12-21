@@ -59,7 +59,25 @@ nav button{background:transparent;color:#888;font-size:14px}
 nav button.active{color:#fff}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:90;align-items:center;justify-content:center;padding:20px}
 .modal-card{background:#1e1e1e;padding:20px;border-radius:14px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto}
-.empty{padding:40px 20px;text-align:center;color:#aaa}
+.empty{padding:40px 20px;text-align:center;color:#aaa}.tiktok-top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(rgba(0,0,0,.45),transparent)}
+.top-live,.top-search{background:transparent;color:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center}
+.top-live span{font-size:9px;font-weight:700}
+.top-tabs{display:flex;gap:18px;color:rgba(255,255,255,.75);font-weight:600;font-size:16px;text-shadow:0 1px 3px #000}
+.top-tabs span{cursor:pointer;padding-bottom:4px}
+.top-tabs span.active{color:#fff;border-bottom:3px solid #fff}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:20px}
+nav button span{font-size:10px}
+.nav-plus{padding:0}
+.plus-box{background:#fff;color:#000;width:44px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;box-shadow:-3px 0 #25f4ee,3px 0 #fe2c55}
+.video-overlay{bottom:24px}
+.video-actions{bottom:24px;gap:20px}
+.action-btn{background:transparent;width:52px;height:52px;font-size:34px;text-shadow:0 1px 4px #000}
+.action-btn.liked{background:transparent;color:#fe2c55}
+.action-label{font-size:12px;font-weight:700}
+.avatar-wrap{position:relative;text-align:center}
+.follow-plus{position:absolute;left:50%;transform:translateX(-50%);bottom:-9px;width:20px;height:20px;border-radius:50%;background:#fe2c55;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;cursor:pointer;border:2px solid #000}
+.music-disc{width:40px;height:40px;border-radius:50%;background:#222;border:10px solid #111;animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -79,8 +97,15 @@ nav button.active{color:#fff}
 </div>
 
 <div id="feed-view" class="view active">
-  <div class="logo-top">FUN<span>BOOK</span></div>
-  <button class="upload-fab" onclick="openModal('upload-modal')">+ Post</button>
+  <div class="tiktok-top">
+  <button class="top-live" onclick="goLive()">🔴<span>LIVE</span></button>
+  <div class="top-tabs">
+    <span onclick="setFeedTab(this,'series')">Series</span>
+    <span onclick="setFeedTab(this,'following')">Following</span>
+    <span class="active" onclick="setFeedTab(this,'foryou')">For You</span>
+  </div>
+  <button class="top-search" onclick="searchPeople()">🔍</button>
+  </div>
   <div id="video-feed-container"><div class="empty">Loading feed...</div></div>
 </div>
 
@@ -166,10 +191,13 @@ nav button.active{color:#fff}
 </div>
 
 <nav id="bottom-nav">
-  <button id="nav-feed" class="active" onclick="showView('feed')">🏠 Feed</button>
-  <button id="nav-chat" onclick="showView('chat')">💬 Chat</button>
-  <button id="nav-profile" onclick="showView('profile')">👤 Profile</button>
-</nav><script>
+  <button id="nav-feed" class="active" onclick="showView('feed')">🏠<span>Home</span></button>
+  <button id="nav-chat" onclick="showView('chat')">👥<span>Friends</span></button>
+  <button class="nav-plus" onclick="openModal('upload-modal')"><span class="plus-box">+</span></button>
+  <button onclick="showView('chat')">💬<span>Inbox</span></button>
+  <button id="nav-profile" onclick="showView('profile')">👤<span>Profile</span></button>
+</nav>
+<script>
 const SUPABASE_URL = "https://sftvmawsxrxnuyvzcqcd.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
