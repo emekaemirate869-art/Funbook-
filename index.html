@@ -130,16 +130,22 @@ window.addEventListener("error", e => {
 });
 
 async function init(){
+  const box = document.getElementById("video-feed-container");
   try{
-    await loadCurrentProfile();
+    box.innerHTML = `<div class="empty">Step 1: checking login...</div>`;
+    await Promise.race([
+      loadCurrentProfile(),
+      new Promise(r => setTimeout(r, 4000))
+    ]);
+
+    box.innerHTML = `<div class="empty">Step 2: loading stories...</div>`;
     await loadStories();
+
+    box.innerHTML = `<div class="empty">Step 3: loading videos...</div>`;
     await loadFeed();
   }catch(err){
-    document.getElementById("video-feed-container").innerHTML =
-      `<div class="empty">Error: ${esc(err.message || err)}</div>`;
+    box.innerHTML = `<div class="empty">Error: ${esc(err.message || err)}</div>`;
   }
-}
-}
 async function loadStories(){
   const bar = document.getElementById("stories-bar");
   let html = `<div class="story-item" onclick="openCreateStory()">
@@ -209,11 +215,11 @@ function renderFeed(){
       </div>
       <div class="video-actions">
         <button class="action-btn" onclick="likePost('${p.id}',this)">
-          <span class="icon">❤️</span><span>${p.likes_count || 0}</span></button>
+          <span class="icon">💥</span><span>${p.likes_count || 0}</span></button>
         <button class="action-btn" onclick="openComments('${p.id}')">
           <span class="icon">💬</span><span>${p.comments_count || 0}</span></button>
         <button class="action-btn" onclick="sharePost('${p.id}')">
-          <span class="icon">↗️</span><span>Share</span></button>
+          <span class="icon">✈️</span><span>Share</span></button>
       </div>
     </article>`;
   }).join("");
