@@ -124,10 +124,21 @@ async function loadCurrentProfile(){
   currentProfile = profile || null;
 }
 
+window.addEventListener("error", e => {
+  document.getElementById("video-feed-container").innerHTML =
+    `<div class="empty">Error: ${esc(e.message)}</div>`;
+});
+
 async function init(){
-  await loadCurrentProfile();
-  await loadStories();
-  await loadFeed();
+  try{
+    await loadCurrentProfile();
+    await loadStories();
+    await loadFeed();
+  }catch(err){
+    document.getElementById("video-feed-container").innerHTML =
+      `<div class="empty">Error: ${esc(err.message || err)}</div>`;
+  }
+}
 }
 async function loadStories(){
   const bar = document.getElementById("stories-bar");
