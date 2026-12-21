@@ -240,8 +240,13 @@ function observeVideos(){
 }
 
 function togglePlay(v){
+  if(v.muted){
   v.muted = false;
-if(v.paused) v.play().catch(()=>{}); else v.pause();
+  v.volume = 1;
+  v.play().catch(()=>{});
+  return;
+}
+if(v.paused) v.play().catch(()=>{}); else v.pause();}
 }
     async function likePost(id, btn){
   const countEl = btn.parentElement.querySelector("span, .count");
