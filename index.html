@@ -258,7 +258,39 @@ function sharePost(id){
   if(navigator.share) navigator.share({ title:"Funbook", url });
   else { navigator.clipboard.writeText(url); alert("Link copied!"); }
 }
-function openCreate(){ alert("Upload coming next"); }
+function openCreate(){
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "video/*,image/*";
+  input.onchange = async () => {
+    const file = input.files[0];
+    if(!file) return;
+    const caption = prompt("Caption:") || "EMPTY";
+    alert("Uploading... wait");
+    try{
+      const { data:{ session } } = await sb.auth.getSession();
+      if(!session) return alert("Login first");
+      const ext = file.name.split(".").pop();
+      const path = session.user.id + "/" + Date.now() + "." + ext;
+      const up = await sb.storage.from("media").upload(path, file);
+      if(up.error) throw up.error;
+      const url = sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+      const type = file.type.startsWith("video") ? "video" : "image";
+      const ins = await sb.from("posts").insert({
+        user_id: session.user.id,
+        content: caption,
+        media_url: url,
+        media_type: type,
+        privacy: "public",
+        likes: 0
+      });
+      if(ins.error) throw ins.error;
+      alert("Posted! ✅");
+      loadFeed();
+    }catch(e){ alert("Upload error: " + e.message); }
+  };
+  input.click();
+}
 function openProfile(id){ alert("Profile coming soon"); }  init();
 </script></body>
 </html>
