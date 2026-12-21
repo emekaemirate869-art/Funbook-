@@ -430,7 +430,7 @@ async function loadFeed(){
     +   '<div class="video-overlay">'
     + '<div class="uname" onclick="openProfile(\''+p.user_id+'\')">@'+esc(u.username||"user")+'</div>'
     + (me && p.user_id!==me.id ? '<button class="follow-btn" data-follow="'+p.user_id+'" onclick="toggleFollow(\''+p.user_id+'\',this)">'+(isFollowing(p.user_id)?'Following':'Follow')+'</button>' : '')
-    + '<div style="margin-top:6px;font-size:14px">'+esc(p.content||'')+'</div>'+
+    + '<div style="margin-top:6px;font-size:14px">'+esc(p.content||'')+'</div>'
     +   '<div class="video-actions">'
     +     '<div class="action-wrap"><button class="action-btn" onclick="openProfile(\''+p.user_id+'\')"><img src="'+(u.avatar_url||"https://i.pravatar.cc/150?img=12")+'" style="width:48px;height:48px;border-radius:50%;object-fit:cover"></button><div class="action-label">Profile</div></div>'
     +     '<div class="action-wrap"><button class="action-btn" id="like-btn-'+p.id+'" onclick="toggleLike(\''+p.id+'\',this)">❤️</button><div class="action-label" id="like-count-'+p.id+'">'+likeCount+'</div></div>'
