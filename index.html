@@ -1,106 +1,334 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FunBook</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FunBook</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f0f2f5;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#050505}
-header{background:#fff;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:100;box-shadow:0 1px 2px rgba(0,0,0,.1)}
-.logo{font-size:28px;font-weight:800;letter-spacing:-.5px}.logo .f{color:#1877f2}.logo .b{color:#e0245e}
-.search{background:#f0f2f5;border-radius:50px;padding:8px 14px;display:flex;gap:8px;align-items:center}.search input{border:0;background:transparent;outline:none;width:180px}
-.nav{display:flex;gap:6px}.nav button{border:0;background:transparent;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;color:#65676b}.nav button.active{color:#1877f2;border-bottom:3px solid #1877f2}
-.layout{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:260px 500px 300px;gap:16px;padding:16px 12px}
-.card{background:#fff;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.1);padding:12px;margin-bottom:12px}
-.left-item{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;cursor:pointer;font-weight:600;font-size:15px}.left-item:hover{background:#f0f2f5}
-.stories{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.story{flex:0 0 64px;text-align:center;cursor:pointer}.story .ring{width:60px;height:60px;border-radius:50%;border:3px solid #1877f2;padding:2px;margin:auto}.story .ring img{width:100%;height:100%;border-radius:50%;object-fit:cover}.story span{font-size:11px;font-weight:600;color:#65676b;display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;cursor:pointer;background:#e4e6eb}.avatar-sm{width:32px;height:32px;border-radius:50%;object-fit:cover;cursor:pointer}
-.u-row{display:flex;align-items:center;gap:8px}.name{font-weight:600;font-size:15px;cursor:pointer}.name:hover{text-decoration:underline}.time{font-size:12px;color:#65676b}.follow{margin-left:auto;background:#e7f3ff;color:#1877f2;border:0;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer}.follow.on{background:#f0f2f5;color:#050505}
-.dot{width:10px;height:10px;border-radius:50%;background:#bcc0c4;border:2px solid #fff;margin-left:-16px;margin-top:28px}.dot.on{background:#31a24c}
-.post-text{font-size:15px;line-height:1.4;margin:10px 0}.post-media{width:100%;max-height:500px;object-fit:cover;border-radius:8px;cursor:pointer;background:#000;display:block}
-.counts{font-size:13px;color:#65676b;padding:8px 0;display:flex;justify-content:space-between;border-bottom:1px solid #e4e6eb}
-.actions{display:flex;padding-top:4px}.actions button{flex:1;border:0;background:none;padding:8px;border-radius:6px;font-weight:600;color:#65676b;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}.actions button:hover{background:#f0f2f5}.actions button.liked{color:#1877f2}
-.comment{font-size:14px;background:#f0f2f5;padding:8px 12px;border-radius:18px;margin:6px 0;display:inline-block;max-width:100%}.reply-btn{font-size:12px;color:#65676b;font-weight:600;cursor:pointer;margin-left:8px}.reply-btn:hover{text-decoration:underline}
-.cover{height:180px;background:#d8dadf;border-radius:8px;background-size:cover;background-position:center}.ppic{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #fff;margin-top:-50px;background:#fff}
-.btn-blue{background:#1877f2;color:#fff;border:0;padding:8px 14px;border-radius:6px;font-weight:600;cursor:pointer}.btn-grey{background:#e4e6eb;color:#111;border:0;padding:8px 14px;border-radius:6px;font-weight:600;cursor:pointer}
-input[type=text],input[type=password],input[type=email]{padding:10px;border:1px solid #ddd;border-radius:6px}
-.hidden{display:none}
-@media(max-width:1000px){.layout{grid-template-columns:1fr}.hide-m{display:none}}
-</style></head><body>
-<header><div style="display:flex;align-items:center;gap:10px"><div class="logo"><span class="f">FUN</span><span class="b">BOOK</span></div><div class="search hide-m">🔍 <input placeholder="Search FunBook"></div></div><div class="nav"><button class="active" onclick="showSec('home')">Home</button><button onclick="showSec('people')">People</button><button onclick="showSec('profile')">Profile</button><button onclick="logout()" style="color:#e0245e">Exit</button></div></header>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#000;color:#fff;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+button{cursor:pointer;border:none;border-radius:8px;padding:8px 14px;font-weight:600}
+input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#1a1a1a;color:#fff;margin-bottom:10px}
+#auth-screen{position:fixed;inset:0;background:#111;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-box{background:#1e1e1e;padding:28px;border-radius:16px;width:100%;max-width:380px}
+.auth-box h2{margin-bottom:6px;text-align:center}
+.auth-box p{text-align:center;color:#aaa;font-size:13px;margin-bottom:16px}
+#auth-msg{font-size:13px;color:#fe2c55;text-align:center;margin-top:8px;min-height:18px}
+.view{display:none;flex:1;overflow-y:auto;padding-bottom:65px}
+.view.active{display:block}
+#feed-view{padding-bottom:60px;scroll-snap-type:y mandatory;overflow-y:scroll;height:100%}
+.video-card{position:relative;width:100%;height:calc(100vh - 60px);scroll-snap-align:start;background:#000;display:flex;align-items:center;justify-content:center}
+.video-card video,.video-card img.main-media{width:100%;height:100%;object-fit:cover}
+.video-overlay{position:absolute;bottom:20px;left:16px;right:75px;text-shadow:0 1px 4px rgba(0,0,0,.8);z-index:2}
+.video-overlay .uname{font-weight:700;cursor:pointer}
+.video-actions{position:absolute;right:12px;bottom:30px;display:flex;flex-direction:column;gap:16px;align-items:center;z-index:2}
+.action-wrap{text-align:center}
+.action-btn{background:rgba(0,0,0,.5);color:#fff;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.action-btn.liked{background:#fe2c55}
+.action-label{font-size:11px;margin-top:2px;text-shadow:0 1px 3px #000}
+.upload-fab{position:fixed;top:14px;right:14px;z-index:20;background:#fe2c55;color:#fff;border-radius:20px;padding:8px 14px}
+.logo-top{position:fixed;top:14px;left:14px;z-index:20;font-weight:800;font-size:20px;text-shadow:0 1px 4px #000}
+.logo-top span{color:#fe2c55}
+#profile-view{background:#18191a}
+.cover-photo{width:100%;height:180px;object-fit:cover;background:#333;display:block}
+.profile-header{padding:0 16px 16px;position:relative;border-bottom:1px solid #333}
+.avatar-photo{width:100px;height:100px;border-radius:50%;border:4px solid #18191a;margin-top:-50px;object-fit:cover;background:#444}
+.fb-tabs{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid #333}
+.fb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px}
+.fb-grid video,.fb-grid img{width:100%;height:140px;object-fit:cover;background:#000;cursor:pointer}
+#chat-view{background:#121212;padding:16px}
+.friend-row{display:flex;align-items:center;justify-content:space-between;padding:12px;background:#1e1e1e;border-radius:12px;margin-bottom:10px}
+.friend-left{display:flex;align-items:center;gap:10px;cursor:pointer}
+.friend-left img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.dot{width:10px;height:10px;border-radius:50%;background:#555;display:inline-block}
+.dot.on{background:#31a24c}
+.chat-box{display:none;flex-direction:column;height:calc(100vh - 140px);background:#1a1a1a;border-radius:12px;padding:12px}
+.messages-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.msg{padding:8px 12px;border-radius:14px;max-width:75%;font-size:14px;word-break:break-word}
+.msg.me{align-self:flex-end;background:#0084ff}
+.msg.them{align-self:flex-start;background:#333}
+.msg.snap{border:2px dashed #fffc00;background:#2a2a00;color:#fffc00;cursor:pointer}
+#call-modal{display:none;position:fixed;inset:0;background:#000;z-index:200;flex-direction:column;align-items:center;justify-content:center}
+#remote-video{width:100%;height:100%;object-fit:cover;background:#111}
+#local-video{position:absolute;top:20px;right:20px;width:110px;height:160px;object-fit:cover;border-radius:12px;border:2px solid #fff;background:#222}
+.call-controls{position:absolute;bottom:30px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.end-call{background:#ff3b30;color:#fff;padding:14px 24px;border-radius:30px}
+nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:#000;border-top:1px solid #222;display:none;justify-content:space-around;align-items:center;z-index:50}
+nav button{background:transparent;color:#888;font-size:14px}
+nav button.active{color:#fff}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:90;align-items:center;justify-content:center;padding:20px}
+.modal-card{background:#1e1e1e;padding:20px;border-radius:14px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto}
+.empty{padding:40px 20px;text-align:center;color:#aaa}
+</style>
+</head>
+<body>
 
-<div class="card" id="authCard" style="max-width:400px;margin:40px auto;text-align:center"><div class="logo" style="font-size:36px"><span class="f">FUN</span><span class="b">BOOK</span></div><p style="color:#65676b">Connect with friends and the world.</p><input id="email" type="email" placeholder="Email" style="width:100%;margin:5px 0"><input id="password" type="password" placeholder="Password" style="width:100%;margin:5px 0"><input id="username" type="text" placeholder="Username" style="width:100%;margin:5px 0"><input id="fullName" type="text" placeholder="Full Name" style="width:100%;margin:5px 0"><button class="btn-blue" style="width:100%;margin:6px 0" onclick="signup()">Create Account</button><button class="btn-grey" style="width:100%" onclick="login()">Log In</button><div id="authMsg" style="font-size:13px;color:#e0245e;margin-top:8px"></div></div>
-
-<div id="app" class="hidden"><div class="layout">
-<div class="hide-m"><div class="card"><div class="u-row" onclick="showSec('profile')"><img class="avatar" id="leftAvatar" src="https://i.pravatar.cc/100"><b id="leftName">User</b><span class="dot on"></span></div><div class="left-item" onclick="showSec('people')">👥 People</div><div class="left-item" onclick="showSec('reels')">🎬 Reels</div><div class="left-item" onclick="showSec('messages')">💬 Messages</div><div class="left-item" onclick="showSec('calls')">📞 Calls</div><div class="left-item" onclick="showSec('ai')">🤖 AI Assistant</div></div></div>
-
-<div>
-<div id="sec-home">
-<div class="card"><div style="display:flex;gap:6px;margin-bottom:8px"><input type="file" id="storyFile" accept="image/*,video/*" style="flex:1"><button class="btn-blue" onclick="addStory()">+ Story</button></div><div class="stories" id="stories"></div></div>
-<div class="card"><div class="u-row"><img class="avatar" id="postAvatar" src="https://i.pravatar.cc/100"><input id="content" placeholder="What's on your mind?" style="flex:1;background:#f0f2f5;border:0;border-radius:20px"></div><div style="display:flex;gap:8px;margin-top:10px;align-items:center"><input type="file" id="postFile" accept="image/*,video/*" style="flex:1"><button class="btn-blue" onclick="createPost()">Post</button></div></div>
-<div id="feed"></div>
+<div id="auth-screen">
+  <div class="auth-box">
+    <h2>FUN<span style="color:#fe2c55">BOOK</span></h2>
+    <p>TikTok Feed + FB Profile + Snap Calls</p>
+    <input id="auth-email" type="email" placeholder="Email" />
+    <input id="auth-password" type="password" placeholder="Password" />
+    <input id="auth-username" type="text" placeholder="Username (for Sign Up)" />
+    <input id="auth-fullname" type="text" placeholder="Full Name (for Sign Up)" />
+    <button style="width:100%;background:#fe2c55;color:#fff;margin-bottom:8px" onclick="signIn()">Log In</button>
+    <button style="width:100%;background:#1877f2;color:#fff" onclick="signUp()">Create Account</button>
+    <div id="auth-msg"></div>
+  </div>
 </div>
 
-<div id="sec-profile" class="hidden"><div class="card"><div class="cover" id="coverDiv"></div><img class="ppic" id="profileImg" src="https://i.pravatar.cc/150"><h2 id="profileName" style="margin:8px 0 0">User</h2><p id="profileBio" style="color:#65676b;margin:4px 0"></p><p id="realStats" style="font-size:13px;color:#65676b"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn-blue" onclick="goLive()">🔴 Live</button><button class="btn-grey" onclick="openChat('User')">💬 Message</button><button class="btn-grey" onclick="showSec('calls')">📹 Video</button><button class="btn-grey" onclick="showSec('calls')">📞 Audio</button></div><div style="margin-top:12px"><label style="font-size:13px;font-weight:600">Profile Picture</label><input type="file" id="avatarFile" accept="image/*" style="width:100%"><label style="font-size:13px;font-weight:600">Cover Photo</label><input type="file" id="coverFile" accept="image/*" style="width:100%"></div><input id="bio" placeholder="Bio" style="width:100%;margin-top:8px"><button class="btn-blue" onclick="saveProfile()">Save Profile</button><hr><h3>Posts</h3><div id="myPosts"></div></div></div>
-<div id="sec-people" class="hidden"><div class="card"><h3>People</h3><div id="people"></div></div></div>
-<div id="sec-reels" class="hidden"><div class="card"><h3>Reels</h3><input type="file" id="reelFile" accept="video/*,image/*" style="width:100%"><input id="reelCap" placeholder="Caption" style="width:100%;margin-top:6px"><button class="btn-blue" onclick="addReel()" style="margin-top:6px">Add Reel</button><div id="reelsList"></div></div></div>
-<div id="sec-messages" class="hidden"><div class="card"><h3>Messages</h3><input id="msgTo" placeholder="Username" style="width:100%"><input id="msgText" placeholder="Message" style="width:100%;margin-top:6px"><button class="btn-blue" onclick="sendMsg()" style="margin-top:6px">Send</button><div id="msgs"></div></div></div>
-<div id="sec-calls" class="hidden"><div class="card" style="background:#111;color:#fff;text-align:center"><h3>Audio / Video Call</h3><video id="localVideo" autoplay muted playsinline style="width:100%;height:240px;background:#222;border-radius:8px;object-fit:contain"></video><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn-blue" onclick="startCall(true)">Video Call</button><button class="btn-grey" onclick="startCall(false)">Audio Call</button><button class="btn-grey" onclick="toggleMute()">Mute</button><button class="btn-grey" onclick="toggleVideo()">Video On/Off</button><button class="btn-blue" style="background:#e0245e" onclick="endCall()">End</button></div><div id="callStatus">Ready</div></div></div>
-<div id="sec-ai" class="hidden"><div class="card"><h3>FunBook AI</h3><input id="aiQ" placeholder="Ask AI for caption, idea..." style="width:100%"><button class="btn-blue" onclick="askAI()" style="margin-top:8px">Ask AI</button><div id="aiAns" style="margin-top:10px;background:#f0f2f5;padding:10px;border-radius:8px"></div></div></div>
+<div id="feed-view" class="view active">
+  <div class="logo-top">FUN<span>BOOK</span></div>
+  <button class="upload-fab" onclick="openModal('upload-modal')">+ Post</button>
+  <div id="video-feed-container"><div class="empty">Loading feed...</div></div>
 </div>
 
-<div class="hide-m"><div class="card"><h3 style="margin:0 0 10px">Contacts</h3><div id="contacts"></div></div></div>
+<div id="profile-view" class="view">
+  <img id="prof-cover" class="cover-photo" src="https://i.pravatar.cc/600?img=12" />
+  <div class="profile-header">
+    <img id="prof-avatar" class="avatar-photo" src="https://i.pravatar.cc/150?img=12" />
+    <h2 id="prof-name" style="margin-top:8px">User</h2>
+    <p id="prof-username" style="color:#aaa;font-size:14px">@username</p>
+    <p id="prof-bio" style="margin:8px 0;font-size:14px"></p>
+    <p id="prof-stats" style="color:#aaa;font-size:13px">0 Posts</p>
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <button id="edit-btn" style="background:#1877f2;color:#fff;flex:1" onclick="openModal('edit-profile-modal')">Edit Profile</button>
+      <button id="follow-btn" style="background:#fe2c55;color:#fff;flex:1;display:none" onclick="toggleFollowProfile()">Follow</button>
+      <button style="background:#3a3b3c;color:#fff" onclick="logout()">Log Out</button>
+    </div>
+  </div>
+  <div class="fb-tabs"><span style="font-weight:bold;color:#1877f2">Videos &amp; Posts</span></div>
+  <div id="prof-videos-grid" class="fb-grid"></div>
+</div>
+
+<div id="chat-view" class="view">
+  <h2 style="margin-bottom:12px">Chat &amp; Calls</h2>
+  <div id="users-list"><div class="empty">Loading people...</div></div>
+  <div id="active-chat" class="chat-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:8px">
+      <strong id="chat-partner-name">Chat</strong>
+      <div style="display:flex;gap:6px">
+        <button style="background:#34c759;color:#fff" onclick="startCall(false)">📞 Audio</button>
+        <button style="background:#007aff;color:#fff" onclick="startCall(true)">📹 Video</button>
+        <button style="background:#444;color:#fff" onclick="closeChat()">✕</button>
+      </div>
+    </div>
+    <div id="messages-list" class="messages-list"></div>
+    <div style="display:flex;gap:6px">
+      <input id="msg-input" placeholder="Send a chat..." style="margin:0" />
+      <button style="background:#fffc00;color:#000" title="Disappearing Snap" onclick="sendMessage(true)">👻</button>
+      <button style="background:#0084ff;color:#fff" onclick="sendMessage(false)">Send</button>
+    </div>
+  </div>
+</div>
+
+<div id="upload-modal" class="modal"><div class="modal-card">
+  <h3 style="margin-bottom:12px">Upload Video / Photo</h3>
+  <input id="video-file" type="file" accept="video/*,image/*" />
+  <input id="video-caption" type="text" placeholder="Write a caption #fyp..." />
+  <button style="background:#fe2c55;color:#fff;width:100%;margin-bottom:8px" onclick="uploadVideo()">Publish</button>
+  <button style="background:#333;color:#fff;width:100%" onclick="closeModal('upload-modal')">Cancel</button>
+  <div id="upload-msg" style="font-size:13px;color:#aaa;text-align:center"></div>
 </div></div>
 
-<div id="floatChat" style="position:fixed;bottom:16px;right:16px;width:320px;max-width:92vw;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:200;display:none;overflow:hidden"><div style="padding:10px 12px;font-weight:700;display:flex;justify-content:space-between;border-bottom:1px solid #eee"><span id="chatWith">Chat</span><span style="cursor:pointer" onclick="closeChat()">✕</span></div><div id="chatBody" style="padding:10px;height:200px;overflow:auto"></div><div style="display:flex;gap:6px;padding:8px;border-top:1px solid #eee"><input id="floatMsg" placeholder="Type a message..." style="flex:1"><button class="btn-blue" onclick="sendFloat()">Send</button></div></div>
+<div id="comments-modal" class="modal"><div class="modal-card">
+  <h3 style="margin-bottom:10px">Comments</h3>
+  <div id="comments-list" style="max-height:260px;overflow-y:auto;margin-bottom:10px;font-size:14px"></div>
+  <input id="comment-input" placeholder="Add a comment..." />
+  <button style="background:#fe2c55;color:#fff;width:100%;margin-bottom:6px" onclick="postComment()">Post</button>
+  <button style="background:#333;color:#fff;width:100%" onclick="closeModal('comments-modal')">Close</button>
+</div></div>
 
-<div id="storyViewer" style="position:fixed;inset:0;background:#000;z-index:300;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff"><div style="width:100%;max-width:380px;display:flex;justify-content:space-between;padding:12px"><b id="storyUser">Story</b><button onclick="closeStory()" style="border:0;background:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer">✕</button></div><img id="storyImg" style="width:100%;max-width:380px;height:62vh;object-fit:cover;border-radius:8px"><div style="display:flex;gap:6px;width:100%;max-width:380px;padding:10px"><button class="btn-blue" onclick="likeStory()">❤️ <span id="storyLikes">0</span></button><input id="storyComment" placeholder="Reply to story..." style="flex:1;background:#fff;border-radius:20px"><button class="btn-blue" onclick="commentStory()">Send</button></div><div id="storyComments" style="font-size:13px"></div></div>
+<div id="edit-profile-modal" class="modal"><div class="modal-card">
+  <h3 style="margin-bottom:12px">Edit Profile</h3>
+  <input id="edit-username" placeholder="Username" />
+  <input id="edit-fullname" placeholder="Full Name" />
+  <textarea id="edit-bio" placeholder="Bio"></textarea>
+  <label style="font-size:12px;color:#aaa">Profile Picture:</label>
+  <input id="edit-avatar-file" type="file" accept="image/*" />
+  <label style="font-size:12px;color:#aaa">Cover Photo:</label>
+  <input id="edit-cover-file" type="file" accept="image/*" />
+  <button style="background:#1877f2;color:#fff;width:100%;margin-bottom:8px" onclick="saveProfile()">Save Profile</button>
+  <button style="background:#333;color:#fff;width:100%" onclick="closeModal('edit-profile-modal')">Cancel</button>
+  <div id="edit-msg" style="font-size:13px;color:#aaa;text-align:center"></div>
+</div></div>
 
-<div id="lightbox" style="position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:400;display:none;align-items:center;justify-content:center;gap:16px;padding:16px"><div><span style="color:#fff;cursor:pointer;float:right;font-size:20px" onclick="closeLightbox()">✕</span><div id="lbMedia"></div></div><div style="background:#fff;border-radius:8px;padding:14px;width:320px;max-height:82vh;overflow:auto"><div class="u-row"><img class="avatar-sm" id="lbAvatar" src=""><b id="lbName">User</b><button class="follow" onclick="toggleFollow(this)">Follow</button></div><p id="lbContent" style="font-size:14px"></p><div id="lbCounts" style="font-size:13px;color:#65676b"></div><div style="display:flex;gap:6px;margin:10px 0"><button class="btn-blue" onclick="lbLike()">Like</button><button class="btn-grey" onclick="lbShare()">Share</button></div><div id="lbComments"></div><div style="display:flex;gap:6px"><input id="lbCommentInput" placeholder="Write a comment..." style="flex:1"><button class="btn-blue" onclick="lbAddComment()">Send</button></div></div></div>
+<div id="call-modal">
+  <video id="remote-video" autoplay playsinline></video>
+  <video id="local-video" autoplay muted playsinline></video>
+  <div id="call-status" style="position:absolute;top:20px;left:20px;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:20px">Call</div>
+  <div class="call-controls">
+    <button style="background:#333;color:#fff" onclick="toggleMute()">Mute</button>
+    <button style="background:#333;color:#fff" onclick="toggleVideo()">Video On/Off</button>
+    <button class="end-call" onclick="endCall()">End Call</button>
+  </div>
+</div>
 
-<script>
-const SUPABASE_URL="https://sftvmawsxrxnuyvzcqcd.supabase.co";
-const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const $=function(id){return document.getElementById(id)};
-let me=null, stream=null, muted=false, videoOn=true, storyList=[], storyIdx=0, storyTimer=null, allPosts=[], allProfiles={}, likesMap={}, commentsMap={}, viewsMap={}, sharesMap={}, currentPost=null;
-function showSec(s){var secs=['home','profile','people','reels','messages','calls','ai']; secs.forEach(function(x){var e=$('sec-'+x); if(e) e.classList.toggle('hidden',x!==s)}); if(s==='home')loadFeed(); if(s==='people')loadPeople(); if(s==='reels')loadReels(); if(s==='profile')loadMyPosts();}
-function userRow(u){var on=u.is_online?'on':''; return '<div style="padding:8px 0"><div class="u-row"><img class="avatar" src="'+(u.avatar_url||'https://i.pravatar.cc/100')+'" onclick="openProfile(\''+u.id+'\',\''+u.username+'\')"><span class="dot '+on+'"></span><span class="name" onclick="openProfile(\''+u.id+'\',\''+u.username+'\')">'+(u.username||u.full_name||'User')+'</span><button class="follow" onclick="toggleFollow(this,\''+u.id+'\')">Follow</button></div><div style="margin-left:48px;display:flex;gap:6px"><button class="btn-grey" style="padding:5px 10px" onclick="openChat(\''+u.username+'\')">Message</button><button class="btn-grey" style="padding:5px 10px" onclick="showSec(\'calls\');startCall(true)">Video</button><button class="btn-grey" style="padding:5px 10px" onclick="showSec(\'calls\');startCall(false)">Audio</button></div></div>';}
-async function toggleFollow(btn,uid){if(!me) return; var on=btn.classList.toggle('on'); btn.textContent=on?'Following':'Follow'; if(on){await sb.from('friendships').insert({requester_id:me.id,addressee_id:uid,status:'accepted'});} else {await sb.from('friendships').delete().eq('requester_id',me.id).eq('addressee_id',uid);} }
-function openProfile(id,name){$('profileName').textContent=name; showSec('profile'); loadUserPosts(id);}
-function goLive(){alert('You are LIVE now!');}
-function askAI(){var q=$('aiQ').value.trim(); if(!q) return; $('aiAns').innerHTML="<b>AI:</b> Idea for '"+q+"' - make it short, add a photo, ask a question to get comments.";}
-async function signup(){var email=$('email').value.trim(); var pass=$('password').value.trim(); var uname=$('username').value.trim(); var fname=$('fullName').value.trim(); if(!email||!pass||!uname){$('authMsg').textContent='Fill Email, Password, Username'; return;} $('authMsg').textContent='Creating...'; var res=await sb.auth.signUp({email:email,password:pass}); if(res.error){$('authMsg').textContent='Signup error: '+res.error.message; return;} if(res.data && res.data.user){var perr=await sb.from('profiles').upsert({id:res.data.user.id,username:uname,full_name:fname||uname,avatar_url:'https://i.pravatar.cc/100',cover_url:'https://i.pravatar.cc/300',is_online:true}); if(perr.error){$('authMsg').textContent='Profile error: '+perr.error.message; return;} $('authMsg').textContent='Account created. Please Log In.';} else {$('authMsg').textContent='Account created. Check email, then Log In.';}}
-async function login(){var email=$('email').value.trim(); var pass=$('password').value.trim(); if(!email||!pass){$('authMsg').textContent='Fill Email and Password'; return;} $('authMsg').textContent='Logging in...'; var res=await sb.auth.signInWithPassword({email:email,password:pass}); if(res.error){$('authMsg').textContent='Login error: '+res.error.message; return;} checkUser();}
-async function logout(){if(me) await sb.from('profiles').update({is_online:false,last_seen:new Date().toISOString()}).eq('id',me.id); await sb.auth.signOut(); location.reload();}
-async function checkUser(){var ud=await sb.auth.getUser(); if(ud.data && ud.data.user){me=ud.data.user; $('authCard').style.display='none'; $('app').classList.remove('hidden'); await sb.from('profiles').update({is_online:true}).eq('id',me.id); var pr=await sb.from('profiles').select('*').eq('id',me.id).single(); if(pr.data){var p=pr.data; $('leftName').textContent=p.username||p.full_name; $('profileName').textContent=p.username||p.full_name; $('profileBio').textContent=p.bio||''; if(p.avatar_url){$('leftAvatar').src=p.avatar_url; $('postAvatar').src=p.avatar_url; $('profileImg').src=p.avatar_url;} if(p.cover_url) $('coverDiv').style.background='url('+p.cover_url+') center/cover';} loadFeed(); loadPeople();}}
-async function uploadFile(f){if(!f) return null; var name=Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9.]/g,"_"); var up=await sb.storage.from('media').upload(name,f,{upsert:true}); if(up.error){alert("Upload failed: "+up.error.message); return null;} var pub=sb.storage.from('media').getPublicUrl(name); return pub.data.publicUrl;}
-async function createPost(){var t=$('content').value.trim(); var f=$('postFile').files[0]; var url=null, type='image'; if(f){url=await uploadFile(f); type=f.type.indexOf('video')===0?'video':'image';} if(!t && !url) return; var ins=await sb.from('posts').insert({user_id:me.id,content:t,media_url:url,media_type:type,privacy:'public'}); if(ins.error){alert(ins.error.message); return;} $('content').value=''; $('postFile').value=''; loadFeed();}
-async function loadFeed(){var pr=await sb.from('posts').select('*').order('created_at',{ascending:false}).limit(30); allPosts=pr.data||[]; var pf=await sb.from('profiles').select('*'); allProfiles={}; (pf.data||[]).forEach(function(p){allProfiles[p.id]=p;}); var lk=await sb.from('likes').select('*'); likesMap={}; (lk.data||[]).forEach(function(l){likesMap[l.post_id]=(likesMap[l.post_id]||0)+1;}); var cm=await sb.from('comments').select('*').order('created_at',{ascending:true}); commentsMap={}; (cm.data||[]).forEach(function(c){commentsMap[c.post_id]=commentsMap[c.post_id]||[]; commentsMap[c.post_id].push(c);}); var st=await sb.from('stories').select('*').order('created_at',{ascending:false}).limit(12); storyList=(st.data||[]).filter(function(s){return !s.expires_at || new Date(s.expires_at)>new Date();}); $('stories').innerHTML='<div class="story"><div class="ring"><img src="'+($('leftAvatar').src||'https://i.pravatar.cc/100')+'"></div><span>Your Story</span></div>'+storyList.map(function(s,i){var u=allProfiles[s.user_id]||{username:'User'}; return '<div class="story" onclick="openStory('+i+')"><div class="ring"><img src="'+(s.media_url||u.avatar_url||'https://i.pravatar.cc/100')+'"></div><span>'+(u.username||'User').split(' ')[0]+'</span></div>';}).join(''); $('feed').innerHTML=allPosts.map(function(p){var u=allProfiles[p.user_id]||{username:'User'}; var lc=likesMap[p.id]||0; var cs=(commentsMap[p.id]||[]); var vc=viewsMap[p.id]||1; var sc=sharesMap[p.id]||0; var media=''; if(p.media_url){ if(p.media_type==='video'){ media='<video class="post-media" controls src="'+p.media_url+'"></video>'; } else { media='<img class="post-media" src="'+p.media_url+'" onclick="openLightbox(\''+p.id+'\')">'; } } var top=cs.filter(function(c){return !c.parent_id;}).slice(0,2); var topHtml=top.map(function(c){var reps=cs.filter(function(r){return r.parent_id===c.id;}); var repsHtml=reps.map(function(r){return '<div style="margin-left:16px;margin-top:4px;font-size:13px"><b>'+((allProfiles[r.user_id]||{}).username||'User')+'</b> '+r.content+'</div>';}).join(''); return '<div style="margin:6px 0"><span class="comment"><b>'+((allProfiles[c.user_id]||{}).username||'User')+'</b> '+c.content+'</span><span class="reply-btn" onclick="replyComment(\''+p.id+'\',\''+c.id+'\')">Reply</span>'+repsHtml+'</div>';}).join(''); return '<div class="card"><div class="u-row"><img class="avatar" src="'+(u.avatar_url||'https://i.pravatar.cc/100')+'" onclick="openProfile(\''+u.id+'\',\''+u.username+'\')"><div><div class="name" onclick="openProfile(\''+u.id+'\',\''+u.username+'\')">'+(u.username||u.full_name)+'</div><div class="time">'+new Date(p.created_at).toLocaleString()+'</div></div><button class="follow" onclick="toggleFollow(this,\''+u.id+'\')">Follow</button></div><div class="post-text">'+(p.content||'')+'</div>'+media+'<div class="counts"><span>❤️ '+lc+' Likes</span><span>'+vc+' Views • '+sc+' Shares • '+cs.length+' Comments</span></div><div class="actions"><button onclick="doLike(\''+p.id+'\',this)">👍 Like</button><button onclick="openLightbox(\''+p.id+'\')">💬 Comment</button><button onclick="sharePost(\''+p.id+'\')">↗️ Share</button></div><div style="margin-top:6px"><span style="font-size:18px;cursor:pointer" onclick="doLike(\''+p.id+'\',this,\'love\')">❤️</span> <span style="font-size:18px;cursor:pointer" onclick="doLike(\''+p.id+'\',this,\'haha\')">😂</span> <span style="font-size:18px;cursor:pointer" onclick="doLike(\''+p.id+'\',this,\'wow\')">😮</span> <span style="font-size:18px;cursor:pointer" onclick="doLike(\''+p.id+'\',this,\'sad\')">😢</span> <span style="font-size:18px;cursor:pointer" onclick="doLike(\''+p.id+'\',this,\'angry\')">😡</span></div><div>'+topHtml+'</div><div style="display:flex;gap:6px;margin-top:6px"><img class="avatar-sm" src="'+($('leftAvatar').src||'https://i.pravatar.cc/100')+'"><input id="c-'+p.id+'" placeholder="Write a comment..." style="flex:1;background:#f0f2f5;border:0;border-radius:20px"><button class="btn-blue" onclick="addComment(\''+p.id+'\')">Send</button></div></div>';}).join('')||'<div class="card">No posts yet. Be the first to post.</div>'; $('contacts').innerHTML=(pf.data||[]).map(function(p){return '<div class="u-row" style="padding:6px 0"><img class="avatar" src="'+(p.avatar_url||'https://i.pravatar.cc/100')+'"><span class="dot '+(p.is_online?'on':'')+'"></span><span onclick="openProfile(\''+p.id+'\',\''+p.username+'\')" style="cursor:pointer;font-weight:600;font-size:14px">'+p.username+'</span><button class="btn-grey" style="margin-left:auto;padding:4px 8px" onclick="openChat(\''+p.username+'\')">Chat</button></div>';}).join('')||'No contacts yet';}
-async function doLike(postId,btn,reaction){if(!me) return; if(btn.dataset && btn.dataset.liked) return; if(btn.dataset) btn.dataset.liked="1"; var ins=await sb.from('likes').insert({user_id:me.id,post_id:postId,reaction_type:reaction||'like'}); if(ins.error){if(btn.dataset) btn.dataset.liked=""; return;} var map={like:'👍 Liked',love:'❤️ Loved',haha:'😂 Haha',wow:'😮 Wow',sad:'😢 Sad',angry:'😡 Angry'}; btn.textContent=map[reaction||'like']||'👍 Liked'; btn.classList.add('liked'); loadFeed();}
-async function addComment(postId){var inp=$('c-'+postId); var txt=inp.value.trim(); if(!txt||!me) return; var ins=await sb.from('comments').insert({user_id:me.id,post_id:postId,content:txt,parent_id:null}); if(ins.error){alert(ins.error.message); return;} inp.value=''; loadFeed();}
-function replyComment(postId,commentId){var txt=prompt('Reply to this comment:'); if(!txt||!me) return; sb.from('comments').insert({user_id:me.id,post_id:postId,content:txt,parent_id:commentId}).then(function(){loadFeed();});}
-async function sharePost(postId){if(!me) return; var p=null; allPosts.forEach(function(x){if(x.id===postId) p=x;}); if(!p) return; sharesMap[postId]=(sharesMap[postId]||0)+1; var ins=await sb.from('posts').insert({user_id:me.id,content:'Shared: '+(p.content||''),media_url:p.media_url,media_type:p.media_type}); if(ins.error){alert(ins.error.message); return;} loadFeed(); loadMyPosts();}
-async function loadPeople(){var d=await sb.from('profiles').select('*').limit(20); $('people').innerHTML=(d.data||[]).map(userRow).join('')||'No people yet';}
-async function loadReels(){var d=await sb.from('posts').select('*').order('created_at',{ascending:false}); $('reelsList').innerHTML=(d.data||[]).filter(function(r){return r.media_url;}).slice(0,10).map(function(r){return '<div style="border-top:1px solid #eee;padding:8px 0"><div>'+(r.content||'')+'</div>'+(r.media_type==='video'?'<video class="post-media" controls src="'+r.media_url+'"></video>':'<img class="post-media" src="'+r.media_url+'" onclick="openLightbox(\''+r.id+'\')">')+'</div>';}).join('')||'No reels yet';}
-async function addReel(){if(!me) return; var f=$('reelFile').files[0]; if(!f){alert('Choose video/photo for Reel'); return;} var url=await uploadFile(f); var type=f.type.indexOf('video')===0?'video':'image'; await sb.from('posts').insert({user_id:me.id,content:$('reelCap').value,media_url:url,media_type:type}); $('reelCap').value=''; $('reelFile').value=''; loadReels(); loadFeed();}
-async function addStory(){if(!me) return; var f=$('storyFile').files[0]; if(!f){alert('Choose photo/video for Story'); return;} var url=await uploadFile(f); await sb.from('stories').insert({user_id:me.id,media_url:url,caption:''}); $('storyFile').value=''; loadFeed();}
-function openChat(name){$('floatChat').style.display='block'; $('chatWith').textContent=name; $('chatBody').innerHTML+='<div>Chat with '+name+' started</div>';}
-function closeChat(){$('floatChat').style.display='none';}
-function sendFloat(){var v=$('floatMsg').value; if(!v) return; $('chatBody').innerHTML+='<div style="text-align:right;background:#e7f3ff;padding:6px 10px;border-radius:14px;margin:4px 0">You: '+v+'</div>'; $('floatMsg').value='';}
-async function sendMsg(){if(!me) return; var d=await sb.from('profiles').select('*').eq('username',$('msgTo').value).single(); if(!d.data){alert('User not found'); return;} await sb.from('messages').insert({sender_id:me.id,receiver_id:d.data.id,content:$('msgText').value}); openChat($('msgTo').value);}
-async function saveProfile(){if(!me) return; var av=null, cov=null; var af=$('avatarFile')?$('avatarFile').files[0]:null; if(af) av=await uploadFile(af); var cf=$('coverFile')?$('coverFile').files[0]:null; if(cf) cov=await uploadFile(cf); var upd={id:me.id,bio:$('bio').value}; if(av) upd.avatar_url=av; if(cov) upd.cover_url=cov; await sb.from('profiles').upsert(upd); if(av){$('profileImg').src=av; $('leftAvatar').src=av; $('postAvatar').src=av;} if(cov) $('coverDiv').style.background='url('+cov+') center/cover'; $('profileBio').textContent=$('bio').value||'';}
-async function loadMyPosts(){if(!me) return; var d=await sb.from('posts').select('*').eq('user_id',me.id).order('created_at',{ascending:false}); $('myPosts').innerHTML=(d.data||[]).map(function(p){return '<div style="border-top:1px solid #eee;padding:8px 0">'+(p.content||'')+' '+(p.media_url?'<img class="post-media" src="'+p.media_url+'" onclick="openLightbox(\''+p.id+'\')">':'')+'</div>';}).join('')||'No posts yet'; $('realStats').textContent=(d.data||[]).length+' posts';}
-async function loadUserPosts(uid){var d=await sb.from('posts').select('*').eq('user_id',uid).order('created_at',{ascending:false}); $('myPosts').innerHTML=(d.data||[]).map(function(p){return '<div style="border-top:1px solid #eee;padding:8px 0">'+(p.content||'')+' '+(p.media_url?'<img class="post-media" src="'+p.media_url+'">':'')+'</div>';}).join('')||'No posts yet';}
-function openStory(i){storyIdx=i; showStory();}
-function showStory(){if(storyIdx>=storyList.length){closeStory(); return;} var s=storyList[storyIdx]; $('storyViewer').style.display='flex'; $('storyUser').textContent=(allProfiles[s.user_id]||{}).username||'Story'; $('storyImg').src=s.media_url||''; clearTimeout(storyTimer); storyTimer=setTimeout(function(){storyIdx++; showStory();},5000);}
-function closeStory(){clearTimeout(storyTimer); $('storyViewer').style.display='none';}
-var sLikes=0; function likeStory(){sLikes++; $('storyLikes').textContent=sLikes;}
-function commentStory(){var v=$('storyComment').value; if(!v) return; $('storyComments').innerHTML+='<div>'+v+'</div>'; $('storyComment').value='';}
-function shareStory(){if(!me) return; var s=storyList[storyIdx]; sb.from('posts').insert({user_id:me.id,content:'Shared Story',media_url:s.media_url,media_type:'image'}).then(function(){loadFeed();});}
-function openLightbox(postId){var p=null; allPosts.forEach(function(x){if(x.id===postId) p=x;}); if(!p) return; currentPost=p; viewsMap[postId]=(viewsMap[postId]||1)+1; var u=allProfiles[p.user_id]||{username:'User'}; $('lbAvatar').src=u.avatar_url||''; $('lbName').textContent=u.username||u.full_name; $('lbContent').textContent=p.content||''; $('lbMedia').innerHTML=p.media_url?(p.media_type==='video'?'<video controls src="'+p.media_url+'" style="width:100%;max-width:480px"></video>':'<img src="'+p.media_url+'" style="width:100%;max-width:480px;border-radius:8px">'):'No media'; $('lbCounts').textContent=(likesMap[postId]||0)+' Likes - '+viewsMap[postId]+' Views - '+(sharesMap[postId]||0)+' Shares - '+((commentsMap[postId]||[]).length)+' Comments'; $('lbComments').innerHTML=(commentsMap[postId]||[]).filter(function(c){return !c.parent_id;}).map(function(c){var reps=(commentsMap[postId]||[]).filter(function(r){return r.parent_id===c.id;}); return '<div style="margin:6px 0"><span class="comment"><b>'+((allProfiles[c.user_id]||{}).username||'User')+'</b> '+c.content+'</span><span class="reply-btn" onclick="replyComment(\''+postId+'\',\''+c.id+'\')">Reply</span>'+reps.map(function(r){return '<div style="margin-left:16px"><span class="comment"><b>'+((allProfiles[r.user_id]||{}).username||'User')+'</b> '+r.content+'</span></div>';}).join('')+'</div>';}).join(''); $('lightbox').style.display='flex';}
-function closeLightbox(){$('lightbox').style.display='none';}
-async function lbLike(){if(!currentPost||!me) return; await sb.from('likes').insert({user_id:me.id,post_id:currentPost.id,reaction_type:'like'}); loadFeed(); setTimeout(function(){openLightbox(currentPost.id);},300);}
-async function lbShare(){if(!currentPost) return; await sharePost(currentPost.id); setTimeout(function(){openLightbox(currentPost.id);},300);}
-async function lbAddComment(){if(!currentPost||!me) return; var t=$('lbCommentInput').value.trim(); if(!t) return; await sb.from('comments').insert({user_id:me.id,post_id:currentPost.id,content:t,parent_id:null}); $('lbCommentInput').value=''; loadFeed(); setTimeout(function(){openLightbox(currentPost.id);},300);}
-async function startCall(v){showSec('calls'); try{stream=await navigator.mediaDevices.getUserMedia({audio:true,video:v}); $('localVideo').srcObject=stream; $('callStatus').textContent=v?'Video call started':'Audio call started';}catch(e){$('callStatus').textContent='Need camera/mic permission: '+e.message;}}
-function toggleMute(){if(!stream) return; muted=!muted; stream.getAudioTracks().forEach(function(t){t.enabled=!muted;}); $('callStatus').textContent=muted?'Muted':'Unmuted';}
-function toggleVideo(){if(!stream) return; videoOn=!videoOn; stream.getVideoTracks().forEach(function(t){t.enabled=videoOn;}); $('callStatus').textContent=videoOn?'Video On':'Video Off';}
-function endCall(){if(stream) stream.getTracks().forEach(function(t){t.stop();}); $('localVideo').srcObject=null; $('callStatus').textContent='Call ended';}
-checkUser();
-</script></body></html>
+<nav id="bottom-nav">
+  <button id="nav-feed" class="active" onclick="showView('feed')">🏠 Feed</button>
+  <button id="nav-chat" onclick="showView('chat')">💬 Chat</button>
+  <button id="nav-profile" onclick="showView('profile')">👤 Profile</button>
+</nav><script>
+const SUPABASE_URL = "https://sftvmawsxrxnuyvzcqcd.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = function(id){ return document.getElementById(id); };
+let me = null;
+let myProfile = null;
+let viewingProfileId = null;
+let allProfiles = {};
+let allPosts = [];
+let likesMap = {};
+let commentsMap = {};
+let currentCommentPostId = null;
+let replyToCommentId = null;
+let chatPartner = null;
+let localStream = null;
+let muted = false;
+let videoOn = true;
+
+function openModal(id){ $(id).style.display = "flex"; }
+function closeModal(id){ $(id).style.display = "none"; }
+function esc(t){ return (t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function showView(name){
+  ["feed","profile","chat"].forEach(function(v){
+    $(""+v+"-view").classList.toggle("active", v===name);
+    $("nav-"+v).classList.toggle("active", v===name);
+  });
+  if(name==="feed") loadFeed();
+  if(name==="chat") loadUsers();
+  if(name==="profile" && !viewingProfileId && me) loadProfile(me.id);
+}
+
+async function signUp(){
+  var email = $("auth-email").value.trim();
+  var pass = $("auth-password").value.trim();
+  var uname = $("auth-username").value.trim();
+  var fname = $("auth-fullname").value.trim();
+  if(!email || !pass || !uname){ $("auth-msg").textContent = "Fill Email, Password, Username"; return; }
+  $("auth-msg").textContent = "Creating account...";
+  var res = await sb.auth.signUp({ email: email, password: pass });
+  if(res.error){ $("auth-msg").textContent = res.error.message; return; }
+  if(res.data && res.data.user){
+    var p = await sb.from("profiles").upsert({
+      id: res.data.user.id,
+      username: uname,
+      full_name: fname || uname,
+      avatar_url: "https://i.pravatar.cc/150?u=" + uname,
+      cover_url: "https://i.pravatar.cc/600?u=" + uname,
+      is_online: true
+    });
+    if(p.error){ $("auth-msg").textContent = "Profile: " + p.error.message; return; }
+  }
+  $("auth-msg").textContent = "Account created. Now Log In.";
+}
+
+async function signIn(){
+  var email = $("auth-email").value.trim();
+  var pass = $("auth-password").value.trim();
+  if(!email || !pass){ $("auth-msg").textContent = "Fill Email and Password"; return; }
+  $("auth-msg").textContent = "Logging in...";
+  var res = await sb.auth.signInWithPassword({ email: email, password: pass });
+  if(res.error){ $("auth-msg").textContent = res.error.message; return; }
+  checkUser();
+}
+
+async function logout(){
+  if(me) await sb.from("profiles").update({ is_online:false, last_seen:new Date().toISOString() }).eq("id", me.id);
+  await sb.auth.signOut();
+  location.reload();
+}
+
+async function checkUser(){
+  var ud = await sb.auth.getUser();
+  if(!ud.data || !ud.data.user) return;
+  me = ud.data.user;
+  $("auth-screen").style.display = "none";
+  $("bottom-nav").style.display = "flex";
+  await sb.from("profiles").update({ is_online:true }).eq("id", me.id);
+  var pr = await sb.from("profiles").select("*").eq("id", me.id).single();
+  if(pr.data) myProfile = pr.data;
+  viewingProfileId = null;
+  loadFeed();
+  loadUsers();
+  if(me) loadProfile(me.id);
+}
+
+async function uploadFile(file){
+  if(!file) return null;
+  var name = Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9.]/g,"_");
+  var up = await sb.storage.from("media").upload(name, file, { upsert:true });
+  if(up.error){ alert("Upload failed: " + up.error.message); return null; }
+  return sb.storage.from("media").getPublicUrl(name).data.publicUrl;
+}
+
+async function loadProfile(userId){
+  viewingProfileId = (userId === me.id) ? null : userId;
+  var pr = await sb.from("profiles").select("*").eq("id", userId).single();
+  if(!pr.data) return;
+  var p = pr.data;
+  allProfiles[p.id] = p;
+  $("prof-cover").src = p.cover_url || "https://i.pravatar.cc/600?img=12";
+  $("prof-avatar").src = p.avatar_url || "https://i.pravatar.cc/150?img=12";
+  $("prof-name").textContent = p.full_name || p.username || "User";
+  $("prof-username").textContent = "@" + (p.username || "user") + (p.is_online ? "  🟢 Online" : "  ⚪ Offline");
+  $("prof-bio").textContent = p.bio || "";
+  $("edit-btn").style.display = (userId === me.id) ? "block" : "none";
+  $("follow-btn").style.display = (userId === me.id) ? "none" : "block";
+  if(userId === me.id){
+    $("edit-username").value = p.username || "";
+    $("edit-fullname").value = p.full_name || "";
+    $("edit-bio").value = p.bio || "";
+  } else {
+    var f = await sb.from("friendships").select("*").eq("requester_id", me.id).eq("addressee_id", userId);
+    $("follow-btn").textContent = (f.data && f.data.length) ? "Following" : "Follow";
+  }
+  var posts = await sb.from("posts").select("*").eq("user_id", userId).order("created_at",{ascending:false});
+  var list = posts.data || [];
+  $("prof-stats").textContent = list.length + " Posts";
+  $("prof-videos-grid").innerHTML = list.filter(function(x){return x.media_url;}).map(function(x){
+    if(x.media_type === "video") return '<video src="'+x.media_url+'" muted onclick="showView(\'feed\')"></video>';
+    return '<img src="'+x.media_url+'" onclick="showView(\'feed\')" />';
+  }).join("") || '<div class="empty" style="grid-column:1/4">No posts yet</div>';
+}
+
+function openProfile(userId){
+  showView("profile");
+  loadProfile(userId);
+}
+
+async function toggleFollowProfile(){
+  var targetId = viewingProfileId;
+  if(!targetId || !me) return;
+  var btn = $("follow-btn");
+  if(btn.textContent === "Following"){
+    await sb.from("friendships").delete().eq("requester_id", me.id).eq("addressee_id", targetId);
+    btn.textContent = "Follow";
+  } else {
+    await sb.from("friendships").insert({ requester_id: me.id, addressee_id: targetId, status: "accepted" });
+    btn.textContent = "Following";
+  }
+}
+
+async function saveProfile(){
+  if(!me) return;
+  $("edit-msg").textContent = "Saving...";
+  var upd = {
+    id: me.id,
+    username: $("edit-username").value.trim(),
+    full_name: $("edit-fullname").value.trim(),
+    bio: $("edit-bio").value.trim()
+  };
+  var af = $("edit-avatar-file").files[0];
+  if(af){ var av = await uploadFile(af); if(av) upd.avatar_url = av; }
+  var cf = $("edit-cover-file").files[0];
+  if(cf){ var cov = await uploadFile(cf); if(cov) upd.cover_url = cov; }
+  var res = await sb.from("profiles").upsert(upd);
+  if(res.error){ $("edit-msg").textContent = res.error.message; return; }
+  $("edit-msg").textContent = "Saved.";
+  closeModal("edit-profile-modal");
+  loadProfile(me.id);
+  loadFeed();
+}
