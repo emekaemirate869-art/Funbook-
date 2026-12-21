@@ -390,7 +390,7 @@ async function loadFeed(){
     var u = allProfiles[p.user_id] || { username:"user", full_name:"User", avatar_url:"https://i.pravatar.cc/150?img=12" };
     var media = "";
     if(p.media_url && p.media_type === "video"){
-      media = '<video src="'+p.media_url+'" loop muted playsinline controls></video>';
+      media = '<video class="feed-video" src="'+p.media_url+'" loop muted playsinline autoplay></video>';
     } else if(p.media_url){
       media = '<img class="main-media" src="'+p.media_url+'" />';
     } else {
@@ -413,7 +413,7 @@ async function loadFeed(){
     +     '<div class="action-wrap"><button class="action-btn" onclick="sharePost(\''+p.id+'\')">↗️</button><div class="action-label">Share</div></div>'
     +   '</div>'
     + '</div>';
-  }).join("");
+  }).join("");setupAutoplay();
 }
 
 async function uploadVideo(){
@@ -685,7 +685,21 @@ function searchPeople(){
     document.querySelectorAll('#video-feed-container > *').forEach(function(c){c.style.display='';});
   }
   }
-checkUser();
+function setupAutoplay(){
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.play().catch(function(){}); }
+      else{ e.target.pause(); }
+    });
+  },{threshold:0.6});
+  document.querySelectorAll('.feed-video').forEach(function(v){
+    obs.observe(v);
+    v.onclick=function(){
+      v.muted=!v.muted;
+      if(v.paused) v.play().catch(function(){});
+    };
+  });
+  }checkUser();
 </script>
 </body>
 </html>
