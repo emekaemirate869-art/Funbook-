@@ -94,8 +94,8 @@ nav button span{font-size:10px}
 #story-actions button{background:transparent;color:#fff;font-size:26px}#stories-bar{top:54px;left:8px;right:8px;min-height:104px;align-items:stretch;background:rgba(0,0,0,.55);border-radius:14px}
 .story-item{min-width:82px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:6px 4px}
 .story-item img{width:68px;height:68px;border-radius:12px;border:2px solid #fe2c55}
-</style>
-</head>
+.follow-btn{background:#fe2c55;color:#fff;border:0;border-radius:20px;padding:5px 14px;font-weight:700;font-size:13px;margin-top:4px;cursor:pointer}</style>
+</style></head>
 <body>
 
 <div id="auth-screen">
@@ -428,9 +428,9 @@ async function loadFeed(){
     + '<div class="video-card">'
     +   media
     +   '<div class="video-overlay">'
-    +     '<div class="uname" onclick="openProfile(\''+p.user_id+'\')">@'+esc(u.username||"user")+'</div>'
-    +     '<div style="margin-top:6px;font-size:14px">'+esc(p.content||"")+'</div>'
-    +     '<div style="font-size:11px;color:#ddd;margin-top:4px">'+new Date(p.created_at).toLocaleString()+'</div>'
+    +     '<div class="uname" onclick="openProfile(\''+p.user_id+'\')">@'+esc(u.username||"user")+'</div>'+ (me && p.user_id!==me.id ? '<button class="follow-btn" data-follow="'+p.user_id+'" onclick="toggleFollow(\''+p.user_id+'\',this)">'+(isFollowing(p.user_id)?'Following':'Follow')+'</button>' : '')
+                     + (me && p.user_id!==me.id ? '<button class="follow-btn" data-follow="'+p.user_id+'" onclick="toggleFollow(\''+p.user_id+'\',this)">'+(isFollowing(p.user_id)?'Following':'Follow')+'</button>' : '')    '<div style="margin-top:6px;font-size:14px">'+esc(p.content||"")+'</div>'
+    + '<div style="margin-top:6px;font-size:14px">'+esc(p.content||'')+'</div>'+     '<div style="font-size:11px;color:#ddd;margin-top:4px">'+new Date(p.created_at).toLocaleString()+'</div>'
     +   '</div>'
     +   '<div class="video-actions">'
     +     '<div class="action-wrap"><button class="action-btn" onclick="openProfile(\''+p.user_id+'\')"><img src="'+(u.avatar_url||"https://i.pravatar.cc/150?img=12")+'" style="width:48px;height:48px;border-radius:50%;object-fit:cover"></button><div class="action-label">Profile</div></div>'
@@ -776,7 +776,8 @@ function sendStoryMsg(){
   if(!v) return;
   $('story-msg').value='';
   alert('Message sent: '+v);
-} }checkUser();
-</script>
+function isFollowing(id){try{return JSON.parse(localStorage.getItem('fb_following')||'[]').indexOf(id)>-1}catch(e){return false}}
+function toggleFollow(id,btn){var a=[];try{a=JSON.parse(localStorage.getItem('fb_following')||'[]')}catch(e){}var i=a.indexOf(id);if(i>-1)a.splice(i,1);else a.push(id);localStorage.setItem('fb_following',JSON.stringify(a));document.querySelectorAll('[data-follow="'+id+'"]').forEach(function(b){b.textContent=i>-1?'Follow':'Following'});}} }checkUser();
+checkUser();</script>
 </body>
 </html>
