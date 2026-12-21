@@ -1,302 +1,99 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Funbook</title>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-html,body{height:100%;background:#000;color:#fff;overflow:hidden}
-button{cursor:pointer;border:none;background:none;color:#fff}
-#app{height:100dvh;display:flex;flex-direction:column}
-header{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#000;z-index:30}
-.logo{font-size:22px;font-weight:800}
-.logo span{color:#fe2c55}
-#feed-view{flex:1;min-height:0;position:relative;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
-#feed-view::-webkit-scrollbar{display:none}
-.tabs{position:absolute;top:0;left:0;right:0;height:44px;z-index:25;display:flex;justify-content:center;gap:26px;align-items:center;text-shadow:0 1px 4px #000}
-.tabs button{font-size:16px;font-weight:700;opacity:.75;padding:6px 2px}
-.tabs button.active{opacity:1;border-bottom:3px solid #fff}
-#stories-bar{position:absolute;top:46px;left:0;right:0;z-index:24;display:flex;gap:14px;padding:6px 12px;overflow-x:auto;scrollbar-width:none}
-#stories-bar::-webkit-scrollbar{display:none}
-.story-item{flex:none;width:58px;text-align:center;font-size:11px;text-shadow:0 1px 3px #000;cursor:pointer}
-.story-item img{width:52px;height:52px;border-radius:50%;border:2px solid #fe2c55;object-fit:cover;background:#222}
-.story-plus{width:52px;height:52px;border-radius:50%;background:#222;border:2px dashed #888;display:flex;align-items:center;justify-content:center;font-size:26px;margin:auto}
-#video-feed-container{display:block}
-.video-card{position:relative;height:calc(100dvh - 112px);scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden;touch-action:pan-y}
-.video-card video,.video-card img.main-media{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.video-info{position:absolute;left:12px;right:82px;bottom:18px;z-index:10;text-shadow:0 1px 4px #000}
-.video-info b{font-size:17px}
-.video-info p{margin-top:6px;font-size:14px;line-height:1.35}
-.video-actions{position:absolute;right:10px;bottom:22px;z-index:10;display:flex;flex-direction:column;gap:18px;align-items:center}
-.action-btn{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;text-shadow:0 1px 3px #000}
-.action-btn .icon{width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:25px}
-.empty{padding:140px 20px;text-align:center;color:#aaa}
-#bottom-nav{height:60px;flex:none;display:flex;background:#000;border-top:1px solid #222;z-index:30}
-#bottom-nav button{flex:1;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-#bottom-nav .nav-icon{font-size:21px}
-.create-btn{background:#fe2c55!important;border-radius:9px;padding:2px 14px;font-size:22px!important;font-weight:800}
-.view{display:none;flex:1;min-height:0;overflow-y:auto;padding:16px}
-.view.active{display:block}
-#feed-view.active{display:block}
-</style>
-</head>
-<body>
-<div id="app">
-<header>
-<div class="logo">Fun<span>book</span></div>
-<button onclick="showView('search-view')" style="font-size:22px">🔍</button>
-</header>
+body{font-family:Arial;background:#e9eaed;margin:0;color:#1d2129}
+.nav{background:#4267b2;color:#fff;padding:12px 16px;font-size:22px;font-weight:bold;display:flex;justify-content:space-between;position:sticky;top:0}
+.nav button{background:#fff;border:0;border-radius:6px;padding:6px 10px}
+.wrap{max-width:620px;margin:14px auto;padding:0 10px}
+.card{background:#fff;border-radius:8px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px #0002}
+input,textarea{width:100%;box-sizing:border-box;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px}
+.btn{background:#4267b2;color:#fff;border:0;padding:11px 16px;border-radius:8px;font-weight:bold;width:100%}
+.small{width:auto;padding:7px 12px}
+.row{display:flex;gap:8px}.row button{flex:1;background:#f0f2f5;border:0;padding:9px;border-radius:6px;font-weight:bold}
+.name{font-weight:bold}.time{font-size:12px;color:#65676b}
+.comment{background:#f0f2f5;border-radius:14px;padding:7px 10px;margin:6px 0;font-size:14px}
+.hidden{display:none}img.postimg{width:100%;border-radius:8px}
+</style></head><body>
+<div class="nav"><span>Funbook</span><button id="logout" class="hidden" onclick="logout()">Logout</button></div>
+<div class="wrap">
+<div id="auth" class="card">
+<h2>Welcome to Funbook</h2>
+<input id="fullName" placeholder="Full name (signup only)">
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button class="btn" onclick="login()">Login</button><br><br>
+<button class="btn" onclick="signup()">Create account</button>
+<p id="msg"></p></div>
 
-<main id="feed-view" class="active">
-<div class="tabs">
-<button id="tab-following" onclick="setFeedTab('following')">Following</button>
-<button id="tab-foryou" class="active" onclick="setFeedTab('foryou')">For You</button>
-</div>
-<div id="stories-bar"></div>
-<div id="video-feed-container"><div class="empty">Loading feed...</div></div>
-</main>
-
-<section id="search-view" class="view"><h2>Search</h2></section>
-<section id="inbox-view" class="view"><h2>Inbox</h2></section>
-<section id="profile-view" class="view"><h2>Profile</h2></section>
-
-<nav id="bottom-nav">
-<button onclick="showView('feed-view')"><span class="nav-icon">🏠</span>Home</button>
-<button onclick="showView('search-view')"><span class="nav-icon">🧭</span>Discover</button>
-<button onclick="openCreate()"><span class="create-btn">+</span></button>
-<button onclick="showView('inbox-view')"><span class="nav-icon">💬</span>Inbox</button>
-<button onclick="showView('profile-view')"><span class="nav-icon">👤</span>Me</button>
-</nav>
-</div>
+<div id="app" class="hidden">
+<div class="card"><div class="name" id="me"></div>
+<input id="bio" placeholder="Your bio"><button class="btn small" onclick="saveBio()">Save bio</button></div>
+<div class="card"><input id="search" placeholder="Search people by name">
+<button class="btn small" onclick="searchPeople()">Search</button><div id="people"></div></div>
+<div class="card"><textarea id="postText" placeholder="What's on your mind?"></textarea>
+<input id="postImg" placeholder="Photo link (optional)">
+<button class="btn" onclick="createPost()">Post</button></div>
+<div id="feed">Loading...</div>
+</div></div>
 <script>
- window.onerror=function(m,s,l){document.getElementById('video-feed-container').innerHTML='JS ERROR: '+m+' line '+l;};
-const SUPABASE_URL = "https://sftvmawsxrxnuyvzcqcd.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-let currentUser = null;
-let currentProfile = null;
-let feedTab = "foryou";
-let allPosts = [];
-let profilesMap = {};
-
-function esc(s){
-  return String(s || "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
-
-function avatarUrl(p){
-  return (p && p.avatar_url) ||
-    "https://ui-avatars.com/api/?background=fe2c55&color=fff&name=" +
-    encodeURIComponent((p && p.username) || "Funbook");
-}
-
-function showView(id){
-  document.querySelectorAll(".view,#feed-view").forEach(v => v.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  if(id !== "feed-view") pauseAllVideos();
-}
-
-function setFeedTab(tab){
-  feedTab = tab;
-  document.getElementById("tab-following").classList.toggle("active", tab === "following");
-  document.getElementById("tab-foryou").classList.toggle("active", tab === "foryou");
-  renderFeed();
-}
-
-function pauseAllVideos(){
-  document.querySelectorAll(".feed-video").forEach(v => v.pause());
-}
-
-async function loadCurrentProfile(){
-  const { data } = await sb.auth.getSession();
-  currentUser = data.session ? data.session.user : null;
-  if(!currentUser){ currentProfile = null; return; }
-
-  const { data: profile } = await sb
-    .from("profiles")
-    .select("*")
-    .eq("id", currentUser.id)
-    .maybeSingle();
-
-  currentProfile = profile || null;
-}
-async function init(){
-  const box = document.getElementById("video-feed-container");
-  try{
-    box.innerHTML = `<div class="empty">Step 1: checking login...</div>`;
-    await Promise.race([
-      loadCurrentProfile(),
-      new Promise(r => setTimeout(r, 4000))
-    ]);
-
-    box.innerHTML = `<div class="empty">Step 2: loading stories...</div>`;
-    await Promise.race([
-  loadStories(),
-  new Promise(r => setTimeout(r, 4000))
-]);
-
-    box.innerHTML = `<div class="empty">Step 3: loading videos...</div>`;
-    await loadFeed();
-  }catch(err){
-    box.innerHTML = `<div class="empty">Error: ${esc(err.message || err)}</div>`;
- } }                                                         
-async function loadStories(){
-  const bar = document.getElementById("stories-bar");
-  let html = `<div class="story-item" onclick="openCreateStory()">
-    <div class="story-plus">+</div><div>Your story</div></div>`;
-
-  const { data: stories } = await sb.from("stories")
-    .select("*").order("created_at",{ascending:false}).limit(50);
-
-  if(stories && stories.length){
-    const ids = [...new Set(stories.map(s => s.user_id).filter(Boolean))];
-    const { data: profiles } = await sb.from("profiles").select("*").in("id", ids);
-    (profiles || []).forEach(p => profilesMap[p.id] = p);
-
-    html += ids.map(id => {
-      const p = profilesMap[id] || {};
-      return `<div class="story-item" onclick="openStory('${id}')">
-        <img src="${esc(avatarUrl(p))}">
-        <div>${esc(p.username || "user")}</div></div>`;
-    }).join("");
-  }
-  bar.innerHTML = html;
-}
-
-async function loadFeed(){
-  const box = document.getElementById("video-feed-container");
-  const { data: posts, error } = await sb.from("posts")
-    .select("*").order("created_at",{ascending:false}).limit(50);
-
-  if(error){ box.innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
-  allPosts = posts || [];
-
-  const ids = [...new Set(allPosts.map(p => p.user_id).filter(Boolean))];
-  if(ids.length){
-    const { data: profiles } = await sb.from("profiles").select("*").in("id", ids);
-    (profiles || []).forEach(p => profilesMap[p.id] = p);
-  }
-  renderFeed();
-}
-
-function isVideo(url){
-  return /\.(mp4|webm|mov)(\?|$)/i.test(url || "");
-}
-
-function renderFeed(){
-  const box = document.getElementById("video-feed-container");
-  let posts = allPosts.filter(p => p.media_url);
-
-  if(feedTab === "following" && currentUser){
-    posts = posts.filter(p => p.user_id === currentUser.id);
-  }
-  if(!posts.length){
-    box.innerHTML = `<div class="empty">No videos yet</div>`;
-    return;
-  }
-
-  box.innerHTML = posts.map(p => {
-    const author = profilesMap[p.user_id] || {};
-    const media = isVideo(p.media_url)
-      ? `<video class="feed-video" src="${esc(p.media_url)}" loop muted playsinline preload="metadata" onclick="togglePlay(this)"></video>`
-      : `<img class="main-media" src="${esc(p.media_url)}">`;
-
-    return `<article class="video-card" data-post="${p.id}">
-      ${media}
-      <div class="video-info">
-        <b>@${esc(author.username || "funbook")}</b>
-        <p>${esc(p.caption || p.content || "")}</p>
-      </div>
-      <div class="video-actions">
-        <button class="action-btn" onclick="likePost('${p.id}',this)">
-          <span class="icon">👍</span><span>${p.likes_count || 0}</span></button>
-        <button class="action-btn" onclick="openComments('${p.id}')">
-          <span class="icon">📨</span><span>${p.comments_count || 0}</span></button>
-        <button class="action-btn" onclick="sharePost('${p.id}')">
-          <span class="icon">🏹</span><span>Share</span></button>
-      </div>
-    </article>`;
-  }).join("");
-
-  observeVideos();
-}
-
-let videoObserver = null;
-function observeVideos(){
-  if(videoObserver) videoObserver.disconnect();
-  videoObserver = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      const v = e.target.querySelector("video");
-      if(!v) return;
-      if(e.isIntersecting) v.play().catch(()=>{});
-      else v.pause();
-    });
-  }, { root: document.getElementById("feed-view"), threshold: 0.55 });
-
-  const observer={observe:()=>{}};document.querySelectorAll(".video-card").forEach(c=>{ const v=c.querySelector("video"); if(!v) return; const ic=document.createElement("div"); ic.innerHTML='<span style="background:#fff;color:#000;width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;padding-left:6px">▶</span>'; ic.style.cssText="position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:5"; c.appendChild(ic); v.onplay=()=>ic.style.display="none"; v.onpause=()=>ic.style.display="flex"; });document.querySelectorAll(".feed-video").forEach(v=>observer.observe(v));document.querySelectorAll(".video-card").forEach(c=>videoObserver.observe(c));document.querySelectorAll(".video-card").forEach(c=>{const v=c.querySelector("video");if(v){v.onclick=null;c.onclick=e=>{if(!e.target.closest(".video-actions"))togglePlay(v);};}});const s=document.createElement("style");s.textContent=".pi{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;z-index:5}.pi b{background:#fff;color:#000;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:34px}";document.head.append(s);document.querySelectorAll(".video-card").forEach(c=>{const v=c.querySelector("video");if(!v)return;const i=document.createElement("div");i.className="pi";i.innerHTML="<b>▶</b>";c.append(i);v.onplay=()=>i.style.display="none";v.onpause=()=>i.style.display="grid";});
-}
-
-function togglePlay(v){
-  if(v.muted){
-  v.muted = false;
-  v.volume = 1;
-  v.play().catch(()=>{});
-  return;
-}
-if(v.paused) v.play().catch(()=>{}); else v.pause();
-}
-    async function likePost(id, btn){
-  const countEl = btn.parentElement.querySelector("span, .count");
-  let n = parseInt(countEl?.textContent || "0") || 0;
-  const liked = btn.classList.toggle("liked");
-  if(countEl) countEl.textContent = liked ? n + 1 : Math.max(0, n - 1);
-  btn.style.transform = "scale(1.3)";
-  setTimeout(() => btn.style.transform = "", 200);
-}
-
-function openComments(id){ alert("Comments coming soon"); }
-function sharePost(id){
-  const url = location.href;
-  if(navigator.share) navigator.share({ title:"Funbook", url });
-  else { navigator.clipboard.writeText(url); alert("Link copied!"); }
-}
-function openCreate(){
-  const input = document.createElement("input");
-  input.type = "file";
-  input.accept = "video/*,image/*";
-  input.onchange = async () => {
-    const file = input.files[0];
-    if(!file) return;
-    const caption = prompt("Caption:") || "EMPTY";
-    alert("Uploading... wait");
-    try{
-      const { data:{ session } } = await sb.auth.getSession();
-      if(!session) return alert("Login first");
-      const ext = file.name.split(".").pop();
-      const path = session.user.id + "/" + Date.now() + "." + ext;
-      const up = await sb.storage.from("media").upload(path, file);
-      if(up.error) throw up.error;
-      const url = sb.storage.from("media").getPublicUrl(path).data.publicUrl;
-      const type = file.type.startsWith("video") ? "video" : "image";
-      const ins = await sb.from("posts").insert({
-        user_id: session.user.id,
-        content: caption,
-        media_url: url,
-        media_type: type,
-        privacy: "public",
-        likes: 0
-      });
-      if(ins.error) throw ins.error;
-      alert("Posted! ✅");
-      loadFeed();
-    }catch(e){ alert("Upload error: " + e.message); }
-  };
-  input.click();
-}
-function openProfile(id){ alert("Profile coming soon"); }  init();
-</script></body>
-</html>
+const sb=supabase.createClient(
+"https://sftvmawsxrxnuyvzqcd.supabase.co",
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo");
+let user=null,profile=null;
+const $=id=>document.getElementById(id);
+function esc(s){let d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
+async function signup(){
+let {data,error}=await sb.auth.signUp({email:$("email").value,password:$("password").value});
+if(error)return $("msg").textContent=error.message;
+if(data.user)await sb.from("profiles").upsert({id:data.user.id,full_name:$("fullName").value||$("email").value});
+$("msg").textContent="Account created, now login";}
+async function login(){
+let {data,error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});
+if(error)return $("msg").textContent=error.message;
+user=data.user;start()}
+async function logout(){await sb.auth.signOut();location.reload()}
+async function start(){
+let {data}=await sb.from("profiles").select("*").eq("id",user.id).single();
+if(!data){await sb.from("profiles").insert({id:user.id,full_name:user.email});
+data={full_name:user.email}}
+profile=data;$("me").textContent=data.full_name;$("bio").value=data.bio||"";
+$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");
+loadPosts()}
+async function saveBio(){await sb.from("profiles").update({bio:$("bio").value}).eq("id",user.id);alert("Saved")}
+async function createPost(){
+if(!$("postText").value.trim())return;
+let {error}=await sb.from("posts").insert({user_id:user.id,content:$("postText").value,image_url:$("postImg").value||null});
+if(error)alert(error.message);$("postText").value="";$("postImg").value="";loadPosts()}
+async function loadPosts(){
+let {data:posts,error}=await sb.from("posts").select("*,profiles(full_name)").order("created_at",{ascending:false});
+if(error)return $("feed").textContent=error.message;
+let html="";
+for(let p of posts){
+let {data:likes}=await sb.from("likes").select("*").eq("post_id",p.id);
+let {data:cs}=await sb.from("comments").select("*,profiles(full_name)").eq("post_id",p.id).order("created_at");
+html+=`<div class="card"><div class="name">${esc(p.profiles?.full_name||"User")}</div>
+<div class="time">${new Date(p.created_at).toLocaleString()}</div>
+<p>${esc(p.content)}</p>${p.image_url?`<img class="postimg" src="${esc(p.image_url)}">`:""}
+<p>${likes.length} likes · ${cs.length} comments</p>
+<div class="row"><button onclick="likePost('${p.id}')">👍 Like</button>
+<button onclick="sharePost()">🔗 Share</button></div>
+${cs.map(c=>`<div class="comment"><b>${esc(c.profiles?.full_name||"User")}</b> ${esc(c.content)}</div>`).join("")}
+<input id="c-${p.id}" placeholder="Write a comment">
+<button class="btn small" onclick="commentPost('${p.id}')">Comment</button></div>`}
+$("feed").innerHTML=html||"<div class='card'>No posts yet</div>"}
+async function likePost(id){await sb.from("likes").upsert({post_id:id,user_id:user.id});loadPosts()}
+async function commentPost(id){let v=$("c-"+id).value;if(!v)return;
+await sb.from("comments").insert({post_id:id,user_id:user.id,content:v});loadPosts()}
+function sharePost(){navigator.share?navigator.share({title:"Funbook",url:location.href}):alert("Copy link: "+location.href)}
+async function searchPeople(){
+let {data}=await sb.from("profiles").select("*").ilike("full_name","%"+$("search").value+"%");
+$("people").innerHTML=data.map(p=>`<p><b>${esc(p.full_name)}</b> ${esc(p.bio||"")}
+${p.id!==user.id?`<button onclick="addFriend('${p.id}')">Add friend</button>`:""}</p>`).join("")||"No person found"}
+async function addFriend(id){
+let {error}=await sb.from("friendships").insert({requester_id:user.id,receiver_id:id});
+alert(error?error.message:"Friend request sent")}
+sb.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;start()}});
+</script></body></html>
