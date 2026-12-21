@@ -139,7 +139,10 @@ async function init(){
     ]);
 
     box.innerHTML = `<div class="empty">Step 2: loading stories...</div>`;
-    await loadStories();
+    await Promise.race([
+  loadStories(),
+  new Promise(r => setTimeout(r, 4000))
+]);
 
     box.innerHTML = `<div class="empty">Step 3: loading videos...</div>`;
     await loadFeed();
