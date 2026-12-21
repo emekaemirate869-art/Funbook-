@@ -237,7 +237,7 @@ function observeVideos(){
     });
   }, { root: document.getElementById("feed-view"), threshold: 0.55 });
 
-  document.querySelectorAll(".video-card").forEach(c => videoObserver.observe(c));
+  document.querySelectorAll(".video-card").forEach(c => videoObserver.observe(c));document.querySelectorAll(".video-card").forEach(c=>{ const v=c.querySelector("video"); if(v){ v.onclick=null; c.onclick=e=>{ if(e.target.closest(".actions")) return; togglePlay(v); }; } });
 }
 
 function togglePlay(v){
