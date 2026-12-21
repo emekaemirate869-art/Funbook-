@@ -70,6 +70,163 @@ header{height:52px;flex:none;display:flex;align-items:center;justify-content:spa
 <button onclick="showView('profile-view')"><span class="nav-icon">👤</span>Me</button>
 </nav>
 </div>
-<!-- PART 2 SCRIPT GO COME HERE -->
-</body>
+<script>
+const SUPABASE_URL = "https://sftvmaxsxrxnuyvzqccd.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let feedTab = "foryou";
+let allPosts = [];
+let profilesMap = {};
+
+function esc(s){
+  return String(s || "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function avatarUrl(p){
+  return (p && p.avatar_url) ||
+    "https://ui-avatars.com/api/?background=fe2c55&color=fff&name=" +
+    encodeURIComponent((p && p.username) || "Funbook");
+}
+
+function showView(id){
+  document.querySelectorAll(".view,#feed-view").forEach(v => v.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if(id !== "feed-view") pauseAllVideos();
+}
+
+function setFeedTab(tab){
+  feedTab = tab;
+  document.getElementById("tab-following").classList.toggle("active", tab === "following");
+  document.getElementById("tab-foryou").classList.toggle("active", tab === "foryou");
+  renderFeed();
+}
+
+function pauseAllVideos(){
+  document.querySelectorAll(".feed-video").forEach(v => v.pause());
+}
+
+async function loadCurrentProfile(){
+  const { data } = await sb.auth.getSession();
+  currentUser = data.session ? data.session.user : null;
+  if(!currentUser){ currentProfile = null; return; }
+
+  const { data: profile } = await sb
+    .from("profiles")
+    .select("*")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  currentProfile = profile || null;
+}
+
+async function init(){
+  await loadCurrentProfile();
+  await loadStories();
+  await loadFeed();
+}
+async function loadStories(){
+  const bar = document.getElementById("stories-bar");
+  let html = `<div class="story-item" onclick="openCreateStory()">
+    <div class="story-plus">+</div><div>Your story</div></div>`;
+
+  const { data: stories } = await sb.from("stories")
+    .select("*").order("created_at",{ascending:false}).limit(50);
+
+  if(stories && stories.length){
+    const ids = [...new Set(stories.map(s => s.user_id).filter(Boolean))];
+    const { data: profiles } = await sb.from("profiles").select("*").in("id", ids);
+    (profiles || []).forEach(p => profilesMap[p.id] = p);
+
+    html += ids.map(id => {
+      const p = profilesMap[id] || {};
+      return `<div class="story-item" onclick="openStory('${id}')">
+        <img src="${esc(avatarUrl(p))}">
+        <div>${esc(p.username || "user")}</div></div>`;
+    }).join("");
+  }
+  bar.innerHTML = html;
+}
+
+async function loadFeed(){
+  const box = document.getElementById("video-feed-container");
+  const { data: posts, error } = await sb.from("posts")
+    .select("*").order("created_at",{ascending:false}).limit(50);
+
+  if(error){ box.innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
+  allPosts = posts || [];
+
+  const ids = [...new Set(allPosts.map(p => p.user_id).filter(Boolean))];
+  if(ids.length){
+    const { data: profiles } = await sb.from("profiles").select("*").in("id", ids);
+    (profiles || []).forEach(p => profilesMap[p.id] = p);
+  }
+  renderFeed();
+}
+
+function isVideo(url){
+  return /\.(mp4|webm|mov)(\?|$)/i.test(url || "");
+}
+
+function renderFeed(){
+  const box = document.getElementById("video-feed-container");
+  let posts = allPosts.filter(p => p.media_url);
+
+  if(feedTab === "following" && currentUser){
+    posts = posts.filter(p => p.user_id === currentUser.id);
+  }
+  if(!posts.length){
+    box.innerHTML = `<div class="empty">No videos yet</div>`;
+    return;
+  }
+
+  box.innerHTML = posts.map(p => {
+    const author = profilesMap[p.user_id] || {};
+    const media = isVideo(p.media_url)
+      ? `<video class="feed-video" src="${esc(p.media_url)}" loop muted playsinline preload="metadata" onclick="togglePlay(this)"></video>`
+      : `<img class="main-media" src="${esc(p.media_url)}">`;
+
+    return `<article class="video-card" data-post="${p.id}">
+      ${media}
+      <div class="video-info">
+        <b>@${esc(author.username || "funbook")}</b>
+        <p>${esc(p.caption || p.content || "")}</p>
+      </div>
+      <div class="video-actions">
+        <button class="action-btn" onclick="likePost('${p.id}',this)">
+          <span class="icon">❤️</span><span>${p.likes_count || 0}</span></button>
+        <button class="action-btn" onclick="openComments('${p.id}')">
+          <span class="icon">💬</span><span>${p.comments_count || 0}</span></button>
+        <button class="action-btn" onclick="sharePost('${p.id}')">
+          <span class="icon">↗️</span><span>Share</span></button>
+      </div>
+    </article>`;
+  }).join("");
+
+  observeVideos();
+}
+
+let videoObserver = null;
+function observeVideos(){
+  if(videoObserver) videoObserver.disconnect();
+  videoObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      const v = e.target.querySelector("video");
+      if(!v) return;
+      if(e.isIntersecting) v.play().catch(()=>{});
+      else v.pause();
+    });
+  }, { root: document.getElementById("feed-view"), threshold: 0.55 });
+
+  document.querySelectorAll(".video-card").forEach(c => videoObserver.observe(c));
+}
+
+function togglePlay(v){
+  if(v.paused) v.play().catch(()=>{}); else v.pause();
+      }init();
+</script></body>
 </html>
