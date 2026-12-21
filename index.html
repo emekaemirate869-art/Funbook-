@@ -101,7 +101,8 @@ nav button span{font-size:10px}
 #video-feed-container{flex:none}
 .video-card{flex:none;touch-action:pan-y}
 .video-card video,.video-card img.main-media{pointer-events:none;touch-action:pan-y}
-</style></head>
+#stories-bar{border:none}.story-item{background:transparent;border:none}
+.video-card{height:calc(100dvh - 185px)}</style></head>
 <body>
 
 <div id="auth-screen">
@@ -222,7 +223,7 @@ nav button span{font-size:10px}
   </div>
 </div>
 
-<nav id="bottom-nav">
+</nav>id="bottom-nav">
   <button id="nav-feed" class="active" onclick="showView('feed')">🏠<span>Home</span></button>
   <button id="nav-chat" onclick="showView('chat')">👥<span>Friends</span></button>
   <button class="nav-plus" onclick="openModal('upload-modal')"><span class="plus-box">+</span></button>
@@ -722,7 +723,7 @@ function setupAutoplay(){
       if(e.isIntersecting){ e.target.play().catch(function(){}); }
       else{ e.target.pause(); }
     });
-  },{threshold:0.6});
+  },{threshold:0.2});
   document.querySelectorAll('.feed-video').forEach(function(v){
     obs.observe(v);
     v.onclick=function(){
