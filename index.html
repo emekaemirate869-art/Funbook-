@@ -332,3 +332,306 @@ async function saveProfile(){
   loadProfile(me.id);
   loadFeed();
 }
+// ---------- FEED ----------
+async function loadFeed(){
+  var pf = await sb.from("profiles").select("*");
+  allProfiles = {};
+  (pf.data||[]).forEach(function(p){ allProfiles[p.id] = p; });
+
+  var pr = await sb.from("posts").select("*").order("created_at",{ascending:false}).limit(50);
+  if(pr.error){ $("video-feed-container").innerHTML = '<div class="empty">'+esc(pr.error.message)+'</div>'; return; }
+  allPosts = pr.data || [];
+
+  var lk = await sb.from("likes").select("*");
+  likesMap = {};
+  (lk.data||[]).forEach(function(l){ likesMap[l.post_id] = (likesMap[l.post_id]||0) + 1; });
+
+  var cm = await sb.from("comments").select("*").order("created_at",{ascending:true});
+  commentsMap = {};
+  (cm.data||[]).forEach(function(c){
+    if(!commentsMap[c.post_id]) commentsMap[c.post_id] = [];
+    commentsMap[c.post_id].push(c);
+  });
+
+  if(!allPosts.length){
+    $("video-feed-container").innerHTML = '<div class="empty">No posts yet.<br>Tap + Post, upload first video/photo.</div>';
+    return;
+  }
+
+  $("video-feed-container").innerHTML = allPosts.map(function(p){
+    var u = allProfiles[p.user_id] || { username:"user", full_name:"User", avatar_url:"https://i.pravatar.cc/150?img=12" };
+    var media = "";
+    if(p.media_url && p.media_type === "video"){
+      media = '<video src="'+p.media_url+'" loop muted playsinline controls></video>';
+    } else if(p.media_url){
+      media = '<img class="main-media" src="'+p.media_url+'" />';
+    } else {
+      media = '<div style="padding:24px;font-size:22px;text-align:center">'+esc(p.content||"")+'</div>';
+    }
+    var likeCount = likesMap[p.id] || 0;
+    var commentCount = (commentsMap[p.id]||[]).length;
+    return ''
+    + '<div class="video-card">'
+    +   media
+    +   '<div class="video-overlay">'
+    +     '<div class="uname" onclick="openProfile(\''+p.user_id+'\')">@'+esc(u.username||"user")+'</div>'
+    +     '<div style="margin-top:6px;font-size:14px">'+esc(p.content||"")+'</div>'
+    +     '<div style="font-size:11px;color:#ddd;margin-top:4px">'+new Date(p.created_at).toLocaleString()+'</div>'
+    +   '</div>'
+    +   '<div class="video-actions">'
+    +     '<div class="action-wrap"><button class="action-btn" onclick="openProfile(\''+p.user_id+'\')"><img src="'+(u.avatar_url||"https://i.pravatar.cc/150?img=12")+'" style="width:48px;height:48px;border-radius:50%;object-fit:cover"></button><div class="action-label">Profile</div></div>'
+    +     '<div class="action-wrap"><button class="action-btn" id="like-btn-'+p.id+'" onclick="toggleLike(\''+p.id+'\',this)">❤️</button><div class="action-label" id="like-count-'+p.id+'">'+likeCount+'</div></div>'
+    +     '<div class="action-wrap"><button class="action-btn" onclick="openComments(\''+p.id+'\')">💬</button><div class="action-label">'+commentCount+'</div></div>'
+    +     '<div class="action-wrap"><button class="action-btn" onclick="sharePost(\''+p.id+'\')">↗️</button><div class="action-label">Share</div></div>'
+    +   '</div>'
+    + '</div>';
+  }).join("");
+}
+
+async function uploadVideo(){
+  if(!me){ alert("Log in first"); return; }
+  var file = $("video-file").files[0];
+  var caption = $("video-caption").value.trim();
+  if(!file && !caption){ $("upload-msg").textContent = "Choose video/photo or write caption"; return; }
+  $("upload-msg").textContent = "Uploading...";
+  var url = null;
+  var type = "image";
+  if(file){
+    url = await uploadFile(file);
+    if(!url){ $("upload-msg").textContent = "Upload failed. Check Storage media public."; return; }
+    type = file.type.indexOf("video") === 0 ? "video" : "image";
+  }
+  var ins = await sb.from("posts").insert({
+    user_id: me.id,
+    content: caption,
+    media_url: url,
+    media_type: type,
+    privacy: "public"
+  });
+  if(ins.error){ $("upload-msg").textContent = ins.error.message; return; }
+  $("video-file").value = "";
+  $("video-caption").value = "";
+  $("upload-msg").textContent = "";
+  closeModal("upload-modal");
+  loadFeed();
+}
+
+async function toggleLike(postId, btn){
+  if(!me) return;
+  var existing = await sb.from("likes").select("*").eq("user_id", me.id).eq("post_id", postId);
+  if(existing.data && existing.data.length){
+    await sb.from("likes").delete().eq("user_id", me.id).eq("post_id", postId);
+    btn.classList.remove("liked");
+  } else {
+    var ins = await sb.from("likes").insert({ user_id: me.id, post_id: postId, reaction_type: "love" });
+    if(ins.error){ alert(ins.error.message); return; }
+    btn.classList.add("liked");
+  }
+  var lk = await sb.from("likes").select("*").eq("post_id", postId);
+  var el = $("like-count-"+postId);
+  if(el) el.textContent = (lk.data||[]).length;
+}
+
+function openComments(postId){
+  currentCommentPostId = postId;
+  replyToCommentId = null;
+  renderComments();
+  openModal("comments-modal");
+}
+
+function renderComments(){
+  var list = commentsMap[currentCommentPostId] || [];
+  if(!list.length){ $("comments-list").innerHTML = '<div style="color:#aaa">No comments yet. Be first.</div>'; return; }
+  var tops = list.filter(function(c){ return !c.parent_id; });
+  $("comments-list").innerHTML = tops.map(function(c){
+    var u = allProfiles[c.user_id] || { username:"user" };
+    var replies = list.filter(function(r){ return r.parent_id === c.id; });
+    var repliesHtml = replies.map(function(r){
+      var ru = allProfiles[r.user_id] || { username:"user" };
+      return '<div style="margin:6px 0 6px 18px;background:#2a2a2a;padding:8px;border-radius:10px"><b>@'+esc(ru.username)+'</b> '+esc(r.content)+'</div>';
+    }).join("");
+    return '<div style="margin-bottom:10px"><div style="background:#2a2a2a;padding:8px;border-radius:10px"><b>@'+esc(u.username)+'</b> '+esc(c.content)+'</div>'
+      + '<button style="background:transparent;color:#aaa;font-size:12px;padding:4px" onclick="setReply(\''+c.id+'\',\''+esc(u.username)+'\')">Reply</button>'
+      + repliesHtml + '</div>';
+  }).join("");
+}
+
+function setReply(commentId, username){
+  replyToCommentId = commentId;
+  $("comment-input").placeholder = "Reply to @" + username + "...";
+  $("comment-input").focus();
+}
+
+async function postComment(){
+  if(!me || !currentCommentPostId) return;
+  var txt = $("comment-input").value.trim();
+  if(!txt) return;
+  var ins = await sb.from("comments").insert({
+    user_id: me.id,
+    post_id: currentCommentPostId,
+    parent_id: replyToCommentId,
+    content: txt
+  });
+  if(ins.error){ alert(ins.error.message); return; }
+  $("comment-input").value = "";
+  $("comment-input").placeholder = "Add a comment...";
+  replyToCommentId = null;
+  var cm = await sb.from("comments").select("*").eq("post_id", currentCommentPostId).order("created_at",{ascending:true});
+  commentsMap[currentCommentPostId] = cm.data || [];
+  renderComments();
+  loadFeed();
+}
+
+async function sharePost(postId){
+  if(!me) return;
+  var p = null;
+  allPosts.forEach(function(x){ if(x.id === postId) p = x; });
+  if(!p) return;
+  var ins = await sb.from("posts").insert({
+    user_id: me.id,
+    content: "Shared: " + (p.content || ""),
+    media_url: p.media_url,
+    media_type: p.media_type || "image",
+    privacy: "public"
+  });
+  if(ins.error){ alert(ins.error.message); return; }
+  alert("Shared to your profile");
+  loadFeed();
+    }// ---------- CHAT & PEOPLE ----------
+async function loadUsers(){
+  var pf = await sb.from("profiles").select("*").order("username",{ascending:true});
+  var list = pf.data || [];
+  list.forEach(function(p){ allProfiles[p.id] = p; });
+  if(!list.length){ $("users-list").innerHTML = '<div class="empty">No people yet</div>'; return; }
+  $("users-list").innerHTML = list.map(function(p){
+    var isMe = me && p.id === me.id;
+    return '<div class="friend-row">'
+      + '<div class="friend-left" onclick="openProfile(\''+p.id+'\')">'
+      +   '<img src="'+(p.avatar_url||"https://i.pravatar.cc/150?img=12")+'" />'
+      +   '<div><div style="font-weight:700">'+esc(p.full_name||p.username||"User")+' '+(isMe?"(You)":"")+'</div>'
+      +   '<div style="font-size:12px;color:#aaa">@'+esc(p.username||"user")+' <span class="dot '+(p.is_online?"on":"")+'"></span> '+(p.is_online?"Online":"Offline")+'</div></div>'
+      + '</div>'
+      + (isMe ? '' : '<div style="display:flex;gap:6px"><button style="background:#0084ff;color:#fff" onclick="openChat(\''+p.id+'\')">Chat</button>'
+      + '<button style="background:#34c759;color:#fff" onclick="openChat(\''+p.id+'\');startCall(false)">📞</button>'
+      + '<button style="background:#007aff;color:#fff" onclick="openChat(\''+p.id+'\');startCall(true)">📹</button></div>')
+      + '</div>';
+  }).join("");
+}
+
+async function openChat(userId){
+  chatPartner = allProfiles[userId] || null;
+  if(!chatPartner){
+    var pr = await sb.from("profiles").select("*").eq("id", userId).single();
+    chatPartner = pr.data;
+  }
+  if(!chatPartner) return;
+  showView("chat");
+  $("users-list").style.display = "none";
+  $("active-chat").style.display = "flex";
+  $("chat-partner-name").textContent = chatPartner.full_name || chatPartner.username || "Chat";
+  loadMessages();
+}
+
+function closeChat(){
+  chatPartner = null;
+  $("active-chat").style.display = "none";
+  $("users-list").style.display = "block";
+  loadUsers();
+}
+
+async function loadMessages(){
+  if(!me || !chatPartner) return;
+  var res = await sb.from("messages").select("*")
+    .or("and(sender_id.eq."+me.id+",receiver_id.eq."+chatPartner.id+"),and(sender_id.eq."+chatPartner.id+",receiver_id.eq."+me.id+")")
+    .order("created_at",{ascending:true});
+  var list = res.data || [];
+  $("messages-list").innerHTML = list.map(function(m){
+    var mine = m.sender_id === me.id;
+    var isSnap = (m.content||"").indexOf("[SNAP] ") === 0;
+    var text = isSnap ? m.content.replace("[SNAP] ","") : m.content;
+    if(isSnap){
+      return '<div class="msg snap '+(mine?"me":"them")+'" onclick="this.textContent=\'👻 Snap opened: '+esc(text).replace(/'/g,"")+'\'">👻 Tap to open Snap</div>';
+    }
+    return '<div class="msg '+(mine?"me":"them")+'">'+esc(text)+'</div>';
+  }).join("") || '<div style="color:#aaa;text-align:center">No messages yet. Say hello.</div>';
+  var box = $("messages-list");
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendMessage(isSnap){
+  if(!me || !chatPartner) return;
+  var txt = $("msg-input").value.trim();
+  if(!txt) return;
+  var content = isSnap ? "[SNAP] " + txt : txt;
+  var ins = await sb.from("messages").insert({
+    sender_id: me.id,
+    receiver_id: chatPartner.id,
+    content: content
+  });
+  if(ins.error){ alert(ins.error.message); return; }
+  $("msg-input").value = "";
+  loadMessages();
+}
+
+// Enter key to send chat / comment
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Enter") return;
+  if(document.activeElement && document.activeElement.id === "msg-input") sendMessage(false);
+  if(document.activeElement && document.activeElement.id === "comment-input") postComment();
+});
+
+// Realtime refresh for chat + feed (real, no fake)
+sb.channel("funbook-live")
+  .on("postgres_changes", { event:"*", schema:"public", table:"messages" }, function(){ if(chatPartner) loadMessages(); })
+  .on("postgres_changes", { event:"*", schema:"public", table:"posts" }, function(){ loadFeed(); })
+  .on("postgres_changes", { event:"*", schema:"public", table:"comments" }, function(){ loadFeed(); })
+  .subscribe();
+
+// ---------- AUDIO / VIDEO CALL ----------
+async function startCall(withVideo){
+  if(!chatPartner){ alert("Open a person chat first, then call"); return; }
+  $("call-modal").style.display = "flex";
+  $("call-status").textContent = (withVideo ? "Video" : "Audio") + " call with " + (chatPartner.username || "User") + "...";
+  try{
+    localStream = await navigator.mediaDevices.getUserMedia({ audio:true, video: !!withVideo });
+    $("local-video").srcObject = localStream;
+    $("remote-video").srcObject = null;
+    muted = false;
+    videoOn = !!withVideo;
+        $("call-status").textContent = (withVideo ? "📹 Video" : "📞 Audio") + " — you are live. Partner must open call too.";
+    await sb.from("messages").insert({
+      sender_id: me.id,
+      receiver_id: chatPartner.id,
+      content: withVideo ? "📹 Started a video call" : "📞 Started an audio call"
+    });
+  }catch(err){
+    $("call-status").textContent = "Camera/Mic blocked: " + err.message;
+  }
+}
+
+function toggleMute(){
+  if(!localStream) return;
+  muted = !muted;
+  localStream.getAudioTracks().forEach(function(t){ t.enabled = !muted; });
+  $("call-status").textContent = muted ? "Muted" : "Unmuted";
+}
+
+function toggleVideo(){
+  if(!localStream) return;
+  videoOn = !videoOn;
+  localStream.getVideoTracks().forEach(function(t){ t.enabled = videoOn; });
+  $("call-status").textContent = videoOn ? "Video On" : "Video Off";
+}
+
+function endCall(){
+  if(localStream) localStream.getTracks().forEach(function(t){ t.stop(); });
+  localStream = null;
+  $("local-video").srcObject = null;
+  $("remote-video").srcObject = null;
+  $("call-modal").style.display = "none";
+}
+
+checkUser();
+</script>
+</body>
+</html>
