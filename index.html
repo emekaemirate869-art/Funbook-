@@ -437,7 +437,7 @@ async function loadFeed(){
     +     '<div class="action-wrap"><button class="action-btn" onclick="sharePost(\''+p.id+'\')">↗️</button><div class="action-label">Share</div></div>'
     +   '</div>'
     + '</div>';
-  }).join("");setupAutoplay();
+  }).join("");setupAutoplay();renderStories(allPosts);
 }
 
 async function uploadVideo(){
@@ -723,7 +723,58 @@ function setupAutoplay(){
       if(v.paused) v.play().catch(function(){});
     };
   });
-  }checkUser();
+ var storyList=[],storyIndex=0,storyTimer=null;
+function renderStories(posts){
+  var seen={}; storyList=[];
+  posts.forEach(function(p){
+    if(p.media_url && !seen[p.user_id]){seen[p.user_id]=1;storyList.push(p);}
+  });
+  $('stories-bar').innerHTML=storyList.map(function(p,i){
+    var u=allProfiles[p.user_id]||{};
+    var name=u.username||'user';
+    var av=u.avatar_url||'https://i.pravatar.cc/100?u='+p.user_id;
+    return '<div class="story-item" onclick="openStory('+i+')"><img src="'+av+'"><div>@'+name+'</div></div>';
+  }).join('');
+}
+function openStory(i){
+  storyIndex=i;
+  $('story-viewer').style.display='block';
+  showStory();
+}
+function showStory(){
+  clearTimeout(storyTimer);
+  var p=storyList[storyIndex];
+  if(!p){closeStory();return;}
+  var u=allProfiles[p.user_id]||{};
+  $('story-user').textContent='@'+(u.username||'user');
+  $('story-like').textContent='🤍';
+  var isVideo=p.media_type==='video'||/\.(mp4|webm|mov)(\?|$)/i.test(p.media_url);
+  $('story-media').innerHTML=isVideo
+    ? '<video src="'+p.media_url+'" autoplay playsinline></video>'
+    : '<img src="'+p.media_url+'">';
+  var fill=$('story-progress-fill');
+  fill.style.transition='none'; fill.style.width='0';
+  setTimeout(function(){fill.style.transition='width 5s linear';fill.style.width='100%';},50);
+  storyTimer=setTimeout(nextStory,5000);
+}
+function nextStory(){
+  storyIndex++;
+  if(storyIndex>=storyList.length) closeStory(); else showStory();
+}
+function closeStory(){
+  clearTimeout(storyTimer);
+  $('story-viewer').style.display='none';
+  $('story-media').innerHTML='';
+}
+function likeStory(btn){
+  btn.textContent=btn.textContent==='❤️'?'🤍':'❤️';
+}
+function sendStoryMsg(){
+  var v=$('story-msg').value.trim();
+  if(!v) return;
+  $('story-msg').value='';
+  alert('Message sent: '+v);
+} }checkUser();
 </script>
 </body>
 </html>
