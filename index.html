@@ -247,7 +247,7 @@ function togglePlay(v){
   v.play().catch(()=>{});
   return;
 }
-if(v.paused) v.play().catch(()=>{}); else v.pause();}
+if(v.paused) v.play().catch(()=>{}); else v.pause();
 }
     async function likePost(id, btn){
   const countEl = btn.parentElement.querySelector("span, .count");
