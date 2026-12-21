@@ -91,7 +91,9 @@ nav button span{font-size:10px}
 #story-head button{background:transparent;color:#fff;font-size:22px}
 #story-actions{position:absolute;left:12px;right:12px;bottom:18px;z-index:2;display:flex;gap:10px;align-items:center}
 #story-actions input{flex:1;padding:13px 16px;border-radius:24px;border:1px solid #fff;background:transparent;color:#fff}
-#story-actions button{background:transparent;color:#fff;font-size:26px}
+#story-actions button{background:transparent;color:#fff;font-size:26px}#stories-bar{top:54px;left:8px;right:8px;min-height:104px;align-items:stretch;background:rgba(0,0,0,.55);border-radius:14px}
+.story-item{min-width:82px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:6px 4px}
+.story-item img{width:68px;height:68px;border-radius:12px;border:2px solid #fe2c55}
 </style>
 </head>
 <body>
@@ -119,7 +121,7 @@ nav button span{font-size:10px}
     <span class="active" onclick="setFeedTab(this,'foryou')">For You</span>
   </div>
   <button class="top-search" onclick="searchPeople()">🔍</button>
-  </div><div id="stories-bar"></div>
+  </div><div id="stories-bar"><div class="story-item"><img src="https://i.pravatar.cc/100?u=me"><div>+ Your Story</div></div></div>
 <div id="story-viewer" style="display:none">
   <div id="story-progress"><div id="story-progress-fill"></div></div>
   <div id="story-head"><span id="story-user"></span><button onclick="closeStory()">✕</button></div>
