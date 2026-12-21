@@ -658,7 +658,33 @@ function endCall(){
   $("remote-video").srcObject = null;
   $("call-modal").style.display = "none";
 }
-
+function setFeedTab(el,tab){
+  document.querySelectorAll('.top-tabs span').forEach(function(s){s.classList.remove('active')});
+  el.classList.add('active');
+  var cards=document.querySelectorAll('#video-feed-container > *');
+  cards.forEach(function(c){c.style.display='';});
+  if(tab==='following') alert('Following feed coming soon. Showing For You for now.');
+  if(tab==='series') alert('Series coming soon. Showing For You for now.');
+  window.scrollTo(0,0);
+}
+function goLive(){
+  alert('🔴 LIVE coming soon on FunBook!');
+}
+function searchPeople(){
+  var q=prompt('Search username or caption:');
+  if(!q) return;
+  q=q.toLowerCase();
+  var found=0;
+  document.querySelectorAll('#video-feed-container > *').forEach(function(c){
+    var match=c.textContent.toLowerCase().includes(q);
+    c.style.display=match?'':'none';
+    if(match) found++;
+  });
+  if(!found){
+    alert('No result for: '+q);
+    document.querySelectorAll('#video-feed-container > *').forEach(function(c){c.style.display='';});
+  }
+  }
 checkUser();
 </script>
 </body>
