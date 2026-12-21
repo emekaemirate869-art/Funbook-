@@ -145,7 +145,7 @@ async function init(){
     await loadFeed();
   }catch(err){
     box.innerHTML = `<div class="empty">Error: ${esc(err.message || err)}</div>`;
-  }
+ } }                                                         
 async function loadStories(){
   const bar = document.getElementById("stories-bar");
   let html = `<div class="story-item" onclick="openCreateStory()">
