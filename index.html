@@ -39,9 +39,7 @@ input,textarea{width:100%;box-sizing:border-box;padding:11px;margin:6px 0;border
 <div id="feed">Loading...</div>
 </div></div>
 <script>
-const sb=supabase.createClient(
-"https://sftvmawsxrxnuyvzqcd.supabase.co",
-"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo");
+const sb=supabase.createClient("https://sftvmawsxrxnuyvzcqcd.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo");
 let user=null,profile=null;
 const $=id=>document.getElementById(id);
 function esc(s){let d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
