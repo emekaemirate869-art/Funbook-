@@ -89,10 +89,9 @@ if(!p){rows=await req("/rest/v1/profiles","POST",{id:me.id,full_name:me.email});
 el("bio").value=p.bio||"";
 el("auth").classList.add("hidden");el("app").classList.remove("hidden");el("bottom").classList.remove("hidden");
 await loadStories();await loadFeed()}
-async function loadStories(){var data=await req("/rest/v1/profiles?select=id,full_name,avatar_url&limit=20");
-el("stories").innerHTML='<label class="story" for="storyFile"><div class="ring"><div class="face">+</div></div>Your story</label>'+
-data.map(function(p){return '<div class="story" data-profile="'+p.id+'"><div class="ring"><div class="face">'+(p.avatar_url?'<img src="'+safe(p.avatar_url)+'">':safe((p.full_name||"F").charAt(0).toUpperCase()))+'</div></div>'+safe(p.full_name)+'</div>'}).join("");
-bindProfiles()}
+async function loadStories(){var data=await req("/rest/v1/profiles?select=id,full_name,avatar_url");var st=await req("/rest/v1/stories?select=*&order=created_at.desc");window._stories=st;
+el("stories").innerHTML='<label class="story" for="storyFile"><div class="ring"><div class="face">+</div></div>Your story</label>'+st.map(function(s,i){var p=data.find(function(x){return x.id==s.author})||{};return '<div class="story" data-story="'+i+'"><div class="ring"><div class="face">'+(p.avatar_url?'<img src="'+p.avatar_url+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':'+')+'</div></div>'+(p.full_name||"Story")+'</div>'}).join("");
+document.querySelectorAll("[data-story]").forEach(function(b){b.onclick=function(){var s=window._stories[+b.dataset.story];var v=el("storyView");v.classList.remove("hidden");v.innerHTML='<button id="closeStory">Close</button><img src="'+s.image+'" style="width:100%;border-radius:12px">';el("closeStory").onclick=function(){v.classList.add("hidden")};v.scrollIntoView()}});bindProfiles()}
 el("msg").onclick=function(){el("storyFile").click()};function bindProfiles(){document.querySelectorAll("[data-profile]").forEach(function(x){x.onclick=function(){openProfile(x.dataset.profile)}})}
 el("postFile").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
 r.onload=function(){photoData=r.result;el("preview").src=photoData;el("preview").classList.remove("hidden")};r.readAsDataURL(f)};
