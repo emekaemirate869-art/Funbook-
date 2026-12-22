@@ -102,7 +102,7 @@ await req("/rest/v1/profiles?id=eq."+me.id,"PATCH",body);alert("Photo uploaded")
 catch(err){alert(err.message)}};r.readAsDataURL(f)}}
 uploadProfilePhoto("avatarFile","avatar_url");
 uploadProfilePhoto("coverFile","cover_url");
-el("storyFile").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=async function(){try{await req("/rest/v1/stories","POST",{user_id:me.id,image_url:r.result});alert("Story posted");await loadStories()}catch(err){alert(err.message)}};r.readAsDataURL(f)};el("postBtn").onclick=async function(){alert("Posting, wait...");var text=el("postText").value.trim();if(!text&&!photoData)return;
+el("storyFile").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=async function(){try{await req("/rest/v1/stories","POST",{author:me.id,image:r.result});alert("Story posted");await loadStories()}catch(err){alert(err.message)}};r.readAsDataURL(f)};el("postBtn").onclick=async function(){alert("Posting, wait...");var text=el("postText").value.trim();if(!text&&!photoData)return;
 try{await req("/rest/v1/posts","POST",{user_id:me.id,content:text,image_url:photoData||null});
 el("postText").value="";photoData="";el("preview").classList.add("hidden");await loadFeed()}catch(e){alert(e.message)}};
 async function loadFeed(){try{var posts=await req("/rest/v1/posts?select=*,profiles(full_name,avatar_url)&order=created_at.desc");var out="";
