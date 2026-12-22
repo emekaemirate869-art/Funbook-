@@ -95,7 +95,7 @@ bindProfiles()}
 function bindProfiles(){document.querySelectorAll("[data-profile]").forEach(function(x){x.onclick=function(){openProfile(x.dataset.profile)}})}
 el("postFile").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
 r.onload=function(){photoData=r.result;el("preview").src=photoData;el("preview").classList.remove("hidden")};r.readAsDataURL(f)};
-function uploadProfilePhoto(inputId,column){el(inputId).onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+el("videoFile").onchange=function(e){var f=e.target.files[0];if(!f)return;if(f.size>15000000){alert("Video too big, use under 15MB");return}var r=new FileReader();r.onload=function(){photoData=r.result;el("preview").classList.add("hidden");el("videoPreview").src=photoData;el("videoPreview").classList.remove("hidden")};r.readAsDataURL(f)};function uploadProfilePhoto(inputId,column){el(inputId).onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
 r.onload=async function(){try{var body={};body[column]=r.result;
 await req("/rest/v1/profiles?id=eq."+me.id,"PATCH",body);alert("Photo uploaded");await openProfile(me.id);await loadStories()}
 catch(err){alert(err.message)}};r.readAsDataURL(f)}}
