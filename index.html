@@ -1,223 +1,145 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
+<html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Funbook</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f6f6f8;padding-bottom:88px;color:#111}
-header{position:sticky;top:0;z-index:10;background:#fff;padding:14px 16px 0;box-shadow:0 1px 8px #0001}
-.row{display:flex;align-items:center;gap:12px}
-.logo{font-size:32px;font-weight:900;background:linear-gradient(90deg,#ff2e88,#7b2ff7,#00b7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.search{flex:1;background:#f0f0f3;border:0;border-radius:25px;padding:12px 16px;font-size:16px}
-.tabs{display:flex;gap:28px;margin-top:16px;font-weight:700;color:#666;overflow-x:auto}
-.tabs a{padding-bottom:10px}.tabs .active{color:#111;border-bottom:4px solid #ff2e88}
-main{max-width:620px;margin:auto;padding:14px}
-.card{background:#fff;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 2px 12px #0001}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f6f6f8;padding-bottom:88px}
+header{position:sticky;top:0;background:#fff;padding:14px 16px 0;z-index:9;box-shadow:0 1px 8px #0001}
+.row{display:flex;align-items:center;gap:12px}.logo{font-size:32px;font-weight:900;background:linear-gradient(90deg,#ff2e88,#7b2ff7,#00b7ff);-webkit-background-clip:text;color:transparent}
+.search{flex:1;background:#f0f0f3;border:0;border-radius:25px;padding:12px}.tabs{display:flex;gap:28px;margin-top:16px;font-weight:bold;color:#666}
+.tabs span{padding-bottom:10px}.tabs .on{color:#111;border-bottom:4px solid #ff2e88}
+main{max-width:620px;margin:auto;padding:14px}.card{background:#fff;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 2px 12px #0001}
 input,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:13px;font-size:16px}
-button{cursor:pointer}.primary{background:linear-gradient(90deg,#ff2e88,#7b2ff7);color:#fff;border:0;border-radius:13px;padding:13px 22px;font-weight:800}
-.secondary{background:#eee;color:#111;border:0;border-radius:13px;padding:13px 22px;font-weight:800}
-.hidden{display:none!important}
-.stories{display:flex;gap:16px;overflow-x:auto;padding:8px 2px}
-.story{min-width:78px;text-align:center;font-size:13px;font-weight:700}
+.primary{background:linear-gradient(90deg,#ff2e88,#7b2ff7);color:#fff;border:0;border-radius:13px;padding:13px 22px;font-weight:bold}
+.secondary{background:#eee;border:0;border-radius:13px;padding:13px 22px;font-weight:bold}.hidden{display:none!important}
+.stories{display:flex;gap:16px;overflow-x:auto;padding:8px 2px}.story{min-width:78px;text-align:center;font-size:13px;font-weight:bold}
 .ring{width:74px;height:74px;margin:auto;padding:4px;border-radius:50%;background:linear-gradient(45deg,#ffd166,#ff2e88,#7b2ff7)}
-.face{width:100%;height:100%;border:3px solid #fff;border-radius:50%;background:#222;color:#fff;display:flex;align-items:center;justify-content:center;font-size:29px;font-weight:900}
-.head{display:flex;align-items:center;gap:12px}
-.avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(45deg,#ff2e88,#00b7ff);color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:900}
-.name{font-weight:900}.time{color:#777;font-size:13px}
-.photo{width:100%;max-height:580px;object-fit:contain;background:#111;border-radius:20px}
-.actions{display:flex;gap:26px;padding:13px 2px}
-.actions button{border:0;background:none;font-size:23px;font-weight:800}
-.comment{background:#f1f1f5;border-radius:15px;padding:10px 13px;margin:8px 0}
-.send{display:flex;gap:9px;align-items:center}.send input{flex:1;border-radius:25px}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;display:flex;justify-content:space-around;align-items:center;padding:10px 8px 17px;box-shadow:0 -2px 14px #0002}
-nav button{border:0;background:none;font-size:26px}
-.plus{width:60px;height:60px;margin-top:-36px;border-radius:50%;color:#fff;background:linear-gradient(45deg,#ff2e88,#7b2ff7,#00b7ff);font-size:38px!important;box-shadow:0 6px 18px #7b2ff766}
-.profile{background:#070707;color:#fff;border-radius:25px;overflow:hidden}
-.cover{height:195px;background:linear-gradient(135deg,#2b2100,#c79a1b,#070707)}
-.pbody{text-align:center;padding:0 20px 24px}
-.big{width:120px;height:120px;margin:-60px auto 10px;border:5px solid #d4af37;border-radius:50%;background:#1b1b1b;color:#ffd700;display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:900;box-shadow:0 0 26px #d4af37}
-.vip{display:inline-block;padding:5px 14px;border-radius:20px;background:linear-gradient(90deg,#bf953f,#fcf6ba,#b38728);color:#111;font-weight:900}
+.face{height:100%;border:3px solid #fff;border-radius:50%;background:#222;color:#fff;display:flex;align-items:center;justify-content:center;font-size:29px;font-weight:bold}
+.head{display:flex;gap:12px;align-items:center}.avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(45deg,#ff2e88,#00b7ff);color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:bold}
+.name{font-weight:bold}.time{color:#777;font-size:13px}.photo{width:100%;max-height:580px;object-fit:contain;background:#111;border-radius:20px}
+.actions{display:flex;gap:26px;padding:13px 2px}.actions button{background:none;border:0;font-size:23px;font-weight:bold}
+.comment{background:#f1f1f5;border-radius:15px;padding:10px 13px;margin:8px 0}.send{display:flex;gap:9px}.send input{flex:1;border-radius:25px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;align-items:center;padding:10px 8px 17px;box-shadow:0 -2px 14px #0002}
+nav button{background:none;border:0;font-size:26px}.plus{width:60px;height:60px;margin-top:-36px;border-radius:50%;color:#fff;background:linear-gradient(45deg,#ff2e88,#7b2ff7,#00b7ff);font-size:38px!important}
+.profile{background:#070707;color:#fff;border-radius:25px;overflow:hidden}.cover{height:195px;background:linear-gradient(135deg,#2b2100,#c79a1b,#070707)}
+.pbody{text-align:center;padding:0 20px 24px}.big{width:120px;height:120px;margin:-60px auto 10px;border:5px solid #d4af37;border-radius:50%;background:#1b1b1b;color:#ffd700;display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:bold;box-shadow:0 0 26px #d4af37}
+.vip{display:inline-block;padding:5px 14px;border-radius:20px;background:linear-gradient(90deg,#bf953f,#fcf6ba,#b38728);color:#111;font-weight:bold}
 .stats{display:flex;justify-content:space-around;margin:22px 0}.stats b{display:block;font-size:22px}.stats span{color:#bbb}
-.gold{background:linear-gradient(90deg,#bf953f,#fcf6ba,#b38728);color:#111}
-.message{background:#1d1d1d;color:#fff;border:1px solid #d4af37}
+.gold{background:linear-gradient(90deg,#bf953f,#fcf6ba,#b38728);color:#111}.message{background:#1d1d1d;border:1px solid #d4af37}
 .high{display:flex;gap:18px;overflow-x:auto;padding:14px 2px}.high div{min-width:72px;text-align:center;font-size:13px}
 .high i{width:68px;height:68px;margin:auto;display:flex;align-items:center;justify-content:center;border:3px solid #d4af37;border-radius:50%;font-style:normal;font-size:26px}
-.ptabs{display:flex;justify-content:space-around;padding:15px;border-top:1px solid #333;font-weight:800}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
-.grid div{aspect-ratio:1;background:#1d1d1d;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center}
+.ptabs{display:flex;justify-content:space-around;padding:15px;border-top:1px solid #333;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.grid div{aspect-ratio:1;background:#1d1d1d;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .grid img{width:100%;height:100%;object-fit:cover}
-</style>
-</head>
-<body>
-<header>
-<div class="row"><div class="logo">Funbook</div><input class="search" placeholder="🔍 Search"><span>🔔</span><span>✉️</span></div>
-<div class="tabs"><a class="active">For You</a><a>Friends</a><a>Clips</a><a>Explore</a></div>
-</header>
+</style></head><body>
+<header><div class="row"><div class="logo">Funbook</div><input class="search" placeholder="🔍 Search"><span>🔔</span><span>✉️</span></div>
+<div class="tabs"><span class="on">For You</span><span>Friends</span><span>Clips</span><span>Explore</span></div></header>
 <main>
-<section id="auth" class="card">
-<h2>Welcome to Funbook</h2>
+<section id="auth" class="card"><h2>Welcome to Funbook</h2>
 <input id="fullName" placeholder="Full name for new account">
 <input id="email" type="email" placeholder="Email">
 <input id="password" type="password" placeholder="Password">
 <button id="loginBtn" class="primary">Login</button>
 <button id="signupBtn" class="secondary">Create account</button>
-<p id="msg"></p>
-</section>
+<p id="msg"></p></section>
 <div id="app" class="hidden">
-<section id="feedPage">
-<div id="stories" class="stories"></div>
-<div class="card">
-<textarea id="postText" placeholder="What's on your mind?"></textarea>
-<label class="secondary" style="display:inline-block">📷 Upload photo<input id="postFile" type="file" accept="image/*" hidden></label>
-<img id="preview" class="photo hidden">
-<button id="postBtn" class="primary">Post</button>
-</div>
-<div id="feed">Loading...</div>
-</section>
-<section id="profilePage" class="hidden">
-<button id="backBtn" class="secondary">← Feed</button>
-<div class="profile">
-<div class="cover"></div>
-<div class="pbody">
-<div id="pAvatar" class="big">F</div>
-<h2 id="pName"></h2><span class="vip">👑 VIP</span><p id="pBio"></p>
-<div class="stats">
-<div><b>0</b><span>Followers</span></div>
-<div><b>0</b><span>Following</span></div>
-<div><b id="pLikes">0</b><span>Likes</span></div>
-</div>
-<button class="primary gold" style="width:46%">Follow</button>
-<button class="primary message" style="width:46%">Message</button>
-<div class="high">
-<div><i>✈️</i>Travel</div><div><i>💼</i>Work</div><div><i>🎉</i>Fun</div><div><i>👑</i>VIP</div>
-</div>
-</div>
-<div class="ptabs"><span>▦ Posts</span><span>▶ Reels</span><span>👤 Tagged</span></div>
-<div id="pGrid" class="grid"></div>
-</div>
-<div class="card">
-<textarea id="bio" placeholder="Write your bio"></textarea>
-<button id="bioBtn" class="primary">Save bio</button>
-<button id="logoutBtn" class="secondary">Logout</button>
-</div>
-</section>
-</div>
-</main>
-<nav id="bottom" class="hidden">
-<button id="homeBtn">🏠</button><button>🧭</button>
-<button id="plusBtn" class="plus">+</button><button>▶️</button>
-<button id="profileBtn">👤</button>
-</nav>
-<script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const db=createClient("https://sftvmawsxrxnuyvzcqcd.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo");
-const el=id=>document.getElementById(id);
-let me=null,myProfile=null,photoData="";
-const safe=s=>{const d=document.createElement("div");d.textContent=s||"";return d.innerHTML};
-el("loginBtn").addEventListener("click",async()=>{
+<section id="feedPage"><div id="stories" class="stories"></div>
+<div class="card"><textarea id="postText" placeholder="What's on your mind?"></textarea>
+<label class="secondary">📷 Upload photo<input id="postFile" type="file" accept="image/*" hidden></label>
+<img id="preview" class="photo hidden"><button id="postBtn" class="primary">Post</button></div>
+<div id="feed">Loading...</div></section>
+<section id="profilePage" class="hidden"><button id="backBtn" class="secondary">← Feed</button>
+<div class="profile"><div class="cover"></div><div class="pbody">
+<div id="pAvatar" class="big">F</div><h2 id="pName"></h2><span class="vip">👑 VIP</span><p id="pBio"></p>
+<div class="stats"><div><b>0</b><span>Followers</span></div><div><b>0</b><span>Following</span></div><div><b id="pLikes">0</b><span>Likes</span></div></div>
+<button class="primary gold" style="width:46%">Follow</button><button class="primary message" style="width:46%">Message</button>
+<div class="high"><div><i>✈️</i>Travel</div><div><i>💼</i>Work</div><div><i>🎉</i>Fun</div><div><i>👑</i>VIP</div></div></div>
+<div class="ptabs"><span>▦ Posts</span><span>▶ Reels</span><span>👤 Tagged</span></div><div id="pGrid" class="grid"></div></div>
+<div class="card"><textarea id="bio" placeholder="Write your bio"></textarea>
+<button id="bioBtn" class="primary">Save bio</button><button id="logoutBtn" class="secondary">Logout</button></div>
+</section></div></main>
+<nav id="bottom" class="hidden"><button id="homeBtn">🏠</button><button>🧭</button>
+<button id="plusBtn" class="plus">+</button><button>▶️</button><button id="profileBtn">👤</button></nav>
+<script>
+var API="https://sftvmawsxrxnuyvzcqcd.supabase.co";
+var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
+var token="",me=null,photoData="";
+function el(id){return document.getElementById(id)}
+function safe(s){var d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
+async function req(path,method,body){
+var r=await fetch(API+path,{method:method||"GET",headers:{"apikey":KEY,"Authorization":"Bearer "+(token||KEY),"Content-Type":"application/json","Prefer":"return=representation"},body:body?JSON.stringify(body):undefined});
+var t=await r.text(),d=t?JSON.parse(t):null;
+if(!r.ok)throw new Error((d&&(d.message||d.msg||d.error_description))||t);
+return d}
+el("loginBtn").onclick=async function(){
 el("msg").textContent="Logging in...";
-const {data,error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});
-if(error){el("msg").textContent=error.message;return}
-me=data.user;await enterApp();
-});
-el("signupBtn").addEventListener("click",async()=>{
-const {data,error}=await db.auth.signUp({email:el("email").value.trim(),password:el("password").value});
-if(error){el("msg").textContent=error.message;return}
-if(data.user)await db.from("profiles").upsert({id:data.user.id,full_name:el("fullName").value.trim()||data.user.email});
-el("msg").textContent="Account created. Now login.";
-});
+try{var d=await req("/auth/v1/token?grant_type=password","POST",{email:el("email").value.trim(),password:el("password").value});
+token=d.access_token;me=d.user;await enterApp()}
+catch(e){el("msg").textContent=e.message}};
+el("signupBtn").onclick=async function(){
+el("msg").textContent="Creating account...";
+try{var d=await req("/auth/v1/signup","POST",{email:el("email").value.trim(),password:el("password").value});
+if(d.user&&d.access_token){token=d.access_token;await req("/rest/v1/profiles","POST",{id:d.user.id,full_name:el("fullName").value.trim()||d.user.email})}
+el("msg").textContent="Account created. Now login."}
+catch(e){el("msg").textContent=e.message}};
 async function enterApp(){
-let {data}=await db.from("profiles").select("*").eq("id",me.id).maybeSingle();
-if(!data){await db.from("profiles").insert({id:me.id,full_name:me.email});data={full_name:me.email,bio:""}}
-myProfile=data;el("bio").value=data.bio||"";
+var rows=await req("/rest/v1/profiles?select=*&id=eq."+me.id);
+var p=rows[0];
+if(!p){rows=await req("/rest/v1/profiles","POST",{id:me.id,full_name:me.email});p=rows[0]}
+el("bio").value=p.bio||"";
 el("auth").classList.add("hidden");el("app").classList.remove("hidden");el("bottom").classList.remove("hidden");
-await loadStories();await loadFeed();
-}
+await loadStories();await loadFeed()}
 async function loadStories(){
-const {data}=await db.from("profiles").select("id,full_name").limit(20);
+var data=await req("/rest/v1/profiles?select=id,full_name&limit=20");
 el("stories").innerHTML='<div class="story"><div class="ring"><div class="face">+</div></div>Your story</div>'+
-(data||[]).map(p=>'<div class="story" data-profile="'+p.id+'"><div class="ring"><div class="face">'+safe((p.full_name||"F")[0].toUpperCase())+'</div></div>'+safe(p.full_name)+'</div>').join("");
-document.querySelectorAll("[data-profile]").forEach(x=>x.onclick=()=>openProfile(x.dataset.profile));
-}
-el("postFile").addEventListener("change",e=>{
-const file=e.target.files[0];if(!file)return;
-const reader=new FileReader();
-reader.onload=()=>{photoData=reader.result;el("preview").src=photoData;el("preview").classList.remove("hidden")};
-reader.readAsDataURL(file);
-});
-el("postBtn").addEventListener("click",async()=>{
-const text=el("postText").value.trim();if(!text&&!photoData)return;
-const {error}=await db.from("posts").insert({user_id:me.id,content:text,image_url:photoData||null});
-if(error){alert(error.message);return}
-el("postText").value="";photoData="";el("preview").classList.add("hidden");await loadFeed();
-});
+data.map(function(p){return '<div class="story" data-profile="'+p.id+'"><div class="ring"><div class="face">'+safe((p.full_name||"F").charAt(0).toUpperCase())+'</div></div>'+safe(p.full_name)+'</div>'}).join("");
+bindProfiles()}
+function bindProfiles(){document.querySelectorAll("[data-profile]").forEach(function(x){x.onclick=function(){openProfile(x.dataset.profile)}})}
+el("postFile").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+r.onload=function(){photoData=r.result;el("preview").src=photoData;el("preview").classList.remove("hidden")};r.readAsDataURL(f)};
+el("postBtn").onclick=async function(){var text=el("postText").value.trim();if(!text&&!photoData)return;
+try{await req("/rest/v1/posts","POST",{user_id:me.id,content:text,image_url:photoData||null});
+el("postText").value="";photoData="";el("preview").classList.add("hidden");await loadFeed()}catch(e){alert(e.message)}};
 async function loadFeed(){
-const {data:posts,[STRIPPED] db.from("posts").select("*,profiles(full_name)").order("created_at",{ascending:false});
-if(error){el("feed").textContent=error.message;return}
-let out="";
-for(const p of posts){
-const {data:likes}=await db.from("likes").select("*").eq("post_id",p.id);
-const {data:comments}=await db.from("comments").select("*,profiles(full_name)").eq("post_id",p.id).order("created_at");
-const likeList=likes||[],commentList=comments||[];
-const liked=likeList.some(x=>x.user_id===me.id);
-out+='<article class="card"><div class="head"><div class="avatar">'+safe((p.profiles?.full_name||"U")[0].toUpperCase())+'</div><div>';
-out+='<div class="name" data-profile="'+p.user_id+'">'+safe(p.profiles?.full_name||"User")+'</div>';
-out+='<div class="time">'+new Date(p.created_at).toLocaleString()+'</div></div></div>';
-out+='<p>'+safe(p.content)+'</p>';
+try{var posts=await req("/rest/v1/posts?select=*,profiles(full_name)&order=created_at.desc");var out="";
+for(var i=0;i<posts.length;i++){var p=posts[i];
+var likes=await req("/rest/v1/likes?select=*&post_id=eq."+p.id);
+var comments=await req("/rest/v1/comments?select=*,profiles(full_name)&post_id=eq."+p.id+"&order=created_at.asc");
+var liked=likes.some(function(x){return x.user_id===me.id});
+out+='<article class="card"><div class="head"><div class="avatar">'+safe(((p.profiles&&p.profiles.full_name)||"U").charAt(0).toUpperCase())+'</div><div>';
+out+='<div class="name" data-profile="'+p.user_id+'">'+safe((p.profiles&&p.profiles.full_name)||"User")+'</div>';
+out+='<div class="time">'+new Date(p.created_at).toLocaleString()+'</div></div></div><p>'+safe(p.content)+'</p>';
 if(p.image_url)out+='<img class="photo" src="'+safe(p.image_url)+'">';
-out+='<div class="actions"><button data-like="'+p.id+'">'+(liked?"❤️":"🤍")+' '+likeList.length+'</button>';
-out+='<button data-focus="'+p.id+'">💬 '+commentList.length+'</button>';
-out+='<button data-share="'+p.id+'">↗</button></div>';
-out+=commentList.map(c=>'<div class="comment"><b>'+safe(c.profiles?.full_name||"User")+'</b><br>'+safe(c.content)+'</div>').join("");
-out+='<div class="send"><input id="comment-'+p.id+'" placeholder="Write a comment"><button class="primary" data-comment="'+p.id+'">Send</button></div></article>';
-}
-el("feed").innerHTML=out||'<div class="card">No posts yet</div>';
-document.querySelectorAll("[data-profile]").forEach(x=>x.onclick=()=>openProfile(x.dataset.profile));
-document.querySelectorAll("[data-like]").forEach(x=>x.onclick=()=>toggleLike(x.dataset.like));
-document.querySelectorAll("[data-focus]").forEach(x=>x.onclick=()=>el("comment-"+x.dataset.focus).focus());
-document.querySelectorAll("[data-comment]").forEach(x=>x.onclick=()=>sendComment(x.dataset.comment));
-document.querySelectorAll("[data-share]").forEach(x=>x.onclick=()=>sharePost(x.dataset.share));
-}
-async function toggleLike(postId){
-const {data}=await db.from("likes").select("*").eq("post_id",postId).eq("user_id",me.id);
-const result=data&&data.length
-?await db.from("likes").delete().eq("post_id",postId).eq("user_id",me.id)
-:await db.from("likes").insert({post_id:postId,user_id:me.id});
-if(result.error)alert(result.error.message);else await loadFeed();
-}
-async function sendComment(postId){
-const value=el("comment-"+postId).value.trim();if(!value)return;
-const {error}=await db.from("comments").insert({post_id:postId,user_id:me.id,content:value});
-if(error)alert(error.message);else await loadFeed();
-}
-async function sharePost(postId){
-const {data:p,[STRIPPED] db.from("posts").select("*").eq("id",postId).single();
-if(error){alert(error.message);return}
-const result=await db.from("posts").insert({user_id:me.id,content:"Shared: "+p.content,image_url:p.image_url});
-if(result.error)alert(result.error.message);else{alert("Shared to your profile");await loadFeed()}
-}
-async function openProfile(id){
-const {data:p}=await db.from("profiles").select("*").eq("id",id).maybeSingle();if(!p)return;
-const {data:posts}=await db.from("posts").select("*").eq("user_id",id).order("created_at",{ascending:false});
-let total=0;
-for(const post of posts||[]){const {data}=await db.from("likes").select("id").eq("post_id",post.id);total+=(data||[]).length}
-el("pName").textContent=p.full_name||"User";
-el("pBio").textContent=p.bio||"";
-el("pAvatar").textContent=(p.full_name||"F")[0].toUpperCase();
-el("pLikes").textContent=total;
-el("pGrid").innerHTML=(posts||[]).map(x=>"<div>"+(x.image_url?'<img src="'+safe(x.image_url)+'">':safe(x.content))+"</div>").join("");
-el("feedPage").classList.add("hidden");el("profilePage").classList.remove("hidden");window.scrollTo(0,0);
-}
-function showFeed(){el("profilePage").classList.add("hidden");el("feedPage").classList.remove("hidden");window.scrollTo(0,0)}
+out+='<div class="actions"><button data-like="'+p.id+'">'+(liked?"❤️":"🤍")+' '+likes.length+'</button>';
+out+='<button data-focus="'+p.id+'">💬 '+comments.length+'</button><button data-share="'+p.id+'">↗</button></div>';
+out+=comments.map(function(c){return '<div class="comment"><b>'+safe((c.profiles&&c.profiles.full_name)||"User")+'</b><br>'+safe(c.content)+'</div>'}).join("");
+out+='<div class="send"><input id="comment-'+p.id+'" placeholder="Write a comment"><button class="primary" data-comment="'+p.id+'">Send</button></div></article>'}
+el("feed").innerHTML=out||'<div class="card">No posts yet</div>';bindProfiles();
+document.querySelectorAll("[data-like]").forEach(function(x){x.onclick=function(){toggleLike(x.dataset.like)}});
+document.querySelectorAll("[data-focus]").forEach(function(x){x.onclick=function(){el("comment-"+x.dataset.focus).focus()}});
+document.querySelectorAll("[data-comment]").forEach(function(x){x.onclick=function(){sendComment(x.dataset.comment)}});
+document.querySelectorAll("[data-share]").forEach(function(x){x.onclick=function(){sharePost(x.dataset.share)}});
+}catch(e){el("feed").textContent=e.message}}
+async function toggleLike(id){try{var data=await req("/rest/v1/likes?select=*&post_id=eq."+id+"&user_id=eq."+me.id);
+if(data.length)await req("/rest/v1/likes?post_id=eq."+id+"&user_id=eq."+me.id,"DELETE");
+else await req("/rest/v1/likes","POST",{post_id:id,user_id:me.id});await loadFeed()}catch(e){alert(e.message)}}
+async function sendComment(id){var v=el("comment-"+id).value.trim();if(!v)return;
+try{await req("/rest/v1/comments","POST",{post_id:id,user_id:me.id,content:v});await loadFeed()}catch(e){alert(e.message)}}
+async function sharePost(id){try{var rows=await req("/rest/v1/posts?select=*&id=eq."+id);var p=rows[0];
+await req("/rest/v1/posts","POST",{user_id:me.id,content:"Shared: "+p.content,image_url:p.image_url});
+alert("Shared");await loadFeed()}catch(e){alert(e.message)}}
+async function openProfile(id){try{var rows=await req("/rest/v1/profiles?select=*&id=eq."+id);var p=rows[0];if(!p)return;
+var posts=await req("/rest/v1/posts?select=*&user_id=eq."+id+"&order=created_at.desc");var total=0;
+for(var i=0;i<posts.length;i++){var likes=await req("/rest/v1/likes?select=id&post_id=eq."+posts[i].id);total+=likes.length}
+el("pName").textContent=p.full_name||"User";el("pBio").textContent=p.bio||"";
+el("pAvatar").textContent=(p.full_name||"F").charAt(0).toUpperCase();el("pLikes").textContent=total;
+el("pGrid").innerHTML=posts.map(function(x){return "<div>"+(x.image_url?'<img src="'+safe(x.image_url)+'">':safe(x.content))+"</div>"}).join("");
+el("feedPage").classList.add("hidden");el("profilePage").classList.remove("hidden");window.scrollTo(0,0)}catch(e){alert(e.message)}}
+function showFeed(){el("profilePage").classList.add("hidden");el("feedPage").classList.remove("hidden")}
 el("homeBtn").onclick=showFeed;el("backBtn").onclick=showFeed;
-el("plusBtn").onclick=()=>{showFeed();el("postText").focus()};
-el("profileBtn").onclick=()=>openProfile(me.id);
-el("bioBtn").onclick=async()=>{
-const {error}=await db.from("profiles").update({bio:el("bio").value}).eq("id",me.id);
-alert(error?error.message:"Bio saved");if(!error)openProfile(me.id);
-};
-el("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
-</script>
-</body>
-</html>
+el("plusBtn").onclick=function(){showFeed();el("postText").focus()};
+el("profileBtn").onclick=function(){openProfile(me.id)};
+el("bioBtn").onclick=async function(){try{await req("/rest/v1/profiles?id=eq."+me.id,"PATCH",{bio:el("bio").value});
+alert("Bio saved");openProfile(me.id)}catch(e){alert(e.message)}};
+el("logoutBtn").onclick=function(){location.reload()};
+</script></body></html>
