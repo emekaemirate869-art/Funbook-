@@ -45,7 +45,8 @@ nav button{background:none;border:0;font-size:26px}.plus{width:60px;height:60px;
 <p id="msg"></p></section>
 <div id="app" class="hidden">
 <section id="feedPage"><div id="stories" class="stories"></div>
-<div class="card"><textarea id="postText" placeholder="What's on your mind?"></textarea>
+<input id="storyFile" type="file" accept="image/*,video/*" hidden>
+<div id="storyView" class="card hidden"></div><div class="card"><textarea id="postText" placeholder="What's on your mind?"></textarea>
 <label class="secondary">📷 Upload photo<input id="postFile" type="file" accept="image/*" hidden></label><label class="secondary">🎥 Video<input id="videoFile" type="file" accept="video/*" hidden></label>
 <video id="videoPreview" class="photo hidden" controls playsinline></video>
 <img id="preview" class="photo hidden"><button id="postBtn" class="primary">Post</button></div>
