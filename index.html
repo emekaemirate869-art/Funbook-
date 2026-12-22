@@ -90,10 +90,10 @@ el("bio").value=p.bio||"";
 el("auth").classList.add("hidden");el("app").classList.remove("hidden");el("bottom").classList.remove("hidden");
 await loadStories();await loadFeed()}
 async function loadStories(){var data=await req("/rest/v1/profiles?select=id,full_name,avatar_url&limit=20");
-el("stories").innerHTML='<div class="story" id="myStory"><div class="ring"><div class="face">+</div></div>Your story</div>'+
+el("stories").innerHTML='<label class="story" for="storyFile"><div class="ring"><div class="face">+</div></div>Your story</label>'+
 data.map(function(p){return '<div class="story" data-profile="'+p.id+'"><div class="ring"><div class="face">'+(p.avatar_url?'<img src="'+safe(p.avatar_url)+'">':safe((p.full_name||"F").charAt(0).toUpperCase()))+'</div></div>'+safe(p.full_name)+'</div>'}).join("");
 bindProfiles()}
-el("myStory").onclick=function(){el("storyFile").click()};function bindProfiles(){document.querySelectorAll("[data-profile]").forEach(function(x){x.onclick=function(){openProfile(x.dataset.profile)}})}
+el("msg").onclick=function(){el("storyFile").click()};function bindProfiles(){document.querySelectorAll("[data-profile]").forEach(function(x){x.onclick=function(){openProfile(x.dataset.profile)}})}
 el("postFile").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
 r.onload=function(){photoData=r.result;el("preview").src=photoData;el("preview").classList.remove("hidden")};r.readAsDataURL(f)};
 el("videoFile").onchange=function(e){var f=e.target.files[0];if(!f)return;if(f.size>15000000){alert("Video too big, use under 15MB");return}var r=new FileReader();r.onload=function(){photoData=r.result;el("preview").classList.add("hidden");el("videoPreview").src=photoData;el("videoPreview").classList.remove("hidden")};r.readAsDataURL(f)};function uploadProfilePhoto(inputId,column){el(inputId).onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
