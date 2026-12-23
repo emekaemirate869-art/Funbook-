@@ -105,7 +105,7 @@ el("storyFile").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=
 try{await req("/rest/v1/posts","POST",{user_id:me.id,content:text,image_url:photoData||null});
 el("postText").value="";photoData="";el("preview").classList.add("hidden");await loadFeed()}catch(e){alert(e.message)}};
 function avatar(url,name){return url?'<img class="avatar" src="'+url+'">':'<div class="avatar">'+safe(name||"U").charAt(0)+'</div>'}
-async function loadFeed(){try{var posts=await req("/rest/v1/posts?select=*,profiles(full_name,avatar_url)&order=created_at.desc&limit=3");var allLikes=await req("/rest/v1/likes?select=*");var allComments=await req("/rest/v1/comments?select=*,profiles(full_name)&order=created_at.asc");var out="";
+async function loadFeed(){try{var posts=await req("/rest/v1/posts?select=id,content,created_at,user_id,profiles(full_name)&order=created_at.desc&limit=3");var allLikes=await req("/rest/v1/likes?select=*");var allComments=await req("/rest/v1/comments?select=*,profiles(full_name)&order=created_at.asc");var out="";
 for(var i=0;i<posts.length;i++){var p=posts[i];
 var likes=allLikes.filter(function(x){return x.post_id===p.id});
 var comments=allComments.filter(function(x){return x.post_id===p.id});
