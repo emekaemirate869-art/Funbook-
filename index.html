@@ -114,7 +114,7 @@ out+='<div class="name" data-profile="'+p.user_id+'">'+safe((p.profiles&&p.profi
 out+='<div class="time">'+new Date(p.created_at).toLocaleString()+'</div></div></div><p>'+safe(p.content)+'</p>';
 if(p.image_url)out+=p.image_url.indexOf("data:video")===0?'<video class="photo" src="'+safe(p.image_url)+'" controls playsinline></video>':'<img class="photo" src="'+safe(p.image_url)+'">';
 out+='<div class="actions"><button data-like="'+p.id+'">'+(liked?"❤️":"🤍")+' '+likes.length+'</button>';
-out+='<button data-focus="'+p.id+'">💬 '+comments.length+'</button><button data-share="'+p.id+'">↗</button></div>';
+out+='<button data-focus="'+p.id+'">💬 '+comments.length+'</button><button data-share="'+p.id+'">↗</button></div>';out+=(p.user_id===me.id?'<div class="actions"><button data-del="'+p.id+'">🗑 Delete</button></div>':'');
 out+=comments.map(function(c){return '<div class="comment"><b>'+safe((c.profiles&&c.profiles.full_name)||"User")+'</b><br>'+safe(c.content)+'</div>'}).join("");
 out+='<div class="send"><input id="comment-'+p.id+'" placeholder="Write a comment"><button class="primary" data-comment="'+p.id+'">Send</button></div></article>'}
 el("feed").innerHTML=out||'<div class="card">No posts yet</div>';bindProfiles();
@@ -122,7 +122,7 @@ document.querySelectorAll("[data-like]").forEach(function(x){x.onclick=function(
 document.querySelectorAll("[data-focus]").forEach(function(x){x.onclick=function(){el("comment-"+x.dataset.focus).focus()}});
 document.querySelectorAll("[data-comment]").forEach(function(x){x.onclick=function(){sendComment(x.dataset.comment)}});
 document.querySelectorAll("[data-share]").forEach(function(x){x.onclick=function(){sharePost(x.dataset.share)}});
-}catch(e){el("feed").textContent=e.message}}
+}catch(e){el("feed").textContent=e.message}}document.querySelectorAll("[data-del]").forEach(function(x){x.onclick=async function(){if(!confirm("Delete this post?"))return;var id=x.getAttribute("data-del");var card=x.closest(".card");if(card)card.remove();try{await req("/rest/v1/comments?post_id=eq."+id,"DELETE");await req("/rest/v1/likes?post_id=eq."+id,"DELETE");await req("/rest/v1/posts?id=eq."+id,"DELETE")}catch(e){alert(e.message);loadFeed()}}});
 async function toggleLike(id){var b=document.querySelector('[data-like="'+id+'"]');var n=b?parseInt(b.textContent.replace(/[^0-9]/g,""))||0:0;var was=b&&b.textContent.indexOf("❤️")>=0;if(b)b.textContent=(was?"🤍 ":"❤️ ")+(was?Math.max(0,n-1):n+1);try{var data=await req("/rest/v1/likes?select=*&post_id=eq."+id+"&user_id=eq."+me.id);if(data.length)await req("/rest/v1/likes?post_id=eq."+id+"&user_id=eq."+me.id,"DELETE");else await req("/rest/v1/likes","POST",{post_id:id,user_id:me.id})}catch(e){alert(e.message);loadFeed()}}
 
 async function sendComment(id){var i=el("comment-"+id);var v=i.value.trim();if(!v)return;i.value="";var d=document.createElement("div");d.className="comment";d.innerHTML="<b>"+safe(me.full_name||"Me")+"</b> "+safe(v);(i.parentElement||i).insertAdjacentElement("beforebegin",d);var b=document.querySelector('[data-focus="'+id+'"]');if(b){var n=parseInt(b.textContent.replace(/[^0-9]/g,""))||0;b.textContent="💬 "+(n+1)}try{await req("/rest/v1/comments","POST",{post_id:id,user_id:me.id,content:v})}catch(e){alert(e.message);loadFeed()}}
