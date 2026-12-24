@@ -80,10 +80,7 @@ return d}
 el("loginBtn").onclick=async function(){el("msg").textContent="Logging in...";
 try{var d=await req("/auth/v1/token?grant_type=password","POST",{email:el("email").value.trim(),password:el("password").value});
 token=d.access_token;me=d.user;await enterApp()}catch(e){el("msg").textContent=e.message}};
-el("signupBtn").onclick=async function(){el("msg").textContent="Creating account...";
-try{var d=await req("/auth/v1/signup","POST",{email:el("email").value.trim(),password:el("password").value});
-if(d.user&&d.access_token){token=d.access_token;await req("/rest/v1/profiles","POST",{id:d.user.id,full_name:el("fullName").value.trim()||d.user.email})}
-el("msg").textContent="Account created. Now login."}catch(e){el("msg").textContent=e.message}};
+el("signupBtn").onclick=async function(){var em=el("email").value.trim().toLowerCase();var pw=el("password").value;if(!em||!pw){el("msg").textContent="Enter email and password";return}if(pw.length<6){el("msg").textContent="Password must be at least 6 characters";return}el("msg").textContent="Creating account...";token="";try{var d=await req("/auth/v1/signup","POST",{email:em,password:pw,data:{full_name:em.split("@")[0]}});if(d.user&&d.access_token){token=d.access_token;await req("/rest/v1/profiles","POST",{id:d.user.id,full_name:em.split("@")[0]})}el("msg").textContent="Account created. Now login."}catch(e){el("msg").textContent=e.message}}
 async function enterApp(){var rows=await req("/rest/v1/profiles?select=*&id=eq."+me.id);var p=rows[0];
 if(!p){rows=await req("/rest/v1/profiles","POST",{id:me.id,full_name:me.email});p=rows[0]}
 el("bio").value=p.bio||"";
