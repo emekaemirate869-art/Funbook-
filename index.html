@@ -161,9 +161,11 @@ pc.ontrack=function(e){el("remoteAudio").srcObject=e.streams[0];el("callStatus")
 var ice=[];
 pc.onicecandidate=function(e){if(e.candidate){ice.push(e.candidate.toJSON());if(currentCall){var b={};b[isCaller?"caller_ice":"receiver_ice"]=ice;req("/rest/v1/calls?id=eq."+currentCall.id,"PATCH",b)}}};
 }
-async function startCall(){
+async function startCall(){let ringbackTimer,ringbackCtx;
+function startRingback(){stopRingback();ringbackCtx=new(window.AudioContext||window.webkitAudioContext)();const tuu=d=>{const o=ringbackCtx.createOscillator(),g=ringbackCtx.createGain();o.frequency.value=425;g.gain.value=0.12;o.connect(g);g.connect(ringbackCtx.destination);o.start(ringbackCtx.currentTime+d);o.stop(ringbackCtx.currentTime+d+0.4)};const ring=()=>{tuu(0);tuu(0.6)};ring();ringbackTimer=setInterval(ring,3000)}
+function stopRingback(){clearInterval(ringbackTimer);if(ringbackCtx){ringbackCtx.close();ringbackCtx=null}}
 if(!window.profileId||window.profileId==me.id){alert("Open person profile first");return}
-try{
+try{startRingback();window.stopRingback=stopRingback;
 callBox.style.display="block";el("acceptBtn").style.display="none";el("callStatus").textContent="Calling...";
 currentCall={id:crypto.randomUUID()};
 await makePC(true);
@@ -189,7 +191,7 @@ callTimer=setInterval(async function(){
 if(!currentCall)return;
 var rows=await req("/rest/v1/calls?id=eq."+currentCall.id+"&select=*");
 if(!rows[0])return;
-var c=rows[0];
+var c=rows[0];if(window.stopRingback&&(c.answer||c.status=="ended"||c.status=="rejected"))window.stopRingback();
 if(c.status=="ended"||c.status=="rejected"){endCall(true);return}
 if(isCaller&&c.answer&&!pc.currentRemoteDescription){await pc.setRemoteDescription(c.answer)}
 var list=isCaller?(c.receiver_ice||[]):(c.caller_ice||[]);
@@ -197,7 +199,7 @@ for(var i=added;i<list.length;i++){try{await pc.addIceCandidate(list[i])}catch(e
 added=list.length;
 },2000);
 }
-async function endCall(silent){
+async function endCall(silent){if(window.stopRingback)window.stopRingback();
 clearInterval(callTimer);
 if(currentCall&&!silent){try{await req("/rest/v1/calls?id=eq."+currentCall.id,"PATCH",{status:"ended"})}catch(e){}}
 if(pc)pc.close();pc=null;
