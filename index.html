@@ -145,4 +145,12 @@ el("profileBtn").onclick=function(){openProfile(me.id)};
 el("bioBtn").onclick=async function(){try{await req("/rest/v1/profiles?id=eq."+me.id,"PATCH",{bio:el("bio").value});
 alert("Bio saved");openProfile(me.id)}catch(e){alert(e.message)}};
 el("logoutBtn").onclick=function(){location.reload()};
-</script></body></html>
+var callBtn=document.createElement("button");
+callBtn.textContent="📞 Call";
+callBtn.onclick=function(){startCall()};
+el("chatList").parentNode.insertBefore(callBtn,el("chatList"));
+var callBox=document.createElement("div");
+callBox.style="display:none;position:fixed;inset:0;background:#111;color:#fff;z-index:9999;text-align:center;padding-top:120px";
+callBox.innerHTML='<h2 id="callStatus">Calling...</h2><button id="acceptBtn" onclick="acceptCall()" style="display:none;padding:15px 30px">✅ Accept</button> <button onclick="endCall()" style="padding:15px 30px">❌ End</button><audio id="remoteAudio" autoplay></audio>';
+document.body.appendChild(callBox);
+var pc=null,localStream=null,currentCall=null,callTimer=null;</script></body></html>
