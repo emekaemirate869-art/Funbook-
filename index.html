@@ -58,7 +58,7 @@ nav button{background:none;border:0;font-size:26px}.plus{width:60px;height:60px;
 <button id="followBtn" class="primary gold" style="width:46%">Follow</button><button class="primary message" style="width:46%">Message</button>
 <div class="high"><div><i>✈️</i>Travel</div><div><i>💼</i>Work</div><div><i>🎉</i>Fun</div><div><i>👑</i>VIP</div></div></div>
 <div class="ptabs"><span>▦ Posts</span><span>▶ Reels</span><span>👤 Tagged</span></div><div id="pGrid" class="grid"></div></div>
-<div class="card">
+<div id="ownBox" class="card">
 <label class="secondary">👤 Upload profile photo<input id="avatarFile" type="file" accept="image/*" hidden></label><br>
 <label class="secondary">🖼️ Upload cover photo<input id="coverFile" type="file" accept="image/*" hidden></label>
 <textarea id="bio" placeholder="Write your bio"></textarea>
@@ -126,7 +126,7 @@ async function sendComment(id){var i=el("comment-"+id);var v=i.value.trim();if(!
 async function sharePost(id){try{var rows=await req("/rest/v1/posts?select=*&id=eq."+id);var p=rows[0];
 await req("/rest/v1/posts","POST",{user_id:me.id,content:"Shared: "+p.content,image_url:p.image_url});
 alert("Shared");await loadFeed()}catch(e){alert(e.message)}}
-async function openProfile(id){try{window.profileId=id;loadFollow(id);var rows=await req("/rest/v1/profiles?select=*&id=eq."+id);var p=rows[0];if(!p)return;
+async function openProfile(id){try{window.profileId=id;el("ownBox").style.display=id===me.id?"block":"none";el("followBtn").style.display=id===me.id?"none":"block";loadFollow(id);var rows=await req("/rest/v1/profiles?select=*&id=eq."+id);var p=rows[0];if(!p)return;
 var posts=await req("/rest/v1/posts?select=*&user_id=eq."+id+"&order=created_at.desc");var total=0;
 for(var i=0;i<posts.length;i++){var likes=await req("/rest/v1/likes?select=id&post_id=eq."+posts[i].id);total+=likes.length}
 el("pName").textContent=p.full_name||"User";el("pBio").textContent=p.bio||"";
