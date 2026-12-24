@@ -153,4 +153,64 @@ var callBox=document.createElement("div");
 callBox.style="display:none;position:fixed;inset:0;background:#111;color:#fff;z-index:9999;text-align:center;padding-top:120px";
 callBox.innerHTML='<h2 id="callStatus">Calling...</h2><button id="acceptBtn" onclick="acceptCall()" style="display:none;padding:15px 30px">✅ Accept</button> <button onclick="endCall()" style="padding:15px 30px">❌ End</button><audio id="remoteAudio" autoplay></audio>';
 document.body.appendChild(callBox);
-var pc=null,localStream=null,currentCall=null,callTimer=null;</script></body></html>
+var pc=null,localStream=null,currentCall=null,callTimer=null;async function makePC(isCaller){
+localStream=await navigator.mediaDevices.getUserMedia({audio:true});
+pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream)});
+pc.ontrack=function(e){el("remoteAudio").srcObject=e.streams[0];el("callStatus").textContent="📞 Connected"};
+var ice=[];
+pc.onicecandidate=function(e){if(e.candidate){ice.push(e.candidate.toJSON());if(currentCall){var b={};b[isCaller?"caller_ice":"receiver_ice"]=ice;req("/rest/v1/calls?id=eq."+currentCall.id,"PATCH",b)}}};
+}
+async function startCall(){
+if(!window.profileId||window.profileId==me.id){alert("Open person profile first");return}
+try{
+callBox.style.display="block";el("acceptBtn").style.display="none";el("callStatus").textContent="Calling...";
+currentCall={id:crypto.randomUUID()};
+await makePC(true);
+var offer=await pc.createOffer();await pc.setLocalDescription(offer);
+await req("/rest/v1/calls","POST",{id:currentCall.id,caller_id:me.id,receiver_id:window.profileId,offer:offer,status:"ringing"});
+pollCall(true);
+}catch(e){alert(e.message);endCall(true)}
+}
+async function acceptCall(){
+try{
+el("acceptBtn").style.display="none";el("callStatus").textContent="Connecting...";
+await makePC(false);
+await pc.setRemoteDescription(currentCall.offer);
+var ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+await req("/rest/v1/calls?id=eq."+currentCall.id,"PATCH",{answer:ans,status:"accepted"});
+pollCall(false);
+}catch(e){alert(e.message);endCall(true)}
+}
+function pollCall(isCaller){
+var added=0;
+clearInterval(callTimer);
+callTimer=setInterval(async function(){
+if(!currentCall)return;
+var rows=await req("/rest/v1/calls?id=eq."+currentCall.id+"&select=*");
+if(!rows[0])return;
+var c=rows[0];
+if(c.status=="ended"||c.status=="rejected"){endCall(true);return}
+if(isCaller&&c.answer&&!pc.currentRemoteDescription){await pc.setRemoteDescription(c.answer)}
+var list=isCaller?(c.receiver_ice||[]):(c.caller_ice||[]);
+for(var i=added;i<list.length;i++){try{await pc.addIceCandidate(list[i])}catch(e){}}
+added=list.length;
+},2000);
+}
+async function endCall(silent){
+clearInterval(callTimer);
+if(currentCall&&!silent){try{await req("/rest/v1/calls?id=eq."+currentCall.id,"PATCH",{status:"ended"})}catch(e){}}
+if(pc)pc.close();pc=null;
+if(localStream)localStream.getTracks().forEach(function(t){t.stop()});
+localStream=null;currentCall=null;callBox.style.display="none";
+}
+setInterval(async function(){
+if(!me||currentCall)return;
+try{
+var rows=await req("/rest/v1/calls?receiver_id=eq."+me.id+"&status=eq.ringing&order=created_at.desc&limit=1&select=*");
+if(rows[0]&&Date.now()-new Date(rows[0].created_at).getTime()<60000){
+currentCall=rows[0];
+callBox.style.display="block";el("acceptBtn").style.display="inline-block";el("callStatus").textContent="📞 Incoming call...";
+}
+}catch(e){}
+},3000);</script></body></html>
