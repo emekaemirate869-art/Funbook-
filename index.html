@@ -159,7 +159,7 @@ localStream=await navigator.mediaDevices.getUserMedia({audio:true});
 pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
 localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream)});
 pc.ontrack=function(e){el("remoteAudio").srcObject=e.streams[0];el("callStatus").textContent="📞 Connected"};
-var ice=[];
+pc.addEventListener('track',function(){var ra=el('remoteAudio');ra.muted=false;ra.volume=1;ra.play().catch(function(){})});var ice=[];
 pc.onicecandidate=function(e){if(e.candidate){ice.push(e.candidate.toJSON());if(currentCall){var b={};b[isCaller?"caller_ice":"receiver_ice"]=ice;req("/rest/v1/calls?id=eq."+currentCall.id,"PATCH",b)}}};
 }
 async function startCall(){let ringbackTimer,ringbackCtx;
