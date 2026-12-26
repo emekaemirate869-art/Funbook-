@@ -205,7 +205,7 @@ var nterval=setInterval;window.addEventListener("unhandledrejection",function(e)
 setTimeout(async function(){
 try{
 var r=await Promise.race([
-req("/rest/v1/posts?select=id&limit=1")
+req("/rest/v1/posts?select=id&limit=1"),
 new Promise(function(_,j){
 setTimeout(function(){j(new Error("TIMEOUT 8s"))},8000)
 })]);
