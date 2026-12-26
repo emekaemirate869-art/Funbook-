@@ -227,7 +227,7 @@ callBox.innerHTML='<h2 id="callStatus">Calling...</h2><button id="acceptBtn" onc
 document.body.appendChild(callBox);
 var pc=null,localStream=null,currentCall=null,callTimer=null;async function makePC(isCaller){
 localStream=await navigator.mediaDevices.getUserMedia({audio:true});
-pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}]});
+pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.relay.metered.ca:80"},{urls:"turn:global.relay.metered.ca:80",username:"efb6d8ade374995211bcc5ad",credential:"if7ut0+N/AqDZu7Q"},{urls:"turn:global.relay.metered.ca:80?transport=tcp",username:"efb6d8ade374995211bcc5ad",credential:"if7ut0+N/AqDZu7Q"},{urls:"turn:global.relay.metered.ca:443",username:"efb6d8ade374995211bcc5ad",credential:"if7ut0+N/AqDZu7Q"},{urls:"turns:global.relay.metered.ca:443?transport=tcp",username:"efb6d8ade374995211bcc5ad",credential:"if7ut0+N/AqDZu7Q"}]});
 localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream)});
 pc.ontrack=function(e){el("remoteAudio").srcObject=e.streams[0];el("callStatus").textContent="📞 Connected"};
 pc.addEventListener('track',function(){var ra=el('remoteAudio');ra.muted=false;ra.volume=1;ra.play().catch(function(){})});var ice=[];
