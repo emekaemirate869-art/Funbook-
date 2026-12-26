@@ -227,11 +227,12 @@ callBox.innerHTML='<h2 id="callStatus">Calling...</h2><button id="acceptBtn" onc
 document.body.appendChild(callBox);
 var pc=null,localStream=null,currentCall=null,callTimer=null;async function makePC(isCaller){
 localStream=await navigator.mediaDevices.getUserMedia({audio:true});
-pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}]});
 localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream)});
 pc.ontrack=function(e){el("remoteAudio").srcObject=e.streams[0];el("callStatus").textContent="📞 Connected"};
 pc.addEventListener('track',function(){var ra=el('remoteAudio');ra.muted=false;ra.volume=1;ra.play().catch(function(){})});var ice=[];
 pc.onicecandidate=function(e){if(e.candidate){ice.push(e.candidate.toJSON());if(currentCall){var b={};b[isCaller?"caller_ice":"receiver_ice"]=ice;req("/rest/v1/calls?id=eq."+currentCall.id,"PATCH",b)}}};
+pc.oniceconnectionstatechange=function(){var s=pc.iceConnectionState;if((s=="connected"||s=="completed")&&!window._durTimer){window._callSec=0;window._durTimer=setInterval(function(){window._callSec++;var m=Math.floor(window._callSec/60),ss=window._callSec%60;el("callStatus").textContent="Connected "+m+":"+(ss<10?"0":"")+ss},1000)}else if(s=="failed"||s=="disconnected"){el("callStatus").textContent="Reconnecting... "+s}};
 }
 async function startCall(){let ringbackTimer,ringbackCtx;
 function startRingback(){stopRingback();ringbackCtx=new(window.AudioContext||window.webkitAudioContext)();const tuu=d=>{const o=ringbackCtx.createOscillator(),g=ringbackCtx.createGain();o.frequency.value=425;g.gain.value=0.12;o.connect(g);g.connect(ringbackCtx.destination);o.start(ringbackCtx.currentTime+d);o.stop(ringbackCtx.currentTime+d+0.4)};const ring=()=>{tuu(0);tuu(0.6)};ring();ringbackTimer=setInterval(ring,3000)}
