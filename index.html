@@ -247,9 +247,10 @@ await req("/rest/v1/calls","POST",{id:currentCall.id,caller_id:me.id,receiver_id
 pollCall(true);
 }catch(e){alert(e.message);endCall(true)}
 }
+async function declineCall(){try{if(currentCall&&currentCall.id)await req("/rest/v1/calls?id=eq."+currentCall.id,"PATCH",{status:"declined"})}catch(e){}el("acceptBtn").style.display="none";el("declineBtn").style.display="none";callBox.style.display="none";currentCall=null}
 async function acceptCall(){
 try{
-el("acceptBtn").style.display="none";el("callStatus").textContent="Connecting...";
+el("acceptBtn").style.display="none";el("declineBtn").style.display="none";el("callStatus").textContent="Connecting...";
 await makePC(false);
 await pc.setRemoteDescription(currentCall.offer);
 var ans=await pc.createAnswer();await pc.setLocalDescription(ans);
