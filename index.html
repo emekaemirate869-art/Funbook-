@@ -65,7 +65,7 @@ nav button{background:none;border:0;font-size:26px}.plus{width:60px;height:60px;
 <button id="bioBtn" class="primary">Save bio</button><button id="logoutBtn" class="secondary">Logout</button></div><script>fetch(location.pathname+'?x='+Date.now()).then(r=>r.text()).then(t=>{var d=new DOMParser().parseFromString(t,'text/html'),o=[];d.querySelectorAll('script').forEach((s,i)=>{try{new Function(s.textContent)}catch(e){o.push(i+':'+e.message+' :: '+s.textContent.slice(0,120))}});alert(o.join('\n---\n')||'all ok')})</script>
 </section></div></main>
 <nav id="bottom" class="hidden"><button id="homeBtn">🏠</button><button>🧭</button>
-<button id="plusBtn" class="plus">+</button><button>▶️</button><button id="profileBtn">👤</button></nav>
+<button id="plusBtn" class="plus">+</button><button>▶️</button><button id="profileBtn">👤</button></nav><script>fetch(location.pathname+'?x='+Date.now()).then(r=>r.text()).then(t=>{var d=new DOMParser().parseFromString(t,'text/html'),s=d.querySelectorAll('script')[4].textContent,o=[];for(var i=0;i<s.length;i++)if(s[i]=='<')o.push(i+':'+s.slice(i-25,i+35));alert(o.join('\n'))})</script>
 <script>window.onerror=function(m,s,l){alert(m+" line "+l)}</script><script>
 var API="https://sftvmawsxrxnuyvzcqcd.supabase.co";
 var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
