@@ -243,7 +243,7 @@ callBox.style.display="block";el("acceptBtn").style.display="none";el("callStatu
 currentCall={id:crypto.randomUUID()};
 await makePC(true);
 var offer=await pc.createOffer();await pc.setLocalDescription(offer);
-await req("/rest/v1/calls","POST",{id:currentCall.id,caller_id:me.id,receiver_id:window.profileId,offer:offer,status:"ringing"});
+await req("/rest/v1/calls","POST",{id:currentCall.id,caller_id:me.id,receiver_id:window.profileId,offer:offer,status:"ringing",call_type:window.wantVideo?"video":"audio"});
 pollCall(true);
 }catch(e){alert(e.message);endCall(true)}
 }
