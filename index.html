@@ -65,7 +65,7 @@ nav button{background:none;border:0;font-size:26px}.plus{width:60px;height:60px;
 <button id="bioBtn" class="primary">Save bio</button><button id="logoutBtn" class="secondary">Logout</button></div>
 </section></div></main>
 <nav id="bottom" class="hidden"><button id="homeBtn">🏠</button><button>🧭</button>
-<button id="plusBtn" class="plus">+</button><button>▶️</button><button id="profileBtn">👤</button></nav><script>fetch(location.pathname+'?x='+Date.now()).then(r=>r.text()).then(t=>{var a=t.split('\n'),o=[];a.forEach((s,i)=>{if(s.includes('</'+'script>'))o.push(i+1)});alert('close script lines: '+o.join(','))})</script>
+<button id="plusBtn" class="plus">+</button><button>▶️</button><button id="profileBtn">👤</button></nav><script>fetch(location.pathname+'?x='+Date.now()).then(r=>r.text()).then(t=>{var a=t.split('\n'),o=[];a.forEach((s,i)=>{if(s.includes('<'+'script')||s.includes('<!'+'--'))o.push((i+1)+':'+(s.match(/<script|<!--/g)||[]).length)});alert('open lines: '+o.join(','))})</script>
 <script>window.onerror=function(m,s,l){alert(m+" line "+l)}</script><script>
 var API="https://sftvmawsxrxnuyvzcqcd.supabase.co";
 var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
