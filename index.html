@@ -332,4 +332,17 @@ function setup(v){if(v.dataset.fbvm||v.id==="fbRemote"||v.id==="fbLocal")return;
 function scan(){document.querySelectorAll("video").forEach(setup);}
 scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 })();
+  </script><script>
+(function(){
+var ex=document.createElement("div");
+ex.id="fbExplore";ex.style.cssText="display:none;position:fixed;inset:0;background:#fff;z-index:9998;overflow:auto;padding:16px 16px 90px;font-family:sans-serif";
+ex.innerHTML='<button id="fbExBack" style="font-size:22px;border:0;background:none">←</button> <b style="font-size:22px">Explore</b><input id="fbExSearch" placeholder="Search people and posts" style="width:100%;padding:12px;margin:14px 0;border:1px solid #ccc;border-radius:24px;box-sizing:border-box"><div id="fbExGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px"></div>';
+document.body.appendChild(ex);
+function openExplore(){ex.style.display="block";render("");}
+function render(q){var g=document.getElementById("fbExGrid");g.innerHTML="";document.querySelectorAll("img,video").forEach(function(m){if(m.closest("#fbExplore")||m.id==="fbRemote"||m.id==="fbLocal")return;var r=m.getBoundingClientRect();if(r.width<120&&m.naturalWidth<200)return;var t=m;for(var i=0;i<5&&t.parentElement;i++)t=t.parentElement;var txt=(t.innerText||"").toLowerCase();if(q&&txt.indexOf(q.toLowerCase())<0)return;var c=m.cloneNode(true);c.removeAttribute("id");c.style.cssText="width:100%;height:130px;object-fit:cover;background:#000";if(c.tagName==="VIDEO"){c.muted=true;c.removeAttribute("autoplay");}c.onclick=function(){ex.style.display="none";m.scrollIntoView({behavior:"smooth",block:"center"});};g.appendChild(c);});if(!g.children.length)g.innerHTML="<p>No result</p>";}
+document.getElementById("fbExBack").onclick=function(){ex.style.display="none";};
+document.getElementById("fbExSearch").oninput=function(){render(this.value);};
+function clickText(txt){var els=document.querySelectorAll("button,a,div,span");for(var i=0;i<els.length;i++){if(els[i].children.length===0&&els[i].innerText&&els[i].innerText.trim()===txt){els[i].click();return;}}}
+document.addEventListener("click",function(e){var t=e.target;if(t.innerText&&t.innerText.trim()==="Explore"){openExplore();return;}if(e.clientY>innerHeight-75){var x=e.clientX/innerWidth;if(x>0.2&&x<0.4)openExplore();else if(x>0.6&&x<0.8){ex.style.display="none";clickText("Clips");}}},true);
+})();
   </script></body></html>
