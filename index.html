@@ -324,4 +324,12 @@ var fbBtns=fbBox.querySelectorAll("button");fbBtns[1].style.cssText="position:fi
 var fbOldStart=window.startCall;window.startCall=function(){document.querySelectorAll("video").forEach(function(v){if(v.id!=="fbRemote"&&v.id!=="fbLocal")v.pause();});fbOldStart();};
   </script><script>
 setInterval(function(){if(fbBox.style.display!=="none"){document.querySelectorAll("video").forEach(function(v){if(v.id!=="fbRemote"&&v.id!=="fbLocal"){v.pause();v.muted=true;}});}},500);
+  </script><script>
+(function(){
+window.fbPauseFeed=function(){document.querySelectorAll("video").forEach(function(v){if(v.id!=="fbRemote"&&v.id!=="fbLocal"){v.pause();v.muted=true;}});};
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(v.id==="fbRemote"||v.id==="fbLocal")return;var call=document.getElementById("fbRemote");if(call&&call.offsetParent!==null){v.pause();return;}if(e.intersectionRatio>=0.6){document.querySelectorAll("video").forEach(function(o){if(o!==v&&o.id!=="fbRemote"&&o.id!=="fbLocal")o.pause();});v.muted=true;v.play().catch(function(){});}else{v.pause();}});},{threshold:[0,0.6,1]});
+function setup(v){if(v.dataset.fbvm||v.id==="fbRemote"||v.id==="fbLocal")return;v.dataset.fbvm="1";v.muted=true;v.setAttribute("playsinline","");v.preload="metadata";io.observe(v);v.addEventListener("click",function(){if(v.paused){v.play().catch(function(){});}else if(v.muted){v.muted=false;}else{v.pause();}});}
+function scan(){document.querySelectorAll("video").forEach(setup);}
+scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+})();
   </script></body></html>
