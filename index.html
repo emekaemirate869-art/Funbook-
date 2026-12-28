@@ -318,4 +318,8 @@ window.acceptCall=async function(){try{el("fbAccept").style.display="none";fbSt(
 window.endCall=async function(silent){clearInterval(fbPoll);try{if(currentCall&&!silent)await req("/rest/v1/calls?id=eq."+currentCall.id,"PATCH",{status:"ended"});}catch(e){}if(pc)pc.close();if(localStream)localStream.getTracks().forEach(function(t){t.stop();});pc=null;localStream=null;currentCall=null;fbBox.style.display="none";};
 window.declineCall=function(){endCall();};
 setInterval(async function(){try{if(!me||currentCall)return;var rows=await req("/rest/v1/calls?receiver_id=eq."+me.id+"&status=eq.ringing&order=created_at.desc&limit=1&select=*");if(!rows[0]||fbSeen[rows[0].id])return;if(Date.now()-new Date(rows[0].created_at).getTime()>60000)return;fbSeen[rows[0].id]=1;currentCall=rows[0];fbBox.style.display="block";el("fbAccept").style.display="inline-block";fbSt("Incoming "+currentCall.call_type+" call");}catch(e){}},3000);
+  </script><script>
+fbBox.style.zIndex="2147483647";el("fbRemote").style.height="35vh";el("fbLocal").style.height="90px";
+var fbBtns=fbBox.querySelectorAll("button");fbBtns[1].style.cssText="position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:16px 35px;background:red;color:#fff;border:0;border-radius:30px;z-index:2147483647;font-size:18px";fbBtns[0].style.cssText="position:fixed;bottom:100px;left:50%;transform:translateX(-50%);padding:16px 35px;background:green;color:#fff;border:0;border-radius:30px;z-index:2147483647;font-size:18px";
+var fbOldStart=window.startCall;window.startCall=function(){document.querySelectorAll("video").forEach(function(v){if(v.id!=="fbRemote"&&v.id!=="fbLocal")v.pause();});fbOldStart();};
   </script></body></html>
