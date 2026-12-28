@@ -61,7 +61,7 @@ nav button{background:none;border:0;font-size:26px}.plus{width:60px;height:60px;
 <div id="ownBox" class="card">
 <label class="secondary">👤 Upload profile photo<input id="avatarFile" type="file" accept="image/*" hidden></label><br>
 <label class="secondary">🖼️ Upload cover photo<input id="coverFile" type="file" accept="image/*" hidden></label>
-<textarea id="bio" placeholder="Write your bio"></textarea>
+<label>Name</label><input id="nameInput" placeholder="Your name"><textarea id="bio" placeholder="Write your bio"></textarea>
 <button id="bioBtn" class="primary">Save bio</button><button id="logoutBtn" class="secondary">Logout</button></div><script>//fetch(location.pathname+'?x='+Date.now()).then(r=>r.text()).then(t=>{var d=new DOMParser().parseFromString(t,'text/html'),o=[];d.querySelectorAll('script').forEach((s,i)=>{try{new Function(s.textContent)}catch(e){o.push(i+':'+e.message+' :: '+s.textContent.slice(0,120))}});alert(o.join('\n---\n')||'all ok')})</script>
 </section></div></main>
 <nav id="bottom" class="hidden"><button id="homeBtn">🏠</button><button>🧭</button>
