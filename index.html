@@ -159,7 +159,7 @@ function showFeed(){el("profilePage").classList.add("hidden");el("feedPage").cla
 el("homeBtn").onclick=showFeed;el("backBtn").onclick=showFeed;
 el("plusBtn").onclick=function(){showFeed();el("postText").focus()};
 el("profileBtn").onclick=function(){openProfile(me.id)};
-el("bioBtn").onclick=async function(){try{await req("/rest/v1/profiles?id=eq."+me.id,"PATCH",{bio:el("bio").value});
+el("bioBtn").onclick=async function(){try{await req("/rest/v1/profiles?id=eq."+me.id,"PATCH",{bio:el("bio").value,full_name:el("nameInput").value.trim()});
 alert("Bio saved");openProfile(me.id)}catch(e){alert(e.message)}};
 el("logoutBtn").onclick=function(){location.reload()};
 var callBtn=document.createElement("button");
