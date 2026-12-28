@@ -351,4 +351,4 @@ document.addEventListener("click",function(e){var t=e.target;if(t.innerText&&t.i
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 </script>
-</body></html>
+<script>addEventListener('unhandledrejection',e=>alert((e.reason?.name||'')+': '+(e.reason?.message||e.reason)))</script></body></html>
