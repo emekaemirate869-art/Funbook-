@@ -81,7 +81,7 @@ if(!r.ok)throw new Error((d&&(d.message||d.msg||d.error_description))||t);
 return d}
 el("loginBtn").onclick=async function(){el("msg").textContent="Logging in...";
 try{var d=await req("/auth/v1/token?grant_type=password","POST",{email:el("email").value.trim(),password:el("password").value});
-token=d.access_token;me=d.user;await enterApp()}catch(e){el("msg").textContent=e.message}};
+token=d.access_token;me=d.user;localStorage.setItem("fb_refresh",d.refresh_token);await enterApp()}catch(e){el("msg").textContent=e.message}};
 el("signupBtn").onclick=async function(){var em=el("email").value.trim().toLowerCase();var pw=el("password").value;if(!em||!pw){el("msg").textContent="Enter email and password";return}if(pw.length<6){el("msg").textContent="Password must be at least 6 characters";return}el("msg").textContent="Creating account...";token="";try{var d=await req("/auth/v1/signup","POST",{email:em,password:pw,data:{full_name:em.split("@")[0]}});if(d.user&&d.access_token){token=d.access_token;await req("/rest/v1/profiles","POST",{id:d.user.id,full_name:em.split("@")[0]})}el("msg").textContent="Account created. Now login."}catch(e){el("msg").textContent=e.message}}
 async function enterApp(){var rows=await req("/rest/v1/profiles?select=*&id=eq."+me.id);var p=rows[0];
 if(!p){rows=await req("/rest/v1/profiles","POST",{id:me.id,full_name:me.email});p=rows[0]}
@@ -355,4 +355,4 @@ document.addEventListener("click",function(e){var t=e.target;if(t.innerText&&t.i
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 </script>
-<script>addEventListener('unhandledrejection',e=>alert((e.reason?.name||'')+': '+(e.reason?.message||e.reason)))</script><style>body:has(#app.hidden)>button,body:has(#app.hidden)>div{display:none!important}</style></body></html>
+<script>addEventListener('unhandledrejection',e=>alert((e.reason?.name||'')+': '+(e.reason?.message||e.reason)))</script><style>body:has(#app.hidden)>button,body:has(#app.hidden)>div{display:none!important}</style><script>(async function(){try{var r=localStorage.getItem("fb_refresh");if(!r)return;var d=await req("/auth/v1/token?grant_type=refresh_token","POST",{refresh_token:r});token=d.access_token;me=d.user;localStorage.setItem("fb_refresh",d.refresh_token);await enterApp()}catch(e){localStorage.removeItem("fb_refresh")}})();</script></body></html>
