@@ -115,7 +115,7 @@ if(p.image_url)out+=p.image_url.indexOf("data:video")===0?'<video class="photo" 
 out+='<div class="actions"><button data-like="'+p.id+'">'+(liked?'Liked':'Like')+' '+(p.likes||0)+'</button>';
 out+='<button data-focus="'+p.id+'">Comment '+comments.length+'</button><button data-share="'+p.id+'">Share</button></div>';out+=(window.me&&p.user_id===me.id?'<div class="actions"><button data-del="'+p.id+'">Delete</button></div>':'');
 out+=comments.map(function(c){return '<div class="comment"><b>'+safe((c.profiles&&c.profiles.full_name)||"User")+'</b><br>'+safe(c.content)+'</div>'}).join("");
-out+='<div class="send"><input id="comment-'+p.id+'" placeholder="Write a comment"><button class="primary" data-comment="'+p.id+'">Send</button></div></article>'}}
+out+='<div class="send"><input id="comment-'+p.id+'" placeholder="Write a comment"><button class="primary" data-comment="'+p.id+'">Send</button></div></article>'}});
 el("feed").innerHTML=out||'<div class="card">No posts yet</div>';bindProfiles(); 
 document.querySelectorAll("[data-user]").forEach(function(x){x.onclick=function(){openProfile(x.dataset.user)}});
 document.querySelectorAll("[data-like]").forEach(function(x){x.onclick=function(){toggleLike(x.dataset.like)}});
