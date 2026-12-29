@@ -35,7 +35,7 @@ nav button{background:none;border:0;font-size:26px}.plus{width:60px;height:60px;
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.grid div{aspect-ratio:1;background:#1d1d1d;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .grid img{width:100%;height:100%;object-fit:cover}
 </style></head><body>
-<header><div class="row"><div class="logo">Funbook</div><input class="search" placeholder="🔍 Search"><span>🔔</span><span>✉️</span></div>
+<header id="topbar" class="hidden"><div class="row"><div class="logo">Funbook</div><input class="search" placeholder="🔍 Search"><span>🔔</span><span>✉️</span></div>
 <div class="tabs"><span class="on">For You</span><span>Friends</span><span>Clips</span><span>Explore</span></div></header>
 <main>
 <section id="auth" class="card"><h2>Welcome to Funbook</h2>
@@ -86,7 +86,7 @@ el("signupBtn").onclick=async function(){var em=el("email").value.trim().toLower
 async function enterApp(){var rows=await req("/rest/v1/profiles?select=*&id=eq."+me.id);var p=rows[0];
 if(!p){rows=await req("/rest/v1/profiles","POST",{id:me.id,full_name:me.email});p=rows[0]}
 el("bio").value=p.bio||"";
-el("auth").classList.add("hidden");el("app").classList.remove("hidden");el("bottom").classList.remove("hidden");
+el("auth").classList.add("hidden");el("app").classList.remove("hidden");el("topbar").classList.remove("hidden");el("bottom").classList.remove("hidden");
 try{await loadStories()}catch(e){alert(e.message)}await loadFeed()}
 async function loadStories(){var data=await req("/rest/v1/profiles?select=id,full_name,avatar_url");var st=await req("/rest/v1/stories?created_at=gt."+new Date(Date.now()-864e5).toISOString()+"&select=*&order=created_at.desc");window._stories=st;
 var order=st.map(function(s,i){return i}).sort(function(a,b){return (st[b].author==me.id)-(st[a].author==me.id)});el("stories").innerHTML='<label class="story" for="storyFile"><div class="ring">'+((data.find(function(x){return x.id===me.id})||{}).avatar_url?'<div class="face" style="background-image:url('+((data.find(function(x){return x.id===me.id})||{}).avatar_url)+');background-size:cover;background-position:center;color:#fff;text-shadow:0 1px 4px #000">+</div>':'<div class="face">+</div>')+'</div>Your story</label>'+order.map(function(i){var s=st[i];var p=data.find(function(x){return x.id==s.author})||{};return '<div class="story" data-story="'+i+'"><div class="ring"><div class="face">'+((s.image||p.avatar_url)?'<img src="'+(s.image||p.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':'+')+'</div></div><span style="display:block;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(p.full_name||"Story")+'</span></div>'}).join("");
