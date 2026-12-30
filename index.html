@@ -377,4 +377,13 @@ var x=document.createElement("button");x.textContent="✕";x.style.cssText="posi
 preview.parentElement.style.position="relative";preview.parentElement.appendChild(x);
 setInterval(function(){x.style.display=(!preview.classList.contains("hidden")||!videoPreview.classList.contains("hidden"))?"block":"none"},300);
 x.onclick=function(){postFile.value="";videoFile.value="";preview.classList.add("hidden");videoPreview.classList.add("hidden")};
+</script><script>
+postFile.multiple=true;window.photoList=[];
+var grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:2px";preview.after(grid);
+function renderGrid(){grid.innerHTML=photoList.map(function(s,i){return '<div style="position:relative"><img src="'+s+'" style="width:100%;height:180px;object-fit:cover"><button data-rm="'+i+'" style="position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;background:#000;color:#fff">✕</button></div>'}).join("");
+grid.querySelectorAll("[data-rm]").forEach(function(b){b.onclick=function(){photoList.splice(+b.dataset.rm,1);photoData=photoList.length?JSON.stringify(photoList):"";renderGrid()}})}
+postFile.onchange=function(e){var files=[...e.target.files];if(photoList.length+files.length>10){alert("Maximum 10 photos");return}
+videoFile.value="";videoPreview.classList.add("hidden");preview.classList.add("hidden");
+files.forEach(function(f){var r=new FileReader();r.onload=function(){shrink(r.result,function(small){photoList.push(small);photoData=JSON.stringify(photoList);renderGrid()})};r.readAsDataURL(f)});e.target.value=""};
+videoFile.addEventListener("change",function(){photoList=[];renderGrid()});
 </script></body></html>
