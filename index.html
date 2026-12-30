@@ -117,7 +117,7 @@ for(var i=0;i<posts.length;i++){var p=posts[i];
 var likes=allLikes.filter(function(x){return x.post_id===p.id});
 var comments=allComments.filter(function(x){return x.post_id===p.id});
 var liked=likes.some(function(x){return x.user_id===me.id});out+='<div class="post" data-id="'+p.id+'"><div class="posthead" data-user="'+p.user_id+'" style="cursor:pointer;display:flex;align-items:center;gap:10px">'+avatar(p.profiles&&p.profiles.avatar_url,p.profiles?p.profiles.full_name:"User")+'<div><b>'+safe(p.profiles?p.profiles.full_name:"User")+'</b><div class="small">'+new Date(p.created_at).toLocaleString()+'</div></div></div><p>'+safe(p.content||"")+'</p>';
-if(p.image_url){if(p.image_url[0]=="["){try{var imgs=JSON.parse(p.image_url);out+='<div style="display:grid;grid-template-columns:'+(imgs.length==1?'1fr':'1fr 1fr')+';gap:2px">'+imgs.slice(0,4).map(function(s,ii){return '<div style="position:relative"><img src="'+s+'" style="width:100%;height:'+(imgs.length==1?'auto':'220px')+';object-fit:cover;display:block">'+(ii==3&&imgs.length>4?'<div style="position:absolute;inset:0;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px">+'+(imgs.length-4)+'</div>':'')+'</div>'}).join("")+'</div>'}catch(e){}}else out+=p.image_url.indexOf("data:video")===0?'<video class="photo" src="'+safe(p.image_url)+'" controls playsinline></video>':'<img class="photo" src="'+safe(p.image_url)+'">'}
+if(p.image_url){if(p.image_url[0]=="["){try{var imgs=JSON.parse(p.image_url);out+='<div style="display:grid;grid-template-columns:'+(imgs.length==1?'1fr':'1fr 1fr')+';grid-template-rows:'+(imgs.length>=3?'1fr 1fr':'1fr')+';height:'+(imgs.length==1?'auto':imgs.length==2?'360px':'420px')+';gap:2px">'+imgs.slice(0,4).map(function(s,ii){return '<div style="position:relative;'+(imgs.length==3&&ii==0?'grid-row:span 2;':'')+'"><img src="'+s+'" style="width:100%;height:100%;object-fit:cover;display:block">'+(ii==3&&imgs.length>4?'<div style="position:absolute;inset:0;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px">+'+(imgs.length-4)+'</div>':'')+'</div>'}).join("")+'</div>'}catch(e){}}else out+=p.image_url.indexOf("data:video")===0?'<video class="photo" src="'+safe(p.image_url)+'" controls playsinline></video>':'<img class="photo" src="'+safe(p.image_url)+'">'}
 out+="<div class=actions><button data-like='"+p.id+"'>"+(liked?"Liked":"Like")+" "+(p.likes||0)+"</button>";
 out+="<button data-focus='"+p.id+"'>Comment "+comments.length+"</button></div>";out+=(window.me&&p.user_id===me.id?"<div class=actions><button data-del='"+p.id+"'>Delete</button></div>":"");
 out+=comments.map(function(c,ci){return '<div class="comment" '+(ci>1?'data-more="'+p.id+'" ':'')+'style="display:'+(ci>1?'none':'flex')+';gap:8px;align-items:flex-start">'+avatar(c.profiles&&c.profiles.avatar_url,c.profiles?c.profiles.full_name:"User")+'<div><b>'+safe((c.profiles&&c.profiles.full_name)||"User")+'</b><br>'+safe(c.content)+'</div></div>'}).join("");
@@ -386,4 +386,18 @@ postFile.onchange=function(e){var files=[...e.target.files];if(photoList.length+
 videoFile.value="";videoPreview.classList.add("hidden");preview.classList.add("hidden");
 files.forEach(function(f){var r=new FileReader();r.onload=function(){shrink(r.result,function(small){photoList.push(small);photoData=JSON.stringify(photoList);renderGrid()})};r.readAsDataURL(f)});e.target.value=""};
 videoFile.addEventListener("change",function(){photoList=[];renderGrid()});
+</script><script>
+var viewer=document.createElement("div");viewer.style.cssText="position:fixed;inset:0;background:#000;z-index:9999;display:none;align-items:center;justify-content:center";
+viewer.innerHTML='<button id="vClose" style="position:absolute;top:14px;left:14px;width:40px;height:40px;border-radius:50%;background:#333;color:#fff;font-size:20px;z-index:2">✕</button><div id="vCount" style="position:absolute;top:22px;right:18px;color:#fff;z-index:2"></div><button id="vPrev" style="position:absolute;left:8px;width:42px;height:42px;border-radius:50%;background:#333;color:#fff;font-size:24px;z-index:2">‹</button><img id="vImg" style="max-width:100%;max-height:100%;object-fit:contain"><button id="vNext" style="position:absolute;right:8px;width:42px;height:42px;border-radius:50%;background:#333;color:#fff;font-size:24px;z-index:2">›</button>';
+document.body.appendChild(viewer);var vList=[],vIdx=0;
+function vShow(){vImg.src=vList[vIdx];vCount.textContent=(vIdx+1)+" / "+vList.length;vPrev.style.display=vNext.style.display=vList.length>1?"block":"none"}
+document.addEventListener("click",function(e){var t=e.target;if(t.tagName!="IMG")return;var grid=t.parentElement&&t.parentElement.parentElement;
+if(grid&&grid.style.display=="grid"){vList=[...grid.querySelectorAll("img")].map(function(i){return i.src});vIdx=[...grid.querySelectorAll("img")].indexOf(t)}
+else if(t.classList.contains("photo")){vList=[t.src];vIdx=0}else return;
+viewer.style.display="flex";vShow()});
+vClose.onclick=function(){viewer.style.display="none"};
+vPrev.onclick=function(){vIdx=(vIdx-1+vList.length)%vList.length;vShow()};
+vNext.onclick=function(){vIdx=(vIdx+1)%vList.length;vShow()};
+var vX=0;viewer.addEventListener("touchstart",function(e){vX=e.touches[0].clientX});
+viewer.addEventListener("touchend",function(e){var d=e.changedTouches[0].clientX-vX;if(d>50)vPrev.onclick();if(d<-50)vNext.onclick()});
 </script></body></html>
