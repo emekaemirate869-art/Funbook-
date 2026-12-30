@@ -357,11 +357,14 @@ document.addEventListener("click",function(e){var t=e.target;if(t.innerText&&t.i
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 </script>
 <script>addEventListener('unhandledrejection',e=>alert((e.reason?.name||'')+': '+(e.reason?.message||e.reason)))</script><style>body:has(#app.hidden)>button,body:has(#app.hidden)>div{display:none!important}body.dark{background:#111;color:#eee}body.dark .card,body.dark header,body.dark nav,body.dark input,body.dark textarea,body.dark select{background:#1e1e1e!important;color:#eee!important;border-color:#333!important},body.dark *{color:#fff!important}body.dark a,body.dark h1,body.dark h2,body.dark h3{color:#d4af37!important}body.dark button{background:#d4af37!important;color:#000!important}</style><script>(async function(){try{var r=localStorage.getItem("fb_refresh");if(!r)return;var d=await req("/auth/v1/token?grant_type=refresh_token","POST",{refresh_token:r});token=d.access_token;me=d.user;localStorage.setItem("fb_refresh",d.refresh_token);await enterApp()}catch(e){localStorage.removeItem("fb_refresh")}})();</script><style>
-.actions{flex-wrap:nowrap!important;gap:2px!important;padding:8px 4px!important}
-.actions button{flex:1!important;font-size:13px!important;padding:6px 2px!important;white-space:nowrap!important}
+.actions{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:2px!important;padding:8px 2px!important}
+.actions>*{flex:1!important;font-size:13px!important;padding:6px 2px!important;white-space:nowrap!important;text-align:center!important}
 </style>
 <script>
-setInterval(function(){document.querySelectorAll("button").forEach(function(b){if(b.textContent.trim()=="Send"){b.style.cssText="flex:none!important;width:auto!important;padding:6px 12px!important;font-size:13px!important"}})},500);
+setInterval(function(){
+document.querySelectorAll(".actions>*").forEach(function(b){var t=b.textContent;if(t.includes("Save")||t.includes("Translate")||t.includes("Kindness")||t.includes("🌐"))b.style.display="none"});
+document.querySelectorAll("button").forEach(function(b){if(b.textContent.trim()=="Send"){b.parentElement.style.cssText="display:flex!important;align-items:center!important;gap:8px!important";b.style.cssText="flex:none!important;width:auto!important;height:44px!important;padding:0 16px!important;font-size:14px!important;display:flex!important;align-items:center!important;justify-content:center!important;align-self:center!important;border-radius:22px!important"}});
+},500);
 var startY=0;
 document.addEventListener("touchstart",function(e){startY=e.touches[0].clientY},{passive:true});
 document.addEventListener("touchend",function(e){var dy=e.changedTouches[0].clientY-startY;if(window.scrollY==0&&dy>90){location.reload()}},{passive:true});
