@@ -48,10 +48,11 @@ nav button{background:none;border:0;font-size:26px}.plus{width:60px;height:60px;
 <div id="app" class="hidden">
 <section id="feedPage"><div id="stories" class="stories"></div>
 <input id="storyFile" type="file" accept="image/*,video/*" hidden>
-<div id="storyView" class="card hidden"></div><div class="card"><textarea id="postText" placeholder="What's on your mind?"></textarea>
-<label class="secondary">📷 Upload photo<input id="postFile" type="file" accept="image/*" hidden></label><label class="secondary">🎥 Video<input id="videoFile" type="file" accept="video/*" hidden></label>
-<video id="videoPreview" class="photo hidden" controls playsinline></video>
-<img id="preview" class="photo hidden"><button id="postBtn" class="primary">Post</button></div>
+<div class="card" style="padding:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #ddd"><b>Create post</b><button id="postBtn" class="primary" style="width:auto;padding:8px 22px;margin:0;border-radius:20px">Post</button></div>
+<textarea id="postText" placeholder="What's on your mind?" style="border:0;min-height:90px;font-size:18px"></textarea>
+<img id="preview" class="photo hidden"><video id="videoPreview" class="photo hidden" controls playsinline></video>
+<label style="display:block;padding:14px;border-top:1px solid #ddd;font-weight:bold">🖼️ Photos/videos<input id="postFile" type="file" accept="image/*" hidden></label>
+<label style="display:block;padding:14px;border-top:1px solid #ddd;font-weight:bold">🎬 Video<input id="videoFile" type="file" accept="video/*" hidden></label></div>
 <div id="feed">Loading...</div></section>
 <section id="profilePage" class="hidden"><button id="backBtn" class="secondary">← Feed</button>
 <div class="profile"><div id="pCover" class="cover"></div><div class="pbody">
