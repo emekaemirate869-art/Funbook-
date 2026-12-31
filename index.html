@@ -139,7 +139,7 @@ async function sendComment(id){var i=el("comment-"+id);var v=i.value.trim();if(!
 async function sharePost(id){try{var rows=await req("/rest/v1/posts?select=*&id=eq."+id);var p=rows[0];setInterval(function(){document.querySelectorAll("img").forEach(function(i){if(/\.(mp4|mov|webm|m4v)(\?|$)/i.test(i.src)){var v=document.createElement("video");v.src=i.src;v.controls=true;v.preload="metadata";v.playsInline=true;v.className=i.className;v.style.cssText=i.style.cssText;i.replaceWith(v)}})},1000);
 await req("/rest/v1/posts","POST",{user_id:me.id,content:"Shared: "+p.content,image_url:p.image_url});
 alert("Shared");await loadFeed()}catch(e){alert(e.message)}}
-async function openProfile(id){try{window.profileId=id;el("ownBox").style.display=id===me.id?"block":"none";el("followBtn").style.display=id===me.id?"none":"block";loadFollow(id);var rows=await req("/rest/v1/profiles?select=*&id=eq."+id);var p=rows[0];if(!p)return;
+async function openProfile(id){alert("profile "+id);try{window.profileId=id;el("ownBox").style.display=id===me.id?"block":"none";el("followBtn").style.display=id===me.id?"none":"block";loadFollow(id);var rows=await req("/rest/v1/profiles?select=*&id=eq."+id);var p=rows[0];if(!p)return;
 var posts=await req("/rest/v1/posts?select=*&user_id=eq."+id+"&order=created_at.desc");var total=0;
 for(var i=0;i<posts.length;i++){var likes=await req("/rest/v1/likes?select=id&post_id=eq."+posts[i].id);total+=likes.length}
 el("pName").textContent=p.full_name||"User";el("pBio").textContent=p.bio||"";
