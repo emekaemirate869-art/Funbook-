@@ -368,7 +368,7 @@ document.querySelectorAll("button").forEach(function(b){if(b.textContent.trim()=
 },500);
 var startY=0;
 document.addEventListener("touchstart",function(e){startY=e.touches[0].clientY},{passive:true});
-document.addEventListener("touchend",function(e){var dy=e.changedTouches[0].clientY-startY;if(window.scrollY==0&&dy>90){location.reload()}},{passive:true});
+document.addEventListener("touchend",function(e){var dy=e.changedTouches[0].clientY-startY;if(window.scrollY==0&&dy>130){loadFeed();loadStories()}},{passive:true});
 </script><style>#preview,#videoPreview{width:100%;max-height:420px;object-fit:contain;background:#000}</style>
 <script>
 postFile.addEventListener("change",function(){videoFile.value="";videoPreview.classList.add("hidden")});
