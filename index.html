@@ -74,7 +74,7 @@ nav button{background:none;border:0;font-size:26px}.plus{width:60px;height:60px;
 var API="https://sftvmawsxrxnuyvzcqcd.supabase.co";
 var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHZtYXdzeHJ4bnV5dnpjcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgyODAsImV4cCI6MjExMjQwNDI4MH0.Kv2sQbZIqoAhW5OEXt0UXEV7vDl1BIlqvt_6Lq_u2lo";
 var token="",me=null,photoData="";
-function el(id){return document.getElementById(id)}
+function el(id){return document.getElementById(id)||{style:{},dataset:{},classList:{add:function(){},remove:function(){},toggle:function(){}},appendChild:function(){},querySelector:function(){return null},addEventListener:function(){}}}
 function safe(s){var d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
 async function req(path,method,body){
 var r=await fetch(API+path,{method:method||"GET",headers:{"apikey":KEY,"Authorization":"Bearer "+(token||KEY),"Content-Type":"application/json","Prefer":"return=representation"},body:body?JSON.stringify(body):undefined});
