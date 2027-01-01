@@ -1,8 +1,9 @@
 {
-  "appId": "com.funbook.app",
+  "appId": "com.emeka.funbook",
   "appName": "Funbook",
-  "webDir": "www"
+  "webDir": "www",
   "server": {
-    "androidScheme": "https"
+    "url": "https://emekaemirate869-art.github.io/Funbook-/",
+    "cleartext": false
   }
 }
